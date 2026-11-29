@@ -135,7 +135,8 @@ function OverviewRow({ label, value, color, bold }) {
 function FinancialCard({ sales }) {
   const total    = sales.total_actual   || 0;
   const received = sales.total_received || 0;
-  const balance  = Math.max(0, total - received);
+  // Sum of each sale's balance (as on the sale record), not Total − Received
+  const balance  = sales.total_balance ?? Math.max(0, total - received);
   const pct      = total > 0 ? Math.min(100, Math.round((received / total) * 100)) : 0;
 
   return (

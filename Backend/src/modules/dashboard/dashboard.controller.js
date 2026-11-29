@@ -1,4 +1,5 @@
 const prisma = require('../../lib/prisma');
+const { computeTotalPaid } = require('../installments/installments.controller');
 
 async function getDashboard(req, res) {
   const userId = req.user.id;
@@ -55,7 +56,7 @@ async function getDashboard(req, res) {
     prisma.sale.count({ where: { status: 'ACTIVE', archived: false } }),
     prisma.sale.aggregate({
       where: { status: 'ACTIVE', archived: false },
-      _sum: { actual_price: true, booking_amount: true, advance_payment: true, brokerage: true, net_amount: true },
+      _sum: { actual_price: true, net_amount: true },
     }),
     prisma.inventory.groupBy({ by: ['status'], _count: { id: true } }),
     prisma.sale.findMany({
@@ -63,13 +64,36 @@ async function getDashboard(req, res) {
       orderBy: { created_at: 'desc' },
       where: { status: 'ACTIVE', archived: false },
       select: {
-        id: true, sale_code: true, actual_price: true,
-        booking_amount: true, advance_payment: true, created_at: true,
+        id: true, sale_code: true, actual_price: true, created_at: true,
         customer:  { select: { name: true } },
         inventory: { select: { inventory_code: true, plot_no: true, sl_no: true } },
       },
     }),
   ]);
+
+  // Received and balance per sale, worked out the same way as on the sale record and the sales list:
+  // Received = Booking (when counted as received) + Advance + instalments' Total Paid (incl. partial payments)
+  // Balance  = Actual Price − Received, never below 0
+  const moneySales = await prisma.sale.findMany({
+    where: { status: 'ACTIVE', archived: false },
+    select: {
+      id: true, actual_price: true, booking_amount: true, booking_in_received: true, advance_payment: true,
+      installment: true,
+      installmentPartials: { select: { installment_no: true, amount: true } },
+    },
+  });
+  const money = new Map();
+  for (const s of moneySales) {
+    const partialsByN = {};
+    for (const p of s.installmentPartials) {
+      partialsByN[p.installment_no] = { total: (partialsByN[p.installment_no]?.total || 0) + Number(p.amount || 0) };
+    }
+    const received = (s.booking_in_received ? Number(s.booking_amount || 0) : 0)
+      + Number(s.advance_payment || 0)
+      + (s.installment ? computeTotalPaid(s.installment, partialsByN) : 0);
+    money.set(s.id, { received, balance: Math.max(0, Number(s.actual_price || 0) - received) });
+  }
+  const sumOf = (k) => [...money.values()].reduce((t, m) => t + m[k], 0);
 
   const purchaseTotalValue = Number(purchaseAgg._sum.purchase_price || 0);
   const purchaseTotalPaid  = Number(purchaseAgg._sum.advance_paid   || 0);
@@ -78,7 +102,8 @@ async function getDashboard(req, res) {
   const invTotal = inventoryByStatus.reduce((s, g) => s + g._count.id, 0);
 
   const totalActual  = Number(saleAgg._sum.actual_price   || 0);
-  const totalReceived = Number(saleAgg._sum.booking_amount || 0) + Number(saleAgg._sum.advance_payment || 0);
+  const totalReceived = sumOf('received');
+  const totalBalance  = sumOf('balance');
   const totalNet     = Number(saleAgg._sum.net_amount     || 0);
 
   result.reStats = {
@@ -94,6 +119,7 @@ async function getDashboard(req, res) {
       count:          saleCount,
       total_actual:   parseFloat(totalActual.toFixed(2)),
       total_received: parseFloat(totalReceived.toFixed(2)),
+      total_balance:  parseFloat(totalBalance.toFixed(2)),
       total_net:      parseFloat(totalNet.toFixed(2)),
     },
     purchases: { count: purchaseCount, total_value: parseFloat(purchaseTotalValue.toFixed(2)), total_paid: parseFloat(purchaseTotalPaid.toFixed(2)) },
@@ -105,7 +131,7 @@ async function getDashboard(req, res) {
     customer:  s.customer?.name || '—',
     plot:      s.inventory?.inventory_code || s.inventory?.plot_no || s.inventory?.sl_no || '—',
     value:     Number(s.actual_price || 0),
-    received:  Number(s.booking_amount || 0) + Number(s.advance_payment || 0),
+    received:  parseFloat((money.get(s.id)?.received || 0).toFixed(2)),
     date:      s.created_at,
   }));
 
