@@ -4,15 +4,26 @@ const prisma = require('../../lib/prisma');
 const BIN_DAYS = 30;
 const binCutoff = () => new Date(Date.now() - BIN_DAYS * 24 * 60 * 60 * 1000);
 
+// Whose notes to list. Everyone gets only their own; the Super Admin may pass ?user_id=<id> or ?user_id=all
+// to read other users' notes (view only: editing and deleting stay limited to the owner).
+function ownerFilter(req) {
+  const asked = req.query.user_id;
+  if (!req.user.is_system || asked === undefined || asked === '') return { user_id: req.user.id };
+  if (asked === 'all') return {};
+  const id = Number(asked);
+  return Number.isInteger(id) && id > 0 ? { user_id: id } : { user_id: req.user.id };
+}
+
 async function getNotes(req, res) {
   const { search = '', bin } = req.query;
   const inBin = bin === '1' || bin === 'true';
+  const owner = ownerFilter(req);
 
-  // Clear out this user's notes that have been in the bin longer than BIN_DAYS
-  await prisma.note.deleteMany({ where: { user_id: req.user.id, deleted_at: { lt: binCutoff() } } });
+  // Clear out notes (of the users being listed) that have been in the bin longer than BIN_DAYS
+  await prisma.note.deleteMany({ where: { ...owner, deleted_at: { lt: binCutoff() } } });
 
   const where = {
-    user_id: req.user.id,
+    ...owner,
     deleted_at: inBin ? { not: null } : null,
     ...(search.trim() ? {
       OR: [
@@ -24,8 +35,18 @@ async function getNotes(req, res) {
   const notes = await prisma.note.findMany({
     where,
     orderBy: inBin ? { deleted_at: 'desc' } : { updated_at: 'desc' },
+    ...(req.user.is_system ? { include: { user: { select: { id: true, name: true } } } } : {}),
   });
   res.json(notes);
+}
+
+// Super Admin only: users who have notes, for the "Showing" filter on the Notes page
+async function getNoteUsers(req, res) {
+  if (!req.user.is_system) return res.status(403).json({ message: 'Only the Super Admin can view other users\' notes' });
+  const counts = await prisma.note.groupBy({ by: ['user_id'], where: { deleted_at: null }, _count: { id: true } });
+  const users = await prisma.user.findMany({ select: { id: true, name: true, status: true }, orderBy: { name: 'asc' } });
+  const byId = Object.fromEntries(counts.map(c => [c.user_id, c._count.id]));
+  res.json(users.map(u => ({ ...u, notes: byId[u.id] || 0 })));
 }
 
 async function createNote(req, res) {
@@ -84,4 +105,4 @@ async function purgeNote(req, res) {
   res.json({ message: 'Deleted permanently' });
 }
 
-module.exports = { getNotes, createNote, updateNote, deleteNote, restoreNote, purgeNote, BIN_DAYS };
+module.exports = { getNotes, getNoteUsers, createNote, updateNote, deleteNote, restoreNote, purgeNote, BIN_DAYS };

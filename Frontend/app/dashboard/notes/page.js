@@ -72,6 +72,13 @@ export default function NotesPage() {
   const canEdit   = can('NOTE_EDIT')   || me?.is_system;
   const canDelete = can('NOTE_DELETE') || me?.is_system;
 
+  // Super Admin only: whose notes to show ('' = own, 'all', or a user id). Other users' notes are view-only.
+  const isSuper = !!me?.is_system;
+  const [owner,     setOwner]     = useState('');
+  const [noteUsers, setNoteUsers] = useState([]);
+  const isMine = (note) => !note.user_id || note.user_id === me?.id;
+  const ownerName = owner && owner !== 'all' ? (noteUsers.find(u => String(u.id) === owner)?.name || 'User') : '';
+
   // ── Create panel ─────────────────────────────────────────────
   const [creating,  setCreating]  = useState(false);
   const [newNote,   setNewNote]   = useState({ title: '', content: '', color: 'default' });
@@ -101,13 +108,18 @@ export default function NotesPage() {
     try {
       const params = new URLSearchParams();
       if (q) params.set('search', q);
+      if (isSuper && owner) params.set('user_id', owner);
       const binParams = new URLSearchParams(params); binParams.set('bin', '1');
       const [data, bin] = await Promise.all([apiGet(`/notes?${params}`), apiGet(`/notes?${binParams}`).catch(() => [])]);
       setNotes(Array.isArray(data) ? data : []);
       setBinNotes(Array.isArray(bin) ? bin : []);
     } catch { setNotes([]); }
     finally { setLoading(false); }
-  }, [searchQ]);
+  }, [searchQ, isSuper, owner]);
+
+  useEffect(() => {
+    if (isSuper) apiGet('/notes/users').then(u => setNoteUsers(Array.isArray(u) ? u : [])).catch(() => {});
+  }, [isSuper]);
 
   useEffect(() => () => clearTimeout(undoTimer.current), []);
 
@@ -191,7 +203,8 @@ export default function NotesPage() {
   };
 
   const openEdit = (note) => {
-    if (canEdit) setEditNote({ ...note });
+    if (!isMine(note)) setViewNote(note); // another user's note: Super Admin can read it, not change it
+    else if (canEdit) setEditNote({ ...note });
   };
 
   // ── Render ───────────────────────────────────────────────────
@@ -200,7 +213,22 @@ export default function NotesPage() {
 
       {/* Top bar */}
       <div className="flex items-center gap-3 mb-6 max-w-5xl mx-auto">
-        <h1 className="text-base font-bold text-gray-700 shrink-0">My Notes</h1>
+        <h1 className="text-base font-bold text-gray-700 shrink-0">
+          {!owner ? 'My Notes' : owner === 'all' ? 'All Users’ Notes' : `${ownerName}’s Notes`}
+        </h1>
+        {isSuper && (
+          <label className="flex items-center gap-1.5 shrink-0 text-xs text-gray-500" title="Only the Super Admin can see other users' notes">
+            Showing
+            <select value={owner} onChange={e => { setOwner(e.target.value); setCreating(false); }}
+              className="h-8 rounded-lg border border-gray-200 bg-white px-2 text-xs font-semibold text-gray-700 shadow-sm focus:outline-none focus:border-[#875A7B]">
+              <option value="">My notes</option>
+              <option value="all">All users</option>
+              {noteUsers.filter(u => u.id !== me?.id).map(u => (
+                <option key={u.id} value={String(u.id)}>{u.name}{u.status && u.status !== 'ACTIVE' ? ' (inactive)' : ''} · {u.notes}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <div className="flex shrink-0 rounded-lg border border-gray-200 bg-white p-0.5 shadow-sm">
           {[['notes', 'Notes', notes.length], ['bin', 'Recycle Bin', binNotes.length]].map(([key, label, n]) => (
             <button key={key} onClick={() => setView(key)}
@@ -235,7 +263,7 @@ export default function NotesPage() {
       )}
 
       {/* Create panel */}
-      {canCreate && view === 'notes' && (
+      {canCreate && view === 'notes' && (!owner || owner === 'all') && (
         <div className="max-w-lg mx-auto mb-8" ref={createRef}>
           <div
             className="bg-white rounded-xl border shadow-sm overflow-hidden transition-all duration-150"
@@ -328,9 +356,10 @@ export default function NotesPage() {
                   </div>
                   <div className="px-4 pb-3 flex items-center justify-between gap-2">
                     <p className={`text-[10px] ${left <= 3 ? 'text-red-500 font-semibold' : 'text-gray-400'}`}>
+                      {!isMine(note) && <span className="font-semibold text-[#875A7B]">{note.user?.name} · </span>}
                       Deleted {fmtDate(note.deleted_at)} · {left} day{left !== 1 ? 's' : ''} left
                     </p>
-                    {canDelete && (
+                    {canDelete && isMine(note) && (
                       <div className="flex gap-1 shrink-0" onClick={e => e.stopPropagation()}>
                         <button onClick={() => handleRestore(note.id)} disabled={busyId === note.id} title="Restore note"
                           className="h-6 px-2 rounded-md bg-white/80 hover:bg-emerald-50 text-emerald-700 text-[10px] font-semibold flex items-center gap-1 shadow-sm transition">
@@ -365,9 +394,9 @@ export default function NotesPage() {
               <div
                 key={note.id}
                 className="break-inside-avoid mb-3 group relative rounded-xl border transition-shadow hover:shadow-md"
-                style={{ backgroundColor: c.bg, borderColor: c.border, cursor: canEdit ? 'pointer' : 'default' }}
+                style={{ backgroundColor: c.bg, borderColor: c.border, cursor: canEdit || !isMine(note) ? 'pointer' : 'default' }}
                 onClick={() => openEdit(note)}
-                role={canEdit ? 'button' : undefined}
+                role={canEdit || !isMine(note) ? 'button' : undefined}
               >
                 <div className="p-4">
                   {note.title && (
@@ -376,12 +405,15 @@ export default function NotesPage() {
                   {note.content && (
                     <p className="text-sm text-gray-600 whitespace-pre-wrap leading-relaxed line-clamp-[12]">{note.content}</p>
                   )}
-                  <p className="mt-3 text-[10px] text-gray-400">{fmtDate(note.updated_at)}</p>
+                  <p className="mt-3 text-[10px] text-gray-400 flex items-center gap-1.5 flex-wrap">
+                    {!isMine(note) && <span className="px-1.5 py-0.5 rounded bg-white/70 ring-1 ring-black/5 font-semibold text-[#875A7B]">{note.user?.name || 'Another user'}</span>}
+                    {fmtDate(note.updated_at)}
+                  </p>
                 </div>
 
                 {/* Hover action buttons */}
                 <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  {canDelete && (
+                  {canDelete && isMine(note) && (
                     <button
                       onClick={e => { e.stopPropagation(); setDelId(note.id); }}
                       title="Delete note"
@@ -480,22 +512,25 @@ export default function NotesPage() {
           <div className="fixed inset-0 bg-black/40" onClick={() => setViewNote(null)} />
           <div className="relative w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col"
             style={{ backgroundColor: (COLORS[viewNote.color] || COLORS.default).bg, maxHeight: '80vh' }}>
-            <div className="px-5 pt-4 pb-2 text-[11px] font-semibold text-gray-500 flex items-center gap-1.5">
-              <TrashIcon /> In Recycle Bin · deleted {fmtDate(viewNote.deleted_at)} · {daysLeft(viewNote.deleted_at)} days left
+            <div className="px-5 pt-4 pb-2 text-[11px] font-semibold text-gray-500 flex items-center gap-1.5 flex-wrap">
+              {!isMine(viewNote) && <span className="text-[#875A7B]">{viewNote.user?.name || 'Another user'}’s note · view only{viewNote.deleted_at ? ' ·' : ''}</span>}
+              {viewNote.deleted_at
+                ? <><TrashIcon /> In Recycle Bin · deleted {fmtDate(viewNote.deleted_at)} · {daysLeft(viewNote.deleted_at)} days left</>
+                : <span className="text-gray-400">Last updated {fmtDate(viewNote.updated_at)}</span>}
             </div>
             <div className="flex-1 overflow-y-auto px-5 pb-5">
               {viewNote.title && <p className="text-base font-semibold text-gray-800 border-b border-black/10 pb-2 mb-3">{viewNote.title}</p>}
               <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{viewNote.content}</p>
             </div>
             <div className="flex items-center justify-end gap-2 px-5 py-3 border-t border-black/8 shrink-0">
-              {canDelete && (
+              {canDelete && isMine(viewNote) && viewNote.deleted_at && (
                 <button onClick={() => setPurgeId(viewNote.id)}
                   className="px-3 py-1.5 text-xs text-red-500 hover:bg-red-50 rounded-lg transition flex items-center gap-1.5">
                   <TrashIcon /> Delete forever
                 </button>
               )}
               <button onClick={() => setViewNote(null)} className="px-3 py-1.5 text-xs text-gray-500 hover:bg-black/5 rounded-lg transition">Close</button>
-              {canDelete && (
+              {canDelete && isMine(viewNote) && viewNote.deleted_at && (
                 <button onClick={() => handleRestore(viewNote.id)} disabled={busyId === viewNote.id}
                   className="px-4 py-1.5 text-xs font-semibold text-white rounded-lg transition disabled:opacity-40 flex items-center gap-1.5"
                   style={{ backgroundColor: '#875A7B' }}>
