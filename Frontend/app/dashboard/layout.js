@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import usePermissions from '@/lib/usePermissions';
 import { apiGet } from '@/lib/api';
 import { UPLOADS_URL } from '@/lib/config';
+import GlobalSearch from './_components/GlobalSearch';
 
 function WaffleIcon() {
   const colors = ['#E74C3C', '#3498DB', '#F1C40F', '#2ECC71', '#9B59B6', '#1ABC9C', '#E67E22', '#34495E', '#E91E63'];
@@ -169,6 +170,10 @@ export default function DashboardLayout({ children }) {
             <NavDropdown label="People" items={peopleItems} pathname={pathname} isVisible={isVisible} isActive={isActive} />
             <NavDropdown label="Admin"  items={adminItems}  pathname={pathname} isVisible={isVisible} isActive={isActive} />
           </nav>
+        )}
+
+        {!permLoading && (isVisible('SALE_VIEW') || isVisible('PURCHASE_VIEW')) && (
+          <div className="ml-2"><GlobalSearch canSales={isVisible('SALE_VIEW')} canPurchases={isVisible('PURCHASE_VIEW')} /></div>
         )}
 
         <div className="flex items-center gap-1 ml-2 shrink-0" ref={menuRef}>
