@@ -297,7 +297,7 @@ function InventoryReport() {
       'Unit Code':   u.unit_code,
       'Plot No':     u.plot_no || '',
       'Project':     u.project?.name || '',
-      'Type':        u.area_type || '',
+      'Type':        u.area_type ? (UNIT_TYPE_LABEL[u.area_type] || u.area_type) : '',
       'Facing':      u.facing || '',
       'Front Area':  fmtNum(u.front_area),
       'Back Area':   fmtNum(u.back_area),
@@ -379,7 +379,7 @@ function InventoryReport() {
                     <td className="px-3 py-2.5"><span className="font-mono text-xs font-semibold text-[#875A7B] bg-[#875A7B]/8 px-1.5 py-0.5 rounded">{u.unit_code}</span></td>
                     <td className="px-3 py-2.5 text-gray-700 font-medium">{u.plot_no || '—'}</td>
                     <td className="px-3 py-2.5 text-gray-700">{u.project?.name || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-500">{u.area_type || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-500">{u.area_type ? (UNIT_TYPE_LABEL[u.area_type] || u.area_type) : '—'}</td>
                     <td className="px-3 py-2.5 text-gray-500">{u.facing || '—'}</td>
                     <td className="px-3 py-2.5 text-gray-600">{fmtN(u.front_area)}</td>
                     <td className="px-3 py-2.5 text-gray-600">{fmtN(u.back_area)}</td>
