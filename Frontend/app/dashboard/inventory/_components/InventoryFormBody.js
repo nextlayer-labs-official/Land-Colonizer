@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 import { apiGet } from '@/lib/api';
 import {
   FieldLabel, FInput, FSelect,
-  SectionDivider, UNIT_TYPES, AREA_UNITS,
+  SectionDivider, UNIT_TYPES, UNIT_TYPE_LABEL, AREA_UNITS,
 } from './shared';
 
 // ── Searchable purchase picker (DB-backed) ─────────────────────────────────────
@@ -67,15 +67,15 @@ function PurchasePicker({ value, onChange, onPick }) {
         {display ? (
           <span className="flex items-center gap-2 min-w-0">
             <span className="font-mono text-xs font-bold text-[#875A7B] bg-[#875A7B]/10 px-1.5 py-0.5 rounded shrink-0">{code(display)}</span>
-            <span className="text-gray-700 truncate">
+            <span className="text-gray-900 truncate">
               {display.plot_no || display.sl_no || display.type}
               {display.location ? ` · ${display.location}` : ''}
             </span>
           </span>
         ) : (
-          <span className="text-gray-300">Select purchase…</span>
+          <span className="text-gray-900">Select purchase…</span>
         )}
-        <svg className="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-4 h-4 text-gray-900 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
@@ -84,7 +84,7 @@ function PurchasePicker({ value, onChange, onPick }) {
         <div className="absolute z-40 top-full mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-xl overflow-hidden">
           <div className="p-2 border-b border-gray-100">
             <div className="relative">
-              <svg className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-3.5 h-3.5 text-gray-900 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               <input ref={inputRef} type="text" value={search} onChange={e => setSearch(e.target.value)}
@@ -95,19 +95,19 @@ function PurchasePicker({ value, onChange, onPick }) {
 
           <div className="max-h-52 overflow-y-auto">
             {loading ? (
-              <div className="flex items-center justify-center gap-2 py-6 text-gray-400 text-sm">
+              <div className="flex items-center justify-center gap-2 py-6 text-gray-900 text-sm">
                 <div className="w-4 h-4 border-2 border-[#875A7B]/30 border-t-[#875A7B] rounded-full animate-spin" />
                 Searching…
               </div>
             ) : results.length === 0 ? (
-              <p className="px-3 py-5 text-sm text-gray-400 text-center">
+              <p className="px-3 py-5 text-sm text-gray-900 text-center">
                 {search.trim() ? 'No purchases match' : 'No purchases found'}
               </p>
             ) : (
               <>
                 {!search.trim() && (
                   <button type="button" onClick={() => pick(null)}
-                    className="w-full text-left px-3 py-2 text-sm text-gray-400 hover:bg-gray-50 transition border-b border-gray-50">
+                    className="w-full text-left px-3 py-2 text-sm text-gray-900 hover:bg-gray-50 transition border-b border-gray-50">
                     — None —
                   </button>
                 )}
@@ -119,9 +119,9 @@ function PurchasePicker({ value, onChange, onPick }) {
                       <span className="font-mono text-xs font-bold text-[#875A7B] bg-[#875A7B]/10 px-1.5 py-0.5 rounded shrink-0">{code(p)}</span>
                       <span className="flex-1 min-w-0">
                         <span className="text-sm text-gray-800 font-medium">{p.plot_no || p.sl_no || p.type}</span>
-                        {p.location && <span className="text-xs text-gray-400 ml-1.5">· {p.location}</span>}
+                        {p.location && <span className="text-xs text-gray-900 ml-1.5">· {p.location}</span>}
                       </span>
-                      <span className="text-[10px] text-gray-400 shrink-0">{p.type}</span>
+                      <span className="text-[10px] text-gray-900 shrink-0">{UNIT_TYPE_LABEL[p.type] || p.type}</span>
                       {isActive && (
                         <svg className="w-4 h-4 text-[#875A7B] shrink-0" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
@@ -135,7 +135,7 @@ function PurchasePicker({ value, onChange, onPick }) {
           </div>
 
           {!loading && (
-            <div className="px-3 py-1.5 border-t border-gray-100 text-[10px] text-gray-400">
+            <div className="px-3 py-1.5 border-t border-gray-100 text-[10px] text-gray-900">
               {search.trim() ? `${results.length} result${results.length !== 1 ? 's' : ''} found` : 'Showing 3 recent · type to search all'}
             </div>
           )}
@@ -150,7 +150,7 @@ function PurchaseDisplay({ form }) {
   if (!pur && !form.purchase_id) {
     return (
       <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm">
-        <span className="text-gray-300">—</span>
+        <span className="text-gray-900">—</span>
       </div>
     );
   }
@@ -160,9 +160,9 @@ function PurchaseDisplay({ form }) {
   return (
     <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm flex items-center gap-2">
       {code && <span className="font-mono text-xs font-bold text-[#875A7B] bg-[#875A7B]/10 px-1.5 py-0.5 rounded">{code}</span>}
-      {plot && <span className="text-gray-700 font-medium">{plot}</span>}
-      {loc  && <span className="text-gray-400">· {loc}</span>}
-      {!code && !plot && !loc && <span className="text-gray-500">Purchase #{form.purchase_id}</span>}
+      {plot && <span className="text-gray-900 font-medium">{plot}</span>}
+      {loc  && <span className="text-gray-900">· {loc}</span>}
+      {!code && !plot && !loc && <span className="text-gray-900">Purchase #{form.purchase_id}</span>}
     </div>
   );
 }
@@ -220,12 +220,12 @@ function ProjectPicker({ value, onChange }) {
         {display ? (
           <span className="flex items-center gap-2 min-w-0">
             <span className="font-mono text-xs font-bold text-[#875A7B] bg-[#875A7B]/10 px-1.5 py-0.5 rounded shrink-0">{display.project_code}</span>
-            <span className="text-gray-700 truncate">{display.name}{display.location ? ` · ${display.location}` : ''}</span>
+            <span className="text-gray-900 truncate">{display.name}{display.location ? ` · ${display.location}` : ''}</span>
           </span>
         ) : (
-          <span className="text-gray-300">Select project (optional)…</span>
+          <span className="text-gray-900">Select project (optional)…</span>
         )}
-        <svg className="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-4 h-4 text-gray-900 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
@@ -234,7 +234,7 @@ function ProjectPicker({ value, onChange }) {
         <div className="absolute z-40 top-full mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-xl overflow-hidden">
           <div className="p-2 border-b border-gray-100">
             <div className="relative">
-              <svg className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-3.5 h-3.5 text-gray-900 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               <input ref={inputRef} type="text" value={search} onChange={e => setSearch(e.target.value)}
@@ -244,27 +244,27 @@ function ProjectPicker({ value, onChange }) {
           </div>
           <div className="max-h-52 overflow-y-auto">
             {loading ? (
-              <div className="flex items-center justify-center gap-2 py-6 text-gray-400 text-sm">
+              <div className="flex items-center justify-center gap-2 py-6 text-gray-900 text-sm">
                 <div className="w-4 h-4 border-2 border-[#875A7B]/30 border-t-[#875A7B] rounded-full animate-spin" />
                 Searching…
               </div>
             ) : (
               <>
                 <button type="button" onClick={() => pick(null)}
-                  className="w-full text-left px-3 py-2 text-sm text-gray-400 hover:bg-gray-50 border-b border-gray-50">
+                  className="w-full text-left px-3 py-2 text-sm text-gray-900 hover:bg-gray-50 border-b border-gray-50">
                   — None —
                 </button>
                 {results.length === 0
-                  ? <p className="px-3 py-5 text-sm text-gray-400 text-center">No projects found</p>
+                  ? <p className="px-3 py-5 text-sm text-gray-900 text-center">No projects found</p>
                   : results.map(p => (
                     <button key={p.id} type="button" onClick={() => pick(p)}
                       className={`w-full text-left px-3 py-2.5 hover:bg-gray-50 flex items-center gap-2.5 ${String(p.id) === String(value) ? 'bg-[#875A7B]/5' : ''}`}>
                       <span className="font-mono text-xs font-bold text-[#875A7B] bg-[#875A7B]/10 px-1.5 py-0.5 rounded shrink-0">{p.project_code}</span>
                       <span className="flex-1 min-w-0">
                         <span className="text-sm text-gray-800 font-medium">{p.name}</span>
-                        {p.location && <span className="text-xs text-gray-400 ml-1.5">· {p.location}</span>}
+                        {p.location && <span className="text-xs text-gray-900 ml-1.5">· {p.location}</span>}
                       </span>
-                      <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${p.status === 'OPEN' ? 'bg-emerald-50 text-emerald-600' : p.status === 'ONGOING' ? 'bg-blue-50 text-blue-600' : 'bg-gray-100 text-gray-400'}`}>{p.status}</span>
+                      <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${p.status === 'OPEN' ? 'bg-emerald-50 text-emerald-600' : p.status === 'ONGOING' ? 'bg-blue-50 text-blue-600' : 'bg-gray-100 text-gray-900'}`}>{p.status}</span>
                     </button>
                   ))}
               </>
@@ -301,13 +301,13 @@ export default function InventoryFormBody({ form, set, onPurchasePick, readOnly 
       <div>
         <FieldLabel>Project</FieldLabel>
         {readOnly ? (
-          <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-700">
+          <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">
             {form.project
               ? <span className="flex items-center gap-2">
                   <span className="font-mono text-xs font-bold text-[#875A7B] bg-[#875A7B]/10 px-1.5 py-0.5 rounded">{form.project.project_code}</span>
                   {form.project.name}
                 </span>
-              : <span className="text-gray-300">—</span>}
+              : <span className="text-gray-900">—</span>}
           </div>
         ) : (
           <ProjectPicker value={form.project_id} onChange={set('project_id')} />
@@ -317,7 +317,7 @@ export default function InventoryFormBody({ form, set, onPurchasePick, readOnly 
       <div>
         <FieldLabel required>Type</FieldLabel>
         <FSelect value={form.type} onChange={set('type')} readOnly={readOnly}>
-          {UNIT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+          {UNIT_TYPES.map(t => <option key={t} value={t}>{UNIT_TYPE_LABEL[t] || t}</option>)}
         </FSelect>
       </div>
 

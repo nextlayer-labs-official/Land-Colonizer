@@ -14,11 +14,11 @@ function Steps({ step }) {
       {STEPS.map((label, i) => (
         <div key={label} className="flex items-center gap-2">
           <div className="flex items-center gap-1.5">
-            <span className={`w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center ${i <= step ? 'text-white' : 'bg-gray-100 text-gray-400'}`}
+            <span className={`w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center ${i <= step ? 'text-white' : 'bg-gray-100 text-gray-900'}`}
               style={i <= step ? { backgroundColor: 'var(--ams-primary)' } : undefined}>
               {i < step ? '✓' : i + 1}
             </span>
-            <span className={`text-[11px] font-medium ${i === step ? 'text-gray-700' : 'text-gray-400'}`}>{label}</span>
+            <span className={`text-[11px] font-medium ${i === step ? 'text-gray-900' : 'text-gray-900'}`}>{label}</span>
           </div>
           {i < STEPS.length - 1 && <span className="w-5 h-px bg-gray-200" />}
         </div>
@@ -91,9 +91,9 @@ function ForgotPasswordForm() {
 
       {step === 0 && (
         <form onSubmit={sendCode} className="space-y-4">
-          <p className="text-sm text-gray-500">Enter the email you sign in with. We&apos;ll send you a 6-digit code to reset your password.</p>
+          <p className="text-sm text-gray-900">Enter the email you sign in with. We&apos;ll send you a 6-digit code to reset your password.</p>
           <div>
-            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Email</label>
+            <label className="block text-xs font-semibold text-gray-900 uppercase tracking-wider mb-1.5">Email</label>
             <input type="email" value={email} onChange={e => { setEmail(e.target.value); setError(''); }}
               placeholder="you@company.com" required autoFocus className="ams-input" />
           </div>
@@ -105,9 +105,9 @@ function ForgotPasswordForm() {
 
       {step === 1 && (
         <form onSubmit={verifyCode} className="space-y-4">
-          <p className="text-sm text-gray-500">Enter the code sent to <span className="font-semibold text-gray-700">{email}</span>.</p>
+          <p className="text-sm text-gray-900">Enter the code sent to <span className="font-semibold text-gray-900">{email}</span>.</p>
           <div>
-            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Verification code</label>
+            <label className="block text-xs font-semibold text-gray-900 uppercase tracking-wider mb-1.5">Verification code</label>
             <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} autoFocus required
               onChange={e => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setError(''); }}
               placeholder="000000" className="ams-input text-center text-lg tracking-[0.5em] font-semibold" />
@@ -116,7 +116,7 @@ function ForgotPasswordForm() {
             {loading ? 'Verifying…' : 'Verify code'}
           </button>
           <div className="flex items-center justify-between text-xs">
-            <button type="button" onClick={() => { setStep(0); setError(''); setInfo(''); }} className="text-gray-500 hover:text-gray-700">
+            <button type="button" onClick={() => { setStep(0); setError(''); setInfo(''); }} className="text-gray-900 hover:text-black">
               Use a different email
             </button>
             <button type="button" onClick={sendCode} disabled={loading || cooldown > 0}
@@ -129,18 +129,18 @@ function ForgotPasswordForm() {
 
       {step === 2 && (
         <form onSubmit={resetPassword} className="space-y-4">
-          <p className="text-sm text-gray-500">Choose a new password for <span className="font-semibold text-gray-700">{email}</span>.</p>
+          <p className="text-sm text-gray-900">Choose a new password for <span className="font-semibold text-gray-900">{email}</span>.</p>
           <div>
-            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">New password</label>
+            <label className="block text-xs font-semibold text-gray-900 uppercase tracking-wider mb-1.5">New password</label>
             <input type={showPw ? 'text' : 'password'} value={password} autoFocus required autoComplete="new-password"
               onChange={e => { setPassword(e.target.value); setError(''); }} placeholder="At least 6 characters" className="ams-input" />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Confirm new password</label>
+            <label className="block text-xs font-semibold text-gray-900 uppercase tracking-wider mb-1.5">Confirm new password</label>
             <input type={showPw ? 'text' : 'password'} value={confirm} required autoComplete="new-password"
               onChange={e => { setConfirm(e.target.value); setError(''); }} placeholder="Re-enter the password" className="ams-input" />
           </div>
-          <label className="flex items-center gap-2 text-xs text-gray-500 select-none">
+          <label className="flex items-center gap-2 text-xs text-gray-900 select-none">
             <input type="checkbox" checked={showPw} onChange={e => setShowPw(e.target.checked)} /> Show passwords
           </label>
           <button type="submit" disabled={loading} className="btn-primary w-full justify-center py-2.5">
@@ -163,11 +163,11 @@ export default function ForgotPasswordPage() {
               A
             </div>
             <h1 className="text-xl font-bold text-gray-800">Forgot password</h1>
-            <p className="text-xs text-gray-400 mt-0.5">Reset it with a code sent to your email</p>
+            <p className="text-xs text-gray-900 mt-0.5">Reset it with a code sent to your email</p>
           </div>
           <div className="px-8 py-6">
             <ForgotPasswordForm />
-            <p className="mt-5 text-center text-xs text-gray-500">
+            <p className="mt-5 text-center text-xs text-gray-900">
               Remembered it? <Link href="/login" className="font-medium hover:underline" style={{ color: 'var(--ams-primary)' }}>Back to sign in</Link>
             </p>
           </div>

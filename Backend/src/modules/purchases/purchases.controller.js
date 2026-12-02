@@ -85,6 +85,7 @@ function sanitize(body) {
     extra_income:                num(body.extra_income),
     extra_income_details:        str(body.extra_income_details),
     other_details:               str(body.other_details),
+    comments:                    str(body.comments),
     status:                      body.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE',
   };
 }

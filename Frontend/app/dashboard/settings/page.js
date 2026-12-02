@@ -12,7 +12,7 @@ function Section({ title, description, children }) {
     <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
       <div className="px-6 py-4 border-b border-gray-200">
         <h2 className="text-sm font-semibold text-gray-800">{title}</h2>
-        {description && <p className="text-xs text-gray-400 mt-0.5">{description}</p>}
+        {description && <p className="text-xs text-gray-900 mt-0.5">{description}</p>}
       </div>
       <div className="px-6 py-5">{children}</div>
     </div>
@@ -22,9 +22,9 @@ function Section({ title, description, children }) {
 function Field({ label, hint, children }) {
   return (
     <div>
-      <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">{label}</label>
+      <label className="block text-xs font-semibold text-gray-900 uppercase tracking-wider mb-1.5">{label}</label>
       {children}
-      {hint && <p className="text-xs text-gray-400 mt-1">{hint}</p>}
+      {hint && <p className="text-xs text-gray-900 mt-1">{hint}</p>}
     </div>
   );
 }
@@ -132,7 +132,7 @@ function ProfileTab({ me }) {
           <Avatar name={info?.name || me?.name} />
           <div>
             <p className="text-sm font-semibold text-gray-900">{info?.name || me?.name || '—'}</p>
-            <p className="text-xs text-gray-500 mt-0.5">{info?.email || me?.email || '—'}</p>
+            <p className="text-xs text-gray-900 mt-0.5">{info?.email || me?.email || '—'}</p>
             <span className="inline-block mt-1 px-2 py-0.5 rounded text-xs font-medium"
               style={{ backgroundColor: 'var(--ams-primary-mid)', color: 'var(--ams-primary)' }}>
               {info?.role?.name || me?.role?.name || '—'}
@@ -147,8 +147,8 @@ function ProfileTab({ me }) {
             { label: 'Phone',   value: info?.phone },
           ].map(({ label, value }) => (
             <div key={label}>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">{label}</p>
-              <p className="text-gray-700 font-medium text-sm">{value || '—'}</p>
+              <p className="text-[10px] font-bold text-gray-900 uppercase tracking-widest mb-0.5">{label}</p>
+              <p className="text-gray-900 font-medium text-sm">{value || '—'}</p>
             </div>
           ))}
         </div>
@@ -185,7 +185,7 @@ function ProfileTab({ me }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {Object.entries(info.permsByModule).map(([module, actions]) => (
               <div key={module} className="bg-gray-50 rounded-lg px-4 py-3 border border-gray-100">
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">
+                <p className="text-[10px] font-bold text-gray-900 uppercase tracking-widest mb-2">
                   {module === '_system' ? '★ System Admin' : module}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -389,7 +389,7 @@ function CompanyTab() {
                 placeholder="INV" className="ams-input" />
             </Field>
           </div>
-          <p className="text-xs text-gray-400 bg-gray-50 rounded px-3 py-2 border border-gray-100">
+          <p className="text-xs text-gray-900 bg-gray-50 rounded px-3 py-2 border border-gray-100">
             Changing a prefix only affects <strong>new</strong> records — existing codes will not be renamed.
           </p>
           <div className="flex justify-end pt-1"><SaveBtn saving={prefixSaving} /></div>
@@ -402,7 +402,7 @@ function CompanyTab() {
           <div className="w-20 h-20 rounded-lg border border-gray-200 overflow-hidden bg-gray-50 flex items-center justify-center shrink-0">
             {logoPreview
               ? <img src={logoPreview} alt="Logo" className="w-full h-full object-contain" />
-              : <span className="text-xs text-gray-400">No logo</span>}
+              : <span className="text-xs text-gray-900">No logo</span>}
           </div>
           <div className="flex-1 space-y-3">
             <Alert type={logoMsg.type} message={logoMsg.text} />
@@ -416,7 +416,7 @@ function CompanyTab() {
                   {logoUploading ? 'Uploading…' : 'Upload'}
                 </button>
               )}
-              {logo && <span className="text-xs text-gray-500 truncate max-w-32">{logo.name}</span>}
+              {logo && <span className="text-xs text-gray-900 truncate max-w-32">{logo.name}</span>}
             </div>
           </div>
         </div>
@@ -434,9 +434,9 @@ function CompanyTab() {
           </div>
           {smtpEnv?.configured ? (
             <dl className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-1 text-xs">
-              <div><dt className="text-gray-500">Host</dt><dd className="font-mono text-gray-800">{smtpEnv.host}:{smtpEnv.port}{smtpEnv.secure ? ' (SSL)' : ' (TLS)'}</dd></div>
-              <div><dt className="text-gray-500">From</dt><dd className="font-mono text-gray-800 break-all">{smtpEnv.from_email}</dd></div>
-              <div><dt className="text-gray-500">From name</dt><dd className="text-gray-800">{smtpEnv.from_name || 'Company name'}</dd></div>
+              <div><dt className="text-gray-900">Host</dt><dd className="font-mono text-gray-800">{smtpEnv.host}:{smtpEnv.port}{smtpEnv.secure ? ' (SSL)' : ' (TLS)'}</dd></div>
+              <div><dt className="text-gray-900">From</dt><dd className="font-mono text-gray-800 break-all">{smtpEnv.from_email}</dd></div>
+              <div><dt className="text-gray-900">From name</dt><dd className="text-gray-800">{smtpEnv.from_name || 'Company name'}</dd></div>
             </dl>
           ) : (
             <p className="text-xs text-amber-800 leading-relaxed">
@@ -453,14 +453,14 @@ function CompanyTab() {
             <input type="checkbox" checked={emailOn}
               onChange={(e) => setEmailOn(e.target.checked)}
               className="w-4 h-4 rounded" style={{ accentColor: 'var(--ams-primary)' }} />
-            <span className="text-sm text-gray-700">Enable email notifications</span>
-            <span className="text-xs text-gray-400">(password reset emails are always sent)</span>
+            <span className="text-sm text-gray-900">Enable email notifications</span>
+            <span className="text-xs text-gray-900">(password reset emails are always sent)</span>
           </label>
           <div className="flex justify-end pt-1"><SaveBtn saving={smtpSave} /></div>
         </form>
 
         <div className="mt-5 pt-5 border-t border-gray-100">
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Test Email Connection</p>
+          <p className="text-xs font-semibold text-gray-900 uppercase tracking-wider mb-3">Test Email Connection</p>
           <form onSubmit={handleTestEmail} className="flex gap-2">
             <input type="email" value={testTo}
               onChange={(e) => setTestTo(e.target.value)}
@@ -535,7 +535,7 @@ function SecurityTab() {
       </Section>
 
       <Section title="Security Tips">
-        <ul className="space-y-2 text-sm text-gray-600">
+        <ul className="space-y-2 text-sm text-gray-900">
           {[
             'Change the default admin password immediately after first login.',
             'Deactivate user accounts as soon as an employee leaves.',
@@ -624,10 +624,10 @@ function IntegrationsTab() {
         style={{ backgroundColor: configured ? '#f0fdf4' : '#fafafa', borderColor: configured ? '#bbf7d0' : '#e5e7eb' }}>
         <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${configured ? 'bg-green-400' : 'bg-gray-300'}`} />
         <div>
-          <p className="text-sm font-medium" style={{ color: configured ? '#15803d' : '#6b7280' }}>
+          <p className="text-sm font-medium" style={{ color: configured ? '#15803d' : '#111827' }}>
             {configured ? 'Google Drive is configured and ready' : 'Google Drive is not fully configured'}
           </p>
-          <p className="text-xs mt-0.5" style={{ color: configured ? '#16a34a' : '#9ca3af' }}>
+          <p className="text-xs mt-0.5" style={{ color: configured ? '#16a34a' : '#111827' }}>
             {configured
               ? `Enabled: ${drive.google_drive_enabled ? 'Yes' : 'No'} · Documents will ${drive.google_drive_enabled ? '' : 'not '}appear on purchase and sale pages`
               : 'Upload a service account JSON and set both folder IDs below'}
@@ -642,8 +642,8 @@ function IntegrationsTab() {
 
           <label className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200 cursor-pointer">
             <div>
-              <p className="text-sm font-medium text-gray-700">Enable Google Drive</p>
-              <p className="text-xs text-gray-400 mt-0.5">Show the Documents section on purchase and sale records</p>
+              <p className="text-sm font-medium text-gray-900">Enable Google Drive</p>
+              <p className="text-xs text-gray-900 mt-0.5">Show the Documents section on purchase and sale records</p>
             </div>
             <div
               onClick={() => setDrive(p => ({ ...p, google_drive_enabled: !p.google_drive_enabled }))}
@@ -671,7 +671,7 @@ function IntegrationsTab() {
             </Field>
           </div>
 
-          <p className="text-xs text-gray-400 bg-gray-50 rounded px-3 py-2 border border-gray-100">
+          <p className="text-xs text-gray-900 bg-gray-50 rounded px-3 py-2 border border-gray-100">
             Copy the folder ID from the Google Drive URL: drive.google.com/drive/folders/<strong>FOLDER_ID</strong>
           </p>
 
@@ -695,7 +695,7 @@ function IntegrationsTab() {
           )}
 
           <div>
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+            <p className="text-xs font-semibold text-gray-900 uppercase tracking-wider mb-2">
               {jsonSet ? 'Replace JSON file' : 'Upload JSON file'}
             </p>
             <div className="flex items-center gap-3">
@@ -711,7 +711,7 @@ function IntegrationsTab() {
               </label>
               {jsonFile && (
                 <>
-                  <span className="text-xs text-gray-500 truncate max-w-44">{jsonFile.name}</span>
+                  <span className="text-xs text-gray-900 truncate max-w-44">{jsonFile.name}</span>
                   <button
                     type="button"
                     onClick={handleJsonUpload}
@@ -723,7 +723,7 @@ function IntegrationsTab() {
                 </>
               )}
             </div>
-            <p className="text-xs text-gray-400 mt-2">
+            <p className="text-xs text-gray-900 mt-2">
               Download this from Google Cloud Console → IAM & Admin → Service Accounts → your service account → Keys → Add Key → JSON.
             </p>
           </div>
@@ -787,7 +787,7 @@ function AutoBackupSection() {
           <label className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200 cursor-pointer">
             <input type="checkbox" checked={form.enabled} onChange={e => setForm(f => ({ ...f, enabled: e.target.checked }))}
               className="w-4 h-4 rounded" style={{ accentColor: 'var(--ams-primary)' }} />
-            <span className="text-sm text-gray-700">Turn on automatic email backup</span>
+            <span className="text-sm text-gray-900">Turn on automatic email backup</span>
           </label>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -806,15 +806,15 @@ function AutoBackupSection() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <div className="rounded-lg border border-gray-200 px-3 py-2">
-              <p className="text-gray-400 uppercase tracking-wider text-[10px] font-semibold">Last sent</p>
+              <p className="text-gray-900 uppercase tracking-wider text-[10px] font-semibold">Last sent</p>
               <p className="text-gray-800 font-medium mt-0.5">{fmtWhen(state.last_at)}</p>
             </div>
             <div className="rounded-lg border border-gray-200 px-3 py-2">
-              <p className="text-gray-400 uppercase tracking-wider text-[10px] font-semibold">Next backup</p>
+              <p className="text-gray-900 uppercase tracking-wider text-[10px] font-semibold">Next backup</p>
               <p className="text-gray-800 font-medium mt-0.5">{state.enabled ? (new Date(state.next_at) <= new Date() ? 'Within a minute' : fmtWhen(state.next_at)) : 'Off'}</p>
             </div>
             <div className={`rounded-lg border px-3 py-2 ${failed ? 'border-red-200 bg-red-50' : 'border-gray-200'}`}>
-              <p className="text-gray-400 uppercase tracking-wider text-[10px] font-semibold">Last result</p>
+              <p className="text-gray-900 uppercase tracking-wider text-[10px] font-semibold">Last result</p>
               <p className={`mt-0.5 font-medium break-words ${failed ? 'text-red-700' : 'text-gray-800'}`}>{state.last_status || '—'}</p>
             </div>
           </div>
@@ -827,7 +827,7 @@ function AutoBackupSection() {
             </button>
             <SaveBtn saving={saving} />
           </div>
-          <p className="text-[11px] text-gray-400">The backup is attached as a compressed <span className="font-mono">.json.gz</span> file. It can be restored below as it is — no need to unzip it.</p>
+          <p className="text-[11px] text-gray-900">The backup is attached as a compressed <span className="font-mono">.json.gz</span> file. It can be restored below as it is — no need to unzip it.</p>
         </form>
       )}
     </Section>
@@ -935,7 +935,7 @@ function BackupTab() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Select Backup File (.json or emailed .json.gz)</label>
+            <label className="block text-xs font-semibold text-gray-900 uppercase tracking-wider mb-2">Select Backup File (.json or emailed .json.gz)</label>
             <div className="flex items-center gap-3">
               <label className={`btn-secondary text-sm ${restoring ? 'opacity-50 pointer-events-none' : 'cursor-pointer'}`}>
                 Choose File
@@ -949,7 +949,7 @@ function BackupTab() {
                 />
               </label>
               {restoreFile && (
-                <span className="text-xs text-gray-600 truncate max-w-52">{restoreFile.name}</span>
+                <span className="text-xs text-gray-900 truncate max-w-52">{restoreFile.name}</span>
               )}
             </div>
           </div>
@@ -1044,7 +1044,7 @@ export default function SettingsPage() {
       {/* Page header */}
       <div className="mb-4">
         <h1 className="text-lg font-semibold text-gray-800">Settings</h1>
-        <p className="text-xs text-gray-400 mt-0.5">
+        <p className="text-xs text-gray-900 mt-0.5">
           {isSystemAdmin
             ? 'Manage your profile, company details and security configuration'
             : 'Manage your account and preferences'}

@@ -14,7 +14,7 @@ const fmtArea = (n) => { const v = Number(n || 0); return v > 0 ? v.toLocaleStri
 const STATUS_COLOR = {
   OPEN:    'bg-emerald-50 text-emerald-700',
   ONGOING: 'bg-blue-50 text-blue-700',
-  CLOSED:  'bg-gray-100 text-gray-500',
+  CLOSED:  'bg-gray-100 text-gray-900',
 };
 
 const INV_STATUS = [
@@ -85,7 +85,7 @@ export default function ProjectsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-black text-gray-900">Projects</h1>
-          <p className="text-xs text-gray-400 mt-0.5">{total} project{total !== 1 ? 's' : ''}</p>
+          <p className="text-xs text-gray-900 mt-0.5">{total} project{total !== 1 ? 's' : ''}</p>
         </div>
         <Link href="/dashboard/projects/new"
           className="h-9 px-4 rounded-xl text-sm font-semibold text-white flex items-center gap-2 shadow-sm hover:opacity-90 transition"
@@ -131,7 +131,7 @@ export default function ProjectsPage() {
               {icon}
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">{label}</p>
+              <p className="text-[11px] font-semibold text-gray-900 uppercase tracking-wide">{label}</p>
               <p className="text-lg font-black mt-0.5 tabular-nums" style={{ color: accent }}>
                 {summary ? value : <span className="inline-block w-24 h-5 bg-gray-200 rounded animate-pulse"/>}
               </p>
@@ -142,7 +142,7 @@ export default function ProjectsPage() {
 
       {/* Area totals */}
       <div className="rounded-2xl border border-gray-100 shadow-sm bg-white px-5 py-4">
-        <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-3">Total Area Summary (Sq Yd)</p>
+        <p className="text-[10px] font-semibold text-gray-900 uppercase tracking-wider mb-3">Total Area Summary (Sq Yd)</p>
         <div className="grid grid-cols-4 sm:grid-cols-7 gap-4">
           {[
             { label: 'Total Area',  value: summary?.total_area,      color: 'text-gray-800'    },
@@ -154,7 +154,7 @@ export default function ProjectsPage() {
             { label: 'Balance',     value: summary?.balance_area,    color: 'text-emerald-600' },
           ].map(({ label, value, color }) => (
             <div key={label}>
-              <p className="text-[10px] text-gray-400 leading-tight">{label}</p>
+              <p className="text-[10px] text-gray-900 leading-tight">{label}</p>
               {summary
                 ? <p className={`text-sm font-black tabular-nums mt-0.5 ${color}`}>{fmtArea(value)}</p>
                 : <div className="h-4 w-14 bg-gray-100 rounded animate-pulse mt-1" />}
@@ -188,10 +188,10 @@ export default function ProjectsPage() {
       ) : projects.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <div className="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center mb-4">
-            <svg className="w-7 h-7 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            <svg className="w-7 h-7 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
           </div>
-          <p className="text-sm font-semibold text-gray-500">No projects found</p>
-          <p className="text-xs text-gray-400 mt-1">Create your first project to get started</p>
+          <p className="text-sm font-semibold text-gray-900">No projects found</p>
+          <p className="text-xs text-gray-900 mt-1">Create your first project to get started</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
@@ -212,13 +212,13 @@ export default function ProjectsPage() {
                       style={{ backgroundColor: '#875A7B' }}>
                       {p.name[0].toUpperCase()}
                     </div>
-                    <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${STATUS_COLOR[p.status] || 'bg-gray-100 text-gray-500'}`}>
+                    <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${STATUS_COLOR[p.status] || 'bg-gray-100 text-gray-900'}`}>
                       {p.status}
                     </span>
                   </div>
                   <p className="text-sm font-black text-gray-900 leading-tight group-hover:text-[#875A7B] transition-colors">{p.name}</p>
-                  <p className="text-[10px] text-gray-400 mt-0.5">{p.project_code}</p>
-                  {p.location && <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                  <p className="text-[10px] text-gray-900 mt-0.5">{p.project_code}</p>
+                  {p.location && <p className="text-xs text-gray-900 mt-1 flex items-center gap-1">
                     <svg className="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                     {p.location}
                   </p>}
@@ -231,7 +231,7 @@ export default function ProjectsPage() {
                     {INV_STATUS.map(({ key, label, bar }) => (
                       <div key={key} className="text-center">
                         <p className="text-xs font-black text-gray-800">{p[key] || 0}</p>
-                        <p className="text-[9px] text-gray-400">{label}</p>
+                        <p className="text-[9px] text-gray-900">{label}</p>
                       </div>
                     ))}
                   </div>
@@ -241,17 +241,17 @@ export default function ProjectsPage() {
                 <div className="border-t border-gray-50 px-5 py-3 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div>
-                      <p className="text-[9px] text-gray-400 uppercase tracking-wide">Units</p>
-                      <p className="text-xs font-bold text-gray-700">{fmt(p.unit_count)}</p>
+                      <p className="text-[9px] text-gray-900 uppercase tracking-wide">Units</p>
+                      <p className="text-xs font-bold text-gray-900">{fmt(p.unit_count)}</p>
                     </div>
                     <div className="w-px h-6 bg-gray-100" />
                     <div>
-                      <p className="text-[9px] text-gray-400 uppercase tracking-wide">Total Area</p>
-                      <p className="text-xs font-bold text-gray-700">{p.total_area > 0 ? fmt(p.total_area) : '—'}</p>
+                      <p className="text-[9px] text-gray-900 uppercase tracking-wide">Total Area</p>
+                      <p className="text-xs font-bold text-gray-900">{p.total_area > 0 ? fmt(p.total_area) : '—'}</p>
                     </div>
                     <div className="w-px h-6 bg-gray-100" />
                     <div>
-                      <p className="text-[9px] text-gray-400 uppercase tracking-wide">Value</p>
+                      <p className="text-[9px] text-gray-900 uppercase tracking-wide">Value</p>
                       <p className="text-xs font-bold text-emerald-700">{fmtCr(totalVal)}</p>
                     </div>
                   </div>
@@ -271,9 +271,9 @@ export default function ProjectsPage() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full">
             <p className="text-base font-bold text-gray-900 mb-1">Delete project?</p>
-            <p className="text-sm text-gray-500 mb-5">This won&apos;t delete linked inventory units, but it will unlink them.</p>
+            <p className="text-sm text-gray-900 mb-5">This won&apos;t delete linked inventory units, but it will unlink them.</p>
             <div className="flex gap-2 justify-end">
-              <button onClick={() => setDelId(null)} className="h-9 px-4 text-sm border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50">Cancel</button>
+              <button onClick={() => setDelId(null)} className="h-9 px-4 text-sm border border-gray-200 rounded-xl text-gray-900 hover:bg-gray-50">Cancel</button>
               <button onClick={handleDelete} className="h-9 px-4 text-sm rounded-xl text-white font-semibold bg-red-500 hover:bg-red-600">Delete</button>
             </div>
           </div>

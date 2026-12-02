@@ -38,10 +38,10 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
       <div>
         <FieldLabel required>Inventory Unit</FieldLabel>
         {readOnly ? (
-          <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-700">
+          <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">
             {form._inventory
               ? `${form._inventory.inventory_code || ''}${form._inventory.plot_no || form._inventory.sl_no ? ` · ${({'PLOT':'Plot','SHOP':'Shop','LAND':'Land','FLAT':'Flat','PLOT_WIRE':'Plot Wire','SHOP_WIRE':'Shop Wire','HOUSE':'House'})[form._inventory.type] || form._inventory.type || ''} ${form._inventory.plot_no || form._inventory.sl_no}`.trim() : ''}`
-              : (form.inventory_id ? `INV-${String(form.inventory_id).padStart(4,'0')}` : <span className="text-gray-300">—</span>)}
+              : (form.inventory_id ? `INV-${String(form.inventory_id).padStart(4,'0')}` : <span className="text-gray-900">—</span>)}
           </div>
         ) : (
           <InventoryPickerModal
@@ -71,8 +71,8 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
       <div>
         <FieldLabel>Entry By</FieldLabel>
         {readOnly ? (
-          <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-700">
-            {form.sold_by_name || <span className="text-gray-300">—</span>}
+          <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">
+            {form.sold_by_name || <span className="text-gray-900">—</span>}
           </div>
         ) : (
           <select
@@ -112,8 +112,8 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
       <div>
         <FieldLabel>Broker ID</FieldLabel>
         {readOnly ? (
-          <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-700">
-            {form._broker ? `${form._broker.broker_code || ''} ${form._broker.name || ''}`.trim() : (form.broker_id ? `BRK-${String(form.broker_id).padStart(4,'0')}` : <span className="text-gray-300">—</span>)}
+          <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">
+            {form._broker ? `${form._broker.broker_code || ''} ${form._broker.name || ''}`.trim() : (form.broker_id ? `BRK-${String(form.broker_id).padStart(4,'0')}` : <span className="text-gray-900">—</span>)}
           </div>
         ) : (
           <BrokerPicker
@@ -141,8 +141,8 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
           <div>
             <FieldLabel>Customer ID</FieldLabel>
             {readOnly ? (
-              <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-700">
-                {form._customer ? `${form._customer.customer_code || ''} ${form._customer.name || ''}`.trim() : (form.customer_id ? `CUS-${String(form.customer_id).padStart(4,'0')}` : <span className="text-gray-300">—</span>)}
+              <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">
+                {form._customer ? `${form._customer.customer_code || ''} ${form._customer.name || ''}`.trim() : (form.customer_id ? `CUS-${String(form.customer_id).padStart(4,'0')}` : <span className="text-gray-900">—</span>)}
               </div>
             ) : (
               <CustomerPicker
@@ -155,12 +155,12 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
 
           <div>
             <FieldLabel>Customer Name</FieldLabel>
-            <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-700">{form._customer?.name || <span className="text-gray-300">—</span>}</div>
+            <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">{form._customer?.name || <span className="text-gray-900">—</span>}</div>
           </div>
 
           <div>
             <FieldLabel>Customer Contact Number</FieldLabel>
-            <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-700">{form._customer?.phone || <span className="text-gray-300">—</span>}</div>
+            <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">{form._customer?.phone || <span className="text-gray-900">—</span>}</div>
           </div>
         </>
       )}
@@ -168,7 +168,7 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
       <SectionDivider title="Area Measurement" />
 
       <div>
-        <FieldLabel>Front Area <span className="ml-1 text-[10px] font-normal text-gray-400">· edit in Inventory</span></FieldLabel>
+        <FieldLabel>Front Area <span className="ml-1 text-[10px] font-normal text-gray-900">· edit in Inventory</span></FieldLabel>
         <FInput type="number" value={form.front_area} placeholder="0" readOnly />
       </div>
 
@@ -178,7 +178,7 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
       </div>
 
       <div>
-        <FieldLabel>Back Area <span className="ml-1 text-[10px] font-normal text-gray-400">· edit in Inventory</span></FieldLabel>
+        <FieldLabel>Back Area <span className="ml-1 text-[10px] font-normal text-gray-900">· edit in Inventory</span></FieldLabel>
         <FInput type="number" value={form.back_area} placeholder="0" readOnly />
       </div>
 
@@ -248,11 +248,11 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
         {(() => {
           const incFmt = (v) => v === 0 ? '—' : (v > 0 ? `+${fmtINR(v)}` : `-${fmtINR(-v)}`);
           const IncCell = ({ v }) => (
-            <div className={`h-9 px-3 flex items-center text-sm font-semibold rounded border ${v > 0 ? 'text-emerald-600 bg-emerald-50 border-emerald-100' : v < 0 ? 'text-red-500 bg-red-50 border-red-100' : 'text-gray-400 bg-gray-50 border-gray-100'}`}>
+            <div className={`h-9 px-3 flex items-center text-sm font-semibold rounded border ${v > 0 ? 'text-emerald-600 bg-emerald-50 border-emerald-100' : v < 0 ? 'text-red-500 bg-red-50 border-red-100' : 'text-gray-900 bg-gray-50 border-gray-100'}`}>
               {incFmt(v)}
             </div>
           );
-          const SubLabel = ({ children }) => <p className="text-[10px] text-gray-400 font-medium mb-1">{children}</p>;
+          const SubLabel = ({ children }) => <p className="text-[10px] text-gray-900 font-medium mb-1">{children}</p>;
 
           const regInc  = Number(form.registration_charges||0)     - Number(form.registration_paid||0);
           const inkInc  = Number(form.intkaal_charges||0)          - Number(form.intkaal_paid||0);
@@ -378,7 +378,7 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
               disabled={readOnly}
               className="w-4 h-4 rounded border-gray-300 accent-emerald-600"
             />
-            <span className={`text-sm font-semibold ${form.registration_completed ? 'text-emerald-700' : 'text-gray-500'}`}>
+            <span className={`text-sm font-semibold ${form.registration_completed ? 'text-emerald-700' : 'text-gray-900'}`}>
               Registration Completed
             </span>
           </label>
@@ -390,7 +390,7 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
               disabled={readOnly}
               className="w-4 h-4 rounded border-gray-300 accent-blue-600"
             />
-            <span className={`text-sm font-semibold ${form.attorney_completed ? 'text-blue-700' : 'text-gray-500'}`}>
+            <span className={`text-sm font-semibold ${form.attorney_completed ? 'text-blue-700' : 'text-gray-900'}`}>
               Attorney Completed
             </span>
           </label>
@@ -402,7 +402,7 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
               disabled={readOnly}
               className="w-4 h-4 rounded border-gray-300 accent-violet-600"
             />
-            <span className={`text-sm font-semibold ${form.full_final_completed ? 'text-violet-700' : 'text-gray-500'}`}>
+            <span className={`text-sm font-semibold ${form.full_final_completed ? 'text-violet-700' : 'text-gray-900'}`}>
               Full and Final Completed
             </span>
           </label>

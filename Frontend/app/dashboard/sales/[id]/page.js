@@ -70,9 +70,9 @@ function ProjectPicker({ current, onPick, onClose }) {
           </div>
           <div className="max-h-48 overflow-y-auto">
             {loading ? (
-              <div className="p-3 text-center text-xs text-gray-400">Loading…</div>
+              <div className="p-3 text-center text-xs text-gray-900">Loading…</div>
             ) : items.length === 0 ? (
-              <div className="p-3 text-center text-xs text-gray-400">No projects found</div>
+              <div className="p-3 text-center text-xs text-gray-900">No projects found</div>
             ) : items.map(p => (
               <button key={p.id} type="button" onClick={() => onPick(p)}
                 className={`w-full text-left px-3 py-2.5 text-sm hover:bg-[#875A7B]/5 transition border-b border-gray-50 last:border-0 ${current?.id === p.id ? 'bg-[#875A7B]/8' : ''}`}>
@@ -81,7 +81,7 @@ function ProjectPicker({ current, onPick, onClose }) {
                   <span className="font-medium text-gray-800">{p.name}</span>
                   {current?.id === p.id && <span className="ml-auto text-[10px] text-emerald-600 font-semibold">Current</span>}
                 </div>
-                {p.location && <p className="text-[10px] text-gray-400 mt-0.5">{p.location}</p>}
+                {p.location && <p className="text-[10px] text-gray-900 mt-0.5">{p.location}</p>}
               </button>
             ))}
           </div>
@@ -95,14 +95,14 @@ function ProjectPicker({ current, onPick, onClose }) {
         </>
       ) : (
         <div className="p-3 space-y-2">
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">New Project</p>
+          <p className="text-xs font-semibold text-gray-900 uppercase tracking-wide mb-2">New Project</p>
           <input autoFocus value={newName} onChange={e => setNewName(e.target.value)}
             placeholder="Project name *"
             className="w-full text-sm border border-gray-200 rounded px-2.5 py-1.5 focus:outline-none focus:border-[#875A7B]" />
           {saveErr && <p className="text-xs text-red-500">{saveErr}</p>}
           <div className="flex gap-2 pt-1">
             <button type="button" onClick={() => { setAdding(false); setSaveErr(''); }}
-              className="flex-1 text-sm border border-gray-200 rounded py-1.5 text-gray-500 hover:bg-gray-50 transition">Cancel</button>
+              className="flex-1 text-sm border border-gray-200 rounded py-1.5 text-gray-900 hover:bg-gray-50 transition">Cancel</button>
             <button type="button" onClick={handleCreate} disabled={saving}
               className="flex-1 text-sm rounded py-1.5 text-white font-medium disabled:opacity-60"
               style={{ backgroundColor: '#875A7B' }}>
@@ -197,7 +197,7 @@ function SaleVisual({ form }) {
       {/* Sale code */}
       <div className="text-center">
         <p className="text-lg font-black" style={{ color }}>{form.sale_code || '—'}</p>
-        {form.sl_no && <p className="text-xs text-gray-400 mt-0.5">SL: {form.sl_no}</p>}
+        {form.sl_no && <p className="text-xs text-gray-900 mt-0.5">SL: {form.sl_no}</p>}
       </div>
 
       {/* Badges */}
@@ -212,7 +212,7 @@ function SaleVisual({ form }) {
             {POSS_LABEL[form.possession] || form.possession}
           </span>
         )}
-        <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${form.full_final_completed ? 'bg-violet-50 text-violet-700' : form.attorney_completed ? 'bg-indigo-50 text-indigo-700' : form.registration_completed ? 'bg-blue-50 text-blue-700' : form.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+        <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${form.full_final_completed ? 'bg-violet-50 text-violet-700' : form.attorney_completed ? 'bg-indigo-50 text-indigo-700' : form.registration_completed ? 'bg-blue-50 text-blue-700' : form.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-900'}`}>
           {form.full_final_completed ? '● Full and Final' : form.attorney_completed ? '● Attorney' : form.registration_completed ? '● Registered' : form.status === 'ACTIVE' ? '● Active' : '● Inactive'}
         </span>
       </div>
@@ -225,7 +225,7 @@ function PayBar({ received, total }) {
   const pct = total > 0 ? Math.min(100, Math.round((received / total) * 100)) : 0;
   return (
     <div>
-      <div className="flex justify-between text-[9px] text-gray-400 mb-1"><span>Received</span><span>{pct}%</span></div>
+      <div className="flex justify-between text-[9px] text-gray-900 mb-1"><span>Received</span><span>{pct}%</span></div>
       <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
         <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, backgroundColor: '#875A7B' }} />
       </div>
@@ -248,12 +248,12 @@ function InstCard({ n, label, form, editing, setF, partialData, onAddPartial, on
     return (
       <div className={`rounded-xl border-2 p-3 space-y-2 transition ${pd ? 'border-emerald-300 bg-emerald-50' : 'border-gray-200 bg-white'}`}>
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">{label}</span>
+          <span className="text-[10px] font-bold text-gray-900 uppercase tracking-wide">{label}</span>
           {!hasPartials && (
             <label className="flex items-center gap-1.5 cursor-pointer select-none">
               <input type="checkbox" checked={pd} onChange={e => setF(`inst_${n}_paid`, e.target.checked)}
                 className="w-3.5 h-3.5 rounded accent-emerald-600 cursor-pointer" />
-              <span className={`text-[10px] font-semibold ${pd ? 'text-emerald-700' : 'text-gray-400'}`}>Paid</span>
+              <span className={`text-[10px] font-semibold ${pd ? 'text-emerald-700' : 'text-gray-900'}`}>Paid</span>
             </label>
           )}
         </div>
@@ -281,7 +281,7 @@ function InstCard({ n, label, form, editing, setF, partialData, onAddPartial, on
   return (
     <div className={`rounded-xl border-2 p-3 ${cardCls} ${onViewDetail ? 'cursor-pointer' : ''}`} onClick={() => onViewDetail?.(n)}>
       <div className="flex items-start justify-between mb-1.5">
-        <span className={`text-[10px] font-bold uppercase tracking-wide ${pd ? 'text-emerald-600' : hasPartials ? 'text-blue-600' : hasData ? 'text-amber-600' : 'text-gray-300'}`}>
+        <span className={`text-[10px] font-bold uppercase tracking-wide ${pd ? 'text-emerald-600' : hasPartials ? 'text-blue-600' : hasData ? 'text-amber-600' : 'text-gray-900'}`}>
           {label}
         </span>
         {pd ? (
@@ -299,8 +299,8 @@ function InstCard({ n, label, form, editing, setF, partialData, onAddPartial, on
       <p className={`text-sm font-bold leading-tight ${pd ? 'text-emerald-700' : hasData ? 'text-gray-800' : 'text-gray-200'}`}>
         {amt ? `₹${Number(amt).toLocaleString('en-IN')}` : <span className="text-xs font-normal text-gray-200">—</span>}
       </p>
-      {dt && <p className={`text-[10px] mt-0.5 ${pd ? 'text-emerald-500' : 'text-gray-400'}`}>{fmtDate(dt)}</p>}
-      {pay && !hasPartials && <p className="text-[10px] mt-0.5 text-gray-500 truncate" title={pay}>{pay}</p>}
+      {dt && <p className={`text-[10px] mt-0.5 ${pd ? 'text-emerald-500' : 'text-gray-900'}`}>{fmtDate(dt)}</p>}
+      {pay && !hasPartials && <p className="text-[10px] mt-0.5 text-gray-900 truncate" title={pay}>{pay}</p>}
 
       {/* Balance row */}
       {hasPartials && !pd && (
@@ -355,7 +355,7 @@ function InstDetailModal({ n, label, form, partialData, onClose }) {
       ? <span className="text-[10px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full">Partial</span>
       : amt
         ? <span className="text-[10px] font-bold text-amber-600 bg-amber-100 px-2 py-0.5 rounded-full">Due</span>
-        : <span className="text-[10px] font-bold text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">Not Set</span>;
+        : <span className="text-[10px] font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded-full">Not Set</span>;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={onClose}>
@@ -367,14 +367,14 @@ function InstDetailModal({ n, label, form, partialData, onClose }) {
             <h3 className="text-sm font-bold text-gray-800">{label}</h3>
             {statusBadge}
           </div>
-          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 text-lg">✕</button>
+          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-900 text-lg">✕</button>
         </div>
 
         <div className="px-5 py-4 space-y-3">
 
           {/* Amount */}
           <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-500">Amount</span>
+            <span className="text-xs text-gray-900">Amount</span>
             <span className="text-sm font-bold text-gray-900">
               {amt ? `₹${Number(amt).toLocaleString('en-IN')}` : '—'}
             </span>
@@ -382,15 +382,15 @@ function InstDetailModal({ n, label, form, partialData, onClose }) {
 
           {/* Due Date */}
           <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-500">Due Date</span>
-            <span className="text-sm text-gray-700">{dt ? fmtDate(dt) : '—'}</span>
+            <span className="text-xs text-gray-900">Due Date</span>
+            <span className="text-sm text-gray-900">{dt ? fmtDate(dt) : '—'}</span>
           </div>
 
           {/* Payment Details */}
           {pay && (
             <div className="flex items-start justify-between gap-4">
-              <span className="text-xs text-gray-500 shrink-0">Payment Details</span>
-              <span className="text-xs text-gray-700 text-right">{pay}</span>
+              <span className="text-xs text-gray-900 shrink-0">Payment Details</span>
+              <span className="text-xs text-gray-900 text-right">{pay}</span>
             </div>
           )}
 
@@ -400,26 +400,26 @@ function InstDetailModal({ n, label, form, partialData, onClose }) {
               <div className="border-t border-gray-100 pt-3">
                 <div className="grid grid-cols-3 gap-2 mb-3">
                   {[
-                    { l: 'Total',   v: `₹${Number(amt || 0).toLocaleString('en-IN')}`,    c: 'text-gray-700' },
+                    { l: 'Total',   v: `₹${Number(amt || 0).toLocaleString('en-IN')}`,    c: 'text-gray-900' },
                     { l: 'Paid',    v: `₹${Number(partialTotal).toLocaleString('en-IN')}`, c: 'text-emerald-600' },
                     { l: 'Balance', v: `₹${Number(balance).toLocaleString('en-IN')}`,      c: balance > 0 ? 'text-red-500' : 'text-emerald-600' },
                   ].map(({ l, v, c }) => (
                     <div key={l} className="text-center bg-gray-50 rounded-lg py-2">
-                      <p className="text-[9px] text-gray-400 uppercase tracking-wide">{l}</p>
+                      <p className="text-[9px] text-gray-900 uppercase tracking-wide">{l}</p>
                       <p className={`text-xs font-bold ${c}`}>{v}</p>
                     </div>
                   ))}
                 </div>
-                <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-2">Payments</p>
+                <p className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide mb-2">Payments</p>
                 <div className="space-y-1.5 max-h-48 overflow-y-auto">
                   {list.map((p, idx) => (
                     <div key={p.id || idx} className="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2">
                       <div>
                         <p className="text-xs font-semibold text-gray-800">₹{Number(p.amount).toLocaleString('en-IN')}</p>
-                        {p.payment_mode && <p className="text-[10px] text-gray-400">{p.payment_mode}</p>}
-                        {p.details && <p className="text-[10px] text-gray-400">{p.details}</p>}
+                        {p.payment_mode && <p className="text-[10px] text-gray-900">{p.payment_mode}</p>}
+                        {p.details && <p className="text-[10px] text-gray-900">{p.details}</p>}
                       </div>
-                      <p className="text-[10px] text-gray-400 shrink-0 ml-2">{p.date ? fmtDate(p.date) : '—'}</p>
+                      <p className="text-[10px] text-gray-900 shrink-0 ml-2">{p.date ? fmtDate(p.date) : '—'}</p>
                     </div>
                   ))}
                 </div>
@@ -437,7 +437,7 @@ function InstDetailModal({ n, label, form, partialData, onClose }) {
         </div>
 
         <div className="px-5 pb-4">
-          <button onClick={onClose} className="w-full h-9 text-sm border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 font-medium">Close</button>
+          <button onClick={onClose} className="w-full h-9 text-sm border border-gray-200 rounded-xl text-gray-900 hover:bg-gray-50 font-medium">Close</button>
         </div>
       </div>
     </div>
@@ -463,33 +463,33 @@ function PartialModal({ n, label, instAmount, onClose, onSave, saving }) {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-sm font-bold text-gray-800">Add Partial Payment</h3>
-            <p className="text-[10px] text-gray-400">{label} installment · ₹{Number(instAmount || 0).toLocaleString('en-IN')} total</p>
+            <p className="text-[10px] text-gray-900">{label} installment · ₹{Number(instAmount || 0).toLocaleString('en-IN')} total</p>
           </div>
-          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400">✕</button>
+          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-900">✕</button>
         </div>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Amount ₹ *</label>
+            <label className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide">Amount ₹ *</label>
             <input type="number" min="1" max={instAmount || undefined} value={amount} onChange={e => setAmount(e.target.value)} required
               className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20" placeholder="Enter amount" />
           </div>
           <div>
-            <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Date *</label>
+            <label className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide">Date *</label>
             <input type="date" value={date} onChange={e => setDate(e.target.value)} required
               className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20" />
           </div>
           <div>
-            <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Payment Mode</label>
+            <label className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide">Payment Mode</label>
             <input type="text" value={mode} onChange={e => setMode(e.target.value)}
               className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20" placeholder="Cash / UPI / Cheque…" />
           </div>
           <div>
-            <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Details / Notes</label>
+            <label className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide">Details / Notes</label>
             <input type="text" value={details} onChange={e => setDetails(e.target.value)}
               className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20" placeholder="Optional notes" />
           </div>
           <div className="flex gap-2 pt-1">
-            <button type="button" onClick={onClose} className="flex-1 h-9 text-xs border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50">Cancel</button>
+            <button type="button" onClick={onClose} className="flex-1 h-9 text-xs border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">Cancel</button>
             <button type="submit" disabled={saving} className="flex-1 h-9 text-xs rounded-lg text-white font-semibold" style={{ backgroundColor: '#875A7B' }}>
               {saving ? 'Saving…' : 'Save Payment'}
             </button>
@@ -534,20 +534,20 @@ function HistoryCanvas({ n, label, instAmount, partialData, onClose, onDelete, o
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
           <div>
             <h3 className="text-sm font-bold text-gray-800">Payment History</h3>
-            <p className="text-[10px] text-gray-400">{label} · ₹{Number(instAmount || 0).toLocaleString('en-IN')} total</p>
+            <p className="text-[10px] text-gray-900">{label} · ₹{Number(instAmount || 0).toLocaleString('en-IN')} total</p>
           </div>
-          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400">✕</button>
+          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-900">✕</button>
         </div>
 
         {/* Summary strip */}
         <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-gray-50 border-b border-gray-100">
           {[
-            { l: 'Total',  v: `₹${Number(instAmount || 0).toLocaleString('en-IN')}`, c: 'text-gray-700' },
+            { l: 'Total',  v: `₹${Number(instAmount || 0).toLocaleString('en-IN')}`, c: 'text-gray-900' },
             { l: 'Paid',   v: `₹${Number(total).toLocaleString('en-IN')}`,           c: 'text-emerald-600' },
             { l: 'Balance',v: `₹${Number(balance).toLocaleString('en-IN')}`,         c: balance > 0 ? 'text-red-500' : 'text-emerald-600' },
           ].map(({ l, v, c }) => (
             <div key={l} className="text-center">
-              <p className="text-[9px] text-gray-400 uppercase tracking-wide">{l}</p>
+              <p className="text-[9px] text-gray-900 uppercase tracking-wide">{l}</p>
               <p className={`text-xs font-bold ${c}`}>{v}</p>
             </div>
           ))}
@@ -555,30 +555,30 @@ function HistoryCanvas({ n, label, instAmount, partialData, onClose, onDelete, o
 
         <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
           {list.length === 0 ? (
-            <p className="text-center text-sm text-gray-300 mt-10">No partial payments yet</p>
+            <p className="text-center text-sm text-gray-900 mt-10">No partial payments yet</p>
           ) : list.map((p, i) => (
             <div key={p.id} className="bg-gray-50 rounded-xl border border-gray-100 overflow-hidden">
               {editId === p.id ? (
                 <div className="p-3 space-y-2">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <p className="text-[9px] text-gray-400 mb-1">Amount (₹)</p>
+                      <p className="text-[9px] text-gray-900 mb-1">Amount (₹)</p>
                       <input type="number" value={editForm.amount} onChange={e => setEditForm(f => ({ ...f, amount: e.target.value }))} className={inCls} />
                     </div>
                     <div>
-                      <p className="text-[9px] text-gray-400 mb-1">Date</p>
+                      <p className="text-[9px] text-gray-900 mb-1">Date</p>
                       <input type="date" value={editForm.date} onChange={e => setEditForm(f => ({ ...f, date: e.target.value }))} className={inCls} />
                     </div>
                   </div>
                   <div>
-                    <p className="text-[9px] text-gray-400 mb-1">Payment Mode</p>
+                    <p className="text-[9px] text-gray-900 mb-1">Payment Mode</p>
                     <select value={editForm.payment_mode} onChange={e => setEditForm(f => ({ ...f, payment_mode: e.target.value }))} className={inCls}>
                       <option value="">Select mode</option>
                       {['Cash','Cheque','Online','NEFT','RTGS','UPI','Bank Transfer','Other'].map(m => <option key={m} value={m}>{m}</option>)}
                     </select>
                   </div>
                   <div>
-                    <p className="text-[9px] text-gray-400 mb-1">Details</p>
+                    <p className="text-[9px] text-gray-900 mb-1">Details</p>
                     <input type="text" value={editForm.details} onChange={e => setEditForm(f => ({ ...f, details: e.target.value }))} placeholder="Ref, note…" className={inCls} />
                   </div>
                   <div className="flex gap-2 pt-1">
@@ -587,7 +587,7 @@ function HistoryCanvas({ n, label, instAmount, partialData, onClose, onDelete, o
                       {saving ? 'Saving…' : 'Save'}
                     </button>
                     <button onClick={() => setEditId(null)}
-                      className="flex-1 h-7 text-xs rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 transition">
+                      className="flex-1 h-7 text-xs rounded-lg border border-gray-200 text-gray-900 hover:bg-gray-100 transition">
                       Cancel
                     </button>
                   </div>
@@ -597,8 +597,8 @@ function HistoryCanvas({ n, label, instAmount, partialData, onClose, onDelete, o
                   <div className="w-6 h-6 rounded-full bg-[#875A7B]/10 flex items-center justify-center text-[10px] font-bold text-[#875A7B] shrink-0">{i + 1}</div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-gray-800">₹{Number(p.amount).toLocaleString('en-IN')}</p>
-                    <p className="text-[10px] text-gray-400">{fmtDate(p.date)}{p.payment_mode ? ` · ${p.payment_mode}` : ''}</p>
-                    {p.details && <p className="text-[10px] text-gray-500 mt-0.5 truncate">{p.details}</p>}
+                    <p className="text-[10px] text-gray-900">{fmtDate(p.date)}{p.payment_mode ? ` · ${p.payment_mode}` : ''}</p>
+                    {p.details && <p className="text-[10px] text-gray-900 mt-0.5 truncate">{p.details}</p>}
                   </div>
                   {canEdit && (
                     <div className="flex flex-col gap-1 shrink-0">
@@ -754,7 +754,7 @@ function InstallmentPanel({ saleId, canEdit, onTotalPaidChange, partialsRef }) {
               bg: remaining > 0 ? 'bg-red-50' : 'bg-emerald-50', bd: remaining > 0 ? 'border-red-100' : 'border-emerald-100' },
           ].map(({ l, v, c, bg, bd }) => (
             <div key={l} className={`${bg} border ${bd} rounded-xl p-3`}>
-              <p className="text-[9px] text-gray-400 uppercase tracking-wide mb-1">{l}</p>
+              <p className="text-[9px] text-gray-900 uppercase tracking-wide mb-1">{l}</p>
               <p className={`text-sm font-bold ${c}`}>{v}</p>
             </div>
           ))}
@@ -767,7 +767,7 @@ function InstallmentPanel({ saleId, canEdit, onTotalPaidChange, partialsRef }) {
               <div className="flex flex-col items-end gap-1.5">
                 <div className="flex gap-2">
                   <button onClick={() => { load(); setEditing(false); setSaveError(''); }}
-                    className="h-8 px-3 text-xs border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50">Discard</button>
+                    className="h-8 px-3 text-xs border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">Discard</button>
                   <button onClick={handleSave} disabled={saving}
                     className="h-8 px-4 text-xs rounded-lg text-white font-semibold" style={{ backgroundColor: '#875A7B' }}>
                     {saving ? 'Saving…' : 'Save'}
@@ -800,14 +800,14 @@ function InstallmentPanel({ saleId, canEdit, onTotalPaidChange, partialsRef }) {
         {/* Progress pill */}
         <div className="sm:w-48 bg-gray-50 border border-gray-100 rounded-xl px-4 py-2.5 flex flex-col justify-center">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[9px] text-gray-400 uppercase tracking-wide">Progress</span>
+            <span className="text-[9px] text-gray-900 uppercase tracking-wide">Progress</span>
             <span className="text-xs font-bold text-[#875A7B]">{paidCount}/{filledCount || 20}</span>
           </div>
           <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
             <div className="h-full bg-emerald-500 rounded-full transition-all duration-500"
               style={{ width: `${filledCount ? Math.round((paidCount / filledCount) * 100) : 0}%` }} />
           </div>
-          <p className="text-[9px] text-gray-400 mt-1">{paidCount} paid of {filledCount} set</p>
+          <p className="text-[9px] text-gray-900 mt-1">{paidCount} paid of {filledCount} set</p>
         </div>
       </div>
 
@@ -869,7 +869,7 @@ function InstallmentPanel({ saleId, canEdit, onTotalPaidChange, partialsRef }) {
 // ── Sale Detail View (compact, read-only) ─────────────────────────────────────
 function SaleDetailView({ form, linkedProject }) {
   const c      = computed(form);
-  const noVal  = <span className="text-gray-300">—</span>;
+  const noVal  = <span className="text-gray-900">—</span>;
   const bookingInReceived = form.booking_in_received !== false;
   const bookingAmt        = Number(form.booking_amount || 0);
   const actualAmt         = Number(form.actual_price ?? c.actual_price ?? 0);
@@ -879,7 +879,7 @@ function SaleDetailView({ form, linkedProject }) {
 
   const Cell = ({ label, value, wide, money, accent, bold }) => (
     <div className={wide ? 'col-span-2 sm:col-span-3' : ''}>
-      <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">{label}</p>
+      <p className="text-[9px] font-bold text-gray-900 uppercase tracking-widest mb-0.5">{label}</p>
       <p className={`text-sm ${accent ? 'font-bold text-[#875A7B]' : bold ? 'font-bold text-gray-900' : 'text-gray-800'} ${money ? 'font-semibold tabular-nums' : ''}`}>
         {value ?? noVal}
       </p>
@@ -888,7 +888,7 @@ function SaleDetailView({ form, linkedProject }) {
 
   const Section = ({ title, children }) => (
     <div>
-      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest pb-2 mb-3 border-b border-gray-100">{title}</p>
+      <p className="text-[10px] font-bold text-gray-900 uppercase tracking-widest pb-2 mb-3 border-b border-gray-100">{title}</p>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4">{children}</div>
     </div>
   );
@@ -908,13 +908,13 @@ function SaleDetailView({ form, linkedProject }) {
         {form.details && <Cell label="Details" value={v(form.details)} wide bold />}
         {linkedProject && (
           <div className="col-span-full sm:col-span-1">
-            <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Project</p>
+            <p className="text-[10px] font-semibold text-gray-900 uppercase tracking-wider mb-1">Project</p>
             <Link href={`/dashboard/projects/${linkedProject.id}`}
               className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 hover:underline">
               {linkedProject.name}
               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
             </Link>
-            {linkedProject.project_code && <p className="text-[10px] text-gray-400 mt-0.5">{linkedProject.project_code}</p>}
+            {linkedProject.project_code && <p className="text-[10px] text-gray-900 mt-0.5">{linkedProject.project_code}</p>}
           </div>
         )}
       </Section>
@@ -1025,9 +1025,9 @@ function ArchiveModal({ open, onClose, onConfirm, archiving }) {
       <div className="fixed inset-0 bg-black/50" onClick={onClose}/>
       <div className="relative bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm mx-4">
         <h3 className="text-base font-semibold text-gray-900 mb-1">Archive sale?</h3>
-        <p className="text-sm text-gray-500 mb-5">This sale will be hidden from the list. Only a super admin can restore it.</p>
+        <p className="text-sm text-gray-900 mb-5">This sale will be hidden from the list. Only a super admin can restore it.</p>
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 h-8 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50">Cancel</button>
+          <button onClick={onClose} className="px-4 h-8 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">Cancel</button>
           <button onClick={onConfirm} disabled={archiving} className="px-4 h-8 text-sm rounded-lg text-white bg-amber-500 hover:bg-amber-600 min-w-[90px]">{archiving?'Archiving…':'Archive'}</button>
         </div>
       </div>
@@ -1046,10 +1046,10 @@ function DeleteModal({ open, onClose, onConfirm, deleting }) {
           <svg className="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
         </div>
         <h3 className="text-base font-semibold text-gray-900 mb-1">Delete this sale?</h3>
-        <p className="text-sm text-gray-500 mb-2">This sale record and all its installments will be permanently deleted.</p>
+        <p className="text-sm text-gray-900 mb-2">This sale record and all its installments will be permanently deleted.</p>
         <p className="text-sm font-medium text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2 mb-5">This action cannot be undone — deleted data cannot be recovered.</p>
         <div className="flex gap-2">
-          <button onClick={onClose} className="flex-1 h-9 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 font-medium">Cancel</button>
+          <button onClick={onClose} className="flex-1 h-9 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 font-medium">Cancel</button>
           <button onClick={onConfirm} disabled={deleting} className="flex-1 h-9 text-sm rounded-lg text-white bg-red-500 hover:bg-red-600 font-semibold transition disabled:opacity-60 min-w-[90px]">{deleting?'Deleting…':'Yes, Delete'}</button>
         </div>
       </div>
@@ -1085,14 +1085,14 @@ function FinancialsTab({ form, instPaid = 0 }) {
   const Row = ({ label, value, sub, accent }) => (
     <div className={`flex items-center justify-between py-2.5 border-b border-gray-50 last:border-b-0 ${accent?'bg-[#875A7B]/3 -mx-4 px-4 rounded':''}`}>
       <div>
-        <p className={`text-sm ${accent?'font-bold text-[#875A7B]':'text-gray-700'}`}>{label}</p>
-        {sub && <p className="text-[10px] text-gray-400">{sub}</p>}
+        <p className={`text-sm ${accent?'font-bold text-[#875A7B]':'text-gray-900'}`}>{label}</p>
+        {sub && <p className="text-[10px] text-gray-900">{sub}</p>}
       </div>
       <p className={`text-sm font-bold tabular-nums ${accent?'text-[#875A7B]':'text-gray-800'}`}>{value}</p>
     </div>
   );
 
-  const Hdr = ({ children }) => <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-5 mb-2 first:mt-0">{children}</p>;
+  const Hdr = ({ children }) => <p className="text-[10px] font-bold text-gray-900 uppercase tracking-widest mt-5 mb-2 first:mt-0">{children}</p>;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 p-5">
@@ -1129,13 +1129,13 @@ function FinancialsTab({ form, instPaid = 0 }) {
             { key: 'elec', label: 'Electricity',    rec: Number(form.electricity_meter_charges||0),paid: Number(form.electricity_meter_paid||0) },
           ].filter(c => c.rec > 0);
 
-          if (cols.length === 0) return <p className="text-xs text-gray-400 py-1">—</p>;
+          if (cols.length === 0) return <p className="text-xs text-gray-900 py-1">—</p>;
 
           const totalRec  = cols.reduce((s, c) => s + c.rec,  0);
           const totalPaid = cols.reduce((s, c) => s + c.paid, 0);
           const hasPaid   = cols.some(c => c.paid > 0);
           const incFmt    = (v) => v === 0 ? '—' : (v > 0 ? `+${fmtINR(v)}` : `-${fmtINR(-v)}`);
-          const incCls    = (v) => v > 0 ? 'text-emerald-600' : v < 0 ? 'text-red-500' : 'text-gray-400';
+          const incCls    = (v) => v > 0 ? 'text-emerald-600' : v < 0 ? 'text-red-500' : 'text-gray-900';
 
           const gridCols = `5rem repeat(${cols.length + 1}, 1fr)`;
 
@@ -1144,33 +1144,33 @@ function FinancialsTab({ form, instPaid = 0 }) {
               {/* Column headers */}
               <div className="grid gap-x-3 pb-1.5 border-b border-gray-100" style={{ gridTemplateColumns: gridCols }}>
                 <span />
-                <span className="text-[10px] font-bold text-gray-500 text-right">Total</span>
-                {cols.map(c => <span key={c.key} className="text-[10px] font-bold text-gray-400 text-right">{c.label}</span>)}
+                <span className="text-[10px] font-bold text-gray-900 text-right">Total</span>
+                {cols.map(c => <span key={c.key} className="text-[10px] font-bold text-gray-900 text-right">{c.label}</span>)}
               </div>
               {/* Received row */}
               <div className="grid gap-x-3 py-1.5 border-b border-gray-50 items-center" style={{ gridTemplateColumns: gridCols }}>
-                <span className="text-gray-500">Received</span>
+                <span className="text-gray-900">Received</span>
                 <span className="text-right font-bold text-gray-900">{fmtINR(totalRec)}</span>
-                {cols.map(c => <span key={c.key} className="text-right font-semibold text-gray-700">{fmtINR(c.rec)}</span>)}
+                {cols.map(c => <span key={c.key} className="text-right font-semibold text-gray-900">{fmtINR(c.rec)}</span>)}
               </div>
               {/* Paid for row */}
               {hasPaid && (
                 <div className="grid gap-x-3 py-1.5 border-b border-gray-50 items-center" style={{ gridTemplateColumns: gridCols }}>
-                  <span className="text-gray-500">Paid for</span>
+                  <span className="text-gray-900">Paid for</span>
                   <span className="text-right font-bold text-gray-900">{fmtINR(totalPaid)}</span>
-                  {cols.map(c => <span key={c.key} className="text-right font-semibold text-gray-700">{c.paid > 0 ? fmtINR(c.paid) : '—'}</span>)}
+                  {cols.map(c => <span key={c.key} className="text-right font-semibold text-gray-900">{c.paid > 0 ? fmtINR(c.paid) : '—'}</span>)}
                 </div>
               )}
               {/* Income/Loss row */}
               {hasPaid && (
                 <div className="grid gap-x-3 py-1.5 items-center" style={{ gridTemplateColumns: gridCols }}>
-                  <span className="text-gray-500">Income/Loss</span>
+                  <span className="text-gray-900">Income/Loss</span>
                   <span className={`text-right font-bold ${incCls(totalRec - totalPaid)}`}>{incFmt(totalRec - totalPaid)}</span>
                   {cols.map(c => { const inc = c.rec - c.paid; return <span key={c.key} className={`text-right font-semibold ${incCls(inc)}`}>{incFmt(inc)}</span>; })}
                 </div>
               )}
               {/* Legend */}
-              <p className="text-[10px] text-gray-400 mt-1.5">{cols.map(c => c.label).join(' + ')}</p>
+              <p className="text-[10px] text-gray-900 mt-1.5">{cols.map(c => c.label).join(' + ')}</p>
             </div>
           );
         })()}
@@ -1184,7 +1184,7 @@ function FinancialsTab({ form, instPaid = 0 }) {
             { key: 'inc', label: 'Incentive',      val: Number(form.incentive   || 0), sign: -1 },
           ].filter(c => c.val > 0);
 
-          if (cols.length === 0) return <p className="text-xs text-gray-400 py-1">—</p>;
+          if (cols.length === 0) return <p className="text-xs text-gray-900 py-1">—</p>;
 
           const total    = cols.reduce((s, c) => s + c.sign * c.val, 0);
           const gridCols = `5rem 1fr ${cols.map(() => '1fr').join(' ')}`;
@@ -1193,15 +1193,15 @@ function FinancialsTab({ form, instPaid = 0 }) {
             <div className="mt-1 mb-1 text-xs">
               <div className="grid gap-x-3 pb-1.5 border-b border-gray-100" style={{ gridTemplateColumns: gridCols }}>
                 <span />
-                <span className="text-[10px] font-bold text-gray-500 text-right">Total</span>
-                {cols.map(c => <span key={c.key} className="text-[10px] font-bold text-gray-400 text-right">{c.label}</span>)}
+                <span className="text-[10px] font-bold text-gray-900 text-right">Total</span>
+                {cols.map(c => <span key={c.key} className="text-[10px] font-bold text-gray-900 text-right">{c.label}</span>)}
               </div>
               <div className="grid gap-x-3 py-1.5 items-center" style={{ gridTemplateColumns: gridCols }}>
-                <span className="text-gray-500">Paid for</span>
+                <span className="text-gray-900">Paid for</span>
                 <span className={`text-right font-bold ${total >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>{total >= 0 ? fmtINR(total) : `-${fmtINR(-total)}`}</span>
-                {cols.map(c => <span key={c.key} className="text-right font-semibold text-gray-700">{fmtINR(c.val)}</span>)}
+                {cols.map(c => <span key={c.key} className="text-right font-semibold text-gray-900">{fmtINR(c.val)}</span>)}
               </div>
-              <p className="text-[10px] text-gray-400 mt-1">Extra Income − Discount − Brokerage − Incentive</p>
+              <p className="text-[10px] text-gray-900 mt-1">Extra Income − Discount − Brokerage − Incentive</p>
             </div>
           );
         })()}
@@ -1214,7 +1214,7 @@ function FinancialsTab({ form, instPaid = 0 }) {
             (Number(form.electricity_meter_charges||0)- Number(form.electricity_meter_paid||0));
           const bookingIncome = (form.bookings || []).reduce((s, b) => s + Number(b.income_amount || 0), 0);
           const incFmt = (v) => v === 0 ? '—' : (v > 0 ? `+${fmtINR(v)}` : `-${fmtINR(-v)}`);
-          const incCls = (v) => v > 0 ? 'text-emerald-600' : v < 0 ? 'text-red-500' : 'text-gray-400';
+          const incCls = (v) => v > 0 ? 'text-emerald-600' : v < 0 ? 'text-red-500' : 'text-gray-900';
           const hasAddl    = form.registration_charges || form.intkaal_charges || form.water_connection_charges || form.electricity_meter_charges;
           const hasBooking = bookingIncome > 0;
           if (!hasAddl && !hasBooking) return null;
@@ -1323,7 +1323,7 @@ function BookingPanel({ saleId, canEdit, onConfirmed, saleAdvance, saleAdvanceDa
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-bold text-gray-800">Customer Bookings</h3>
-          <p className="text-xs text-gray-400 mt-0.5">Add interested customers, then confirm one to close the sale.</p>
+          <p className="text-xs text-gray-900 mt-0.5">Add interested customers, then confirm one to close the sale.</p>
         </div>
         {canEdit && !isConfirmed && (
           <button onClick={() => { setShowAdd(true); setError(''); }}
@@ -1352,7 +1352,7 @@ function BookingPanel({ saleId, canEdit, onConfirmed, saleAdvance, saleAdvanceDa
       {/* Add form */}
       {showAdd && (
         <div className="border border-[#875A7B]/30 rounded-xl p-4 bg-[#875A7B]/5 space-y-3">
-          <p className="text-xs font-bold text-gray-700">New Booking</p>
+          <p className="text-xs font-bold text-gray-900">New Booking</p>
 
           <CustomerPicker
             value={addForm._customer}
@@ -1394,7 +1394,7 @@ function BookingPanel({ saleId, canEdit, onConfirmed, saleAdvance, saleAdvanceDa
               {saving ? 'Saving…' : 'Save'}
             </button>
             <button onClick={() => { setShowAdd(false); setAddForm(emptyForm); }}
-              className="h-7 px-3 text-xs border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-50">
+              className="h-7 px-3 text-xs border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">
               Cancel
             </button>
           </div>
@@ -1405,7 +1405,7 @@ function BookingPanel({ saleId, canEdit, onConfirmed, saleAdvance, saleAdvanceDa
       {loading ? (
         <div className="space-y-2">{[1,2,3].map(i => <div key={i} className="h-14 bg-gray-100 rounded-xl animate-pulse"/>)}</div>
       ) : bookings.length === 0 ? (
-        <div className="text-center py-12 text-gray-400">
+        <div className="text-center py-12 text-gray-900">
           <svg className="w-10 h-10 mx-auto mb-3 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           <p className="text-sm">No bookings yet</p>
           <p className="text-xs mt-1">Add interested customers using the button above.</p>
@@ -1552,13 +1552,13 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
     finally { setAdvSaving(false); }
   };
 
-  const cls = BOOKING_STATUS_CLS[b.status] || 'bg-gray-50 text-gray-500 ring-gray-200';
+  const cls = BOOKING_STATUS_CLS[b.status] || 'bg-gray-50 text-gray-900 ring-gray-200';
 
   if (editing) {
     return (
       <div className="p-4 bg-[#875A7B]/5 space-y-2">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-xs font-bold text-gray-600">Booking #{idx + 1}</span>
+          <span className="text-xs font-bold text-gray-900">Booking #{idx + 1}</span>
           <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ring-1 ${cls}`}>{b.status}</span>
         </div>
         <CustomerPicker
@@ -1580,7 +1580,7 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
             className="h-7 px-3 text-xs font-semibold rounded-lg text-white" style={{ backgroundColor: '#875A7B' }}>
             {saving ? 'Saving…' : 'Update'}
           </button>
-          <button onClick={() => setEditing(false)} className="h-7 px-3 text-xs border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-50">Cancel</button>
+          <button onClick={() => setEditing(false)} className="h-7 px-3 text-xs border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">Cancel</button>
         </div>
       </div>
     );
@@ -1600,15 +1600,15 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
         <div className="flex items-center gap-2 flex-wrap mb-0.5">
           {b.customer
             ? <span className="text-sm font-semibold text-gray-800">{b.customer.name}</span>
-            : <span className="text-sm text-gray-400 italic">No customer</span>}
-          {b.customer?.customer_code && <span className="text-[10px] text-gray-400">· {b.customer.customer_code}</span>}
-          {b.customer?.phone && <span className="text-[10px] text-gray-400">· {b.customer.phone}</span>}
+            : <span className="text-sm text-gray-900 italic">No customer</span>}
+          {b.customer?.customer_code && <span className="text-[10px] text-gray-900">· {b.customer.customer_code}</span>}
+          {b.customer?.phone && <span className="text-[10px] text-gray-900">· {b.customer.phone}</span>}
         </div>
         {b.status === 'CONFIRMED' ? (
           <div className="mt-0.5 space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Booking Amt</span>
-              {b.booking_date && <span className="text-[10px] text-gray-400">{fmtDate(b.booking_date)}</span>}
+              <span className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide">Booking Amt</span>
+              {b.booking_date && <span className="text-[10px] text-gray-900">{fmtDate(b.booking_date)}</span>}
               {amtEditing ? (
                 <div className="flex items-center gap-1.5">
                   <input type="number" value={amtVal} onChange={e => setAmtVal(e.target.value)} autoFocus
@@ -1618,20 +1618,20 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
                     {amtSaving ? '…' : 'Save'}
                   </button>
                   <button onClick={() => { setAmtEditing(false); setAmtVal(b.booking_amount != null ? String(b.booking_amount) : ''); }}
-                    className="h-6 px-2 text-[10px] border border-gray-200 rounded text-gray-400 hover:bg-gray-50">✕</button>
+                    className="h-6 px-2 text-[10px] border border-gray-200 rounded text-gray-900 hover:bg-gray-50">✕</button>
                 </div>
               ) : (
                 <div className="flex items-center gap-1">
                   <span className="text-xs font-semibold text-[#875A7B]">{b.booking_amount != null ? fmtINR(b.booking_amount) : '—'}</span>
                   {canEdit && <button onClick={() => { setAmtEditing(true); setAmtVal(b.booking_amount != null ? String(b.booking_amount) : ''); }}
-                    className="text-gray-300 hover:text-[#875A7B] transition">
+                    className="text-gray-900 hover:text-[#875A7B] transition">
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 012.828 2.828L11.828 15.83a4 4 0 01-1.897 1.058l-2.634.659.659-2.634A4 4 0 019 13z"/></svg>
                   </button>}
                 </div>
               )}
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Note</span>
+              <span className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide">Note</span>
               {noteEditing ? (
                 <div className="flex items-center gap-1.5">
                   <input type="text" value={noteVal} onChange={e => setNoteVal(e.target.value)} autoFocus
@@ -1642,19 +1642,19 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
                     {noteSaving ? '…' : 'Save'}
                   </button>
                   <button onClick={() => { setNoteEditing(false); setNoteVal(b.notes || ''); }}
-                    className="h-6 px-2 text-[10px] border border-gray-200 rounded text-gray-400 hover:bg-gray-50">✕</button>
+                    className="h-6 px-2 text-[10px] border border-gray-200 rounded text-gray-900 hover:bg-gray-50">✕</button>
                 </div>
               ) : (
                 <div className="flex items-center gap-1">
-                  <span className="text-xs text-gray-500">{noteVal || <span className="text-gray-300 italic">—</span>}</span>
-                  {canEdit && <button onClick={() => setNoteEditing(true)} className="text-gray-300 hover:text-[#875A7B] transition">
+                  <span className="text-xs text-gray-900">{noteVal || <span className="text-gray-900 italic">—</span>}</span>
+                  {canEdit && <button onClick={() => setNoteEditing(true)} className="text-gray-900 hover:text-[#875A7B] transition">
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 012.828 2.828L11.828 15.83a4 4 0 01-1.897 1.058l-2.634.659.659-2.634A4 4 0 019 13z"/></svg>
                   </button>}
                 </div>
               )}
             </div>
             <div className="flex items-center gap-2 flex-wrap mt-0.5">
-              <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Advance</span>
+              <span className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide">Advance</span>
               {advEditing ? (
                 <div className="flex flex-col gap-1.5 mt-0.5">
                   <div className="flex items-center gap-1.5 flex-wrap">
@@ -1667,7 +1667,7 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
                       {advSaving ? '…' : 'Save'}
                     </button>
                     <button onClick={() => setAdvEditing(false)}
-                      className="h-6 px-2 text-[10px] border border-gray-200 rounded text-gray-400 hover:bg-gray-50">✕</button>
+                      className="h-6 px-2 text-[10px] border border-gray-200 rounded text-gray-900 hover:bg-gray-50">✕</button>
                   </div>
                   <input type="text" value={advNote} onChange={e => setAdvNote(e.target.value)} placeholder="Note…"
                     className="w-64 text-xs border border-[#875A7B]/40 rounded px-2 py-1 bg-white focus:outline-none focus:border-[#875A7B]" />
@@ -1675,14 +1675,14 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
               ) : (
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-xs font-semibold text-emerald-700">{saleAdvance != null ? fmtINR(saleAdvance) : '—'}</span>
-                  <span className="text-[10px] text-gray-400">{saleAdvanceDate ? fmtDate(saleAdvanceDate) : '—'}</span>
-                  <span className="text-[10px] text-gray-500 italic">{saleAdvanceDetails || '—'}</span>
+                  <span className="text-[10px] text-gray-900">{saleAdvanceDate ? fmtDate(saleAdvanceDate) : '—'}</span>
+                  <span className="text-[10px] text-gray-900 italic">{saleAdvanceDetails || '—'}</span>
                   {canEdit && <button onClick={() => {
                     setAdvAmt(saleAdvance != null ? String(saleAdvance) : '');
                     setAdvDate(saleAdvanceDate ? saleAdvanceDate.substring(0, 10) : '');
                     setAdvNote(saleAdvanceDetails || '');
                     setAdvEditing(true);
-                  }} className="text-gray-300 hover:text-[#875A7B] transition">
+                  }} className="text-gray-900 hover:text-[#875A7B] transition">
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 012.828 2.828L11.828 15.83a4 4 0 01-1.897 1.058l-2.634.659.659-2.634A4 4 0 019 13z"/></svg>
                   </button>}
                 </div>
@@ -1693,13 +1693,13 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
           <>
             <div className="flex items-center gap-2 flex-wrap">
               {b.booking_amount != null && (
-                <p className="text-xs text-gray-600"><span className="font-medium text-[#875A7B]">{fmtINR(b.booking_amount)}</span> booking amount</p>
+                <p className="text-xs text-gray-900"><span className="font-medium text-[#875A7B]">{fmtINR(b.booking_amount)}</span> booking amount</p>
               )}
               {b.booking_date && (
-                <span className="text-[10px] text-gray-400">· {fmtDate(b.booking_date)}</span>
+                <span className="text-[10px] text-gray-900">· {fmtDate(b.booking_date)}</span>
               )}
             </div>
-            {b.notes && <p className="text-xs text-gray-400 mt-0.5 line-clamp-2">{b.notes}</p>}
+            {b.notes && <p className="text-xs text-gray-900 mt-0.5 line-clamp-2">{b.notes}</p>}
           </>
         )}
 
@@ -1709,7 +1709,7 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
             {refundEditing ? (
               <div className="flex items-center gap-2 flex-wrap">
                 <div>
-                  <span className="text-[10px] text-gray-400 block mb-1">Refund Amount (₹)</span>
+                  <span className="text-[10px] text-gray-900 block mb-1">Refund Amount (₹)</span>
                   <input
                     type="number" autoFocus
                     value={refund}
@@ -1719,7 +1719,7 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
                   />
                 </div>
                 <div>
-                  <span className="text-[10px] text-gray-400 block mb-1">Note</span>
+                  <span className="text-[10px] text-gray-900 block mb-1">Note</span>
                   <input
                     type="text"
                     value={refundNote}
@@ -1730,7 +1730,7 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
                 </div>
                 {bookingAmt > 0 && refundNum >= 0 && (
                   <div className="mt-4">
-                    <span className="text-[10px] text-gray-400 mr-1">Income:</span>
+                    <span className="text-[10px] text-gray-900 mr-1">Income:</span>
                     <span className="text-xs font-semibold text-emerald-600">{fmtINR(autoIncome)}</span>
                   </div>
                 )}
@@ -1742,24 +1742,24 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
                   {savingRI ? 'Saving…' : 'Save'}
                 </button>
                 <button onClick={() => { setRefundEditing(false); setRefund(b.refund_amount != null ? String(b.refund_amount) : ''); setRefundNote(b.notes || ''); }}
-                  className="mt-4 h-7 px-2 text-[10px] border border-gray-200 rounded-lg text-gray-400 hover:bg-gray-50">✕</button>
+                  className="mt-4 h-7 px-2 text-[10px] border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">✕</button>
                 {refundExceed && (
                   <p className="w-full text-[10px] text-red-500 mt-0.5">Cannot exceed booking amount ({fmtINR(bookingAmt)}).</p>
                 )}
               </div>
             ) : (
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Refund</span>
+                <span className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide">Refund</span>
                 <span className="text-xs font-semibold text-red-500">{refundSaved ? fmtINR(b.refund_amount) : '—'}</span>
-                {refundNote && <span className="text-[10px] text-gray-500 italic">{refundNote}</span>}
+                {refundNote && <span className="text-[10px] text-gray-900 italic">{refundNote}</span>}
                 {refundSaved && bookingAmt > 0 && (
                   <>
-                    <span className="text-[10px] text-gray-400">·</span>
-                    <span className="text-[10px] text-gray-400">Income:</span>
+                    <span className="text-[10px] text-gray-900">·</span>
+                    <span className="text-[10px] text-gray-900">Income:</span>
                     <span className="text-xs font-semibold text-emerald-600">{fmtINR(autoIncome)}</span>
                   </>
                 )}
-                <button onClick={() => setRefundEditing(true)} className="text-gray-300 hover:text-[#875A7B] transition">
+                <button onClick={() => setRefundEditing(true)} className="text-gray-900 hover:text-[#875A7B] transition">
                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 012.828 2.828L11.828 15.83a4 4 0 01-1.897 1.058l-2.634.659.659-2.634A4 4 0 019 13z"/></svg>
                 </button>
                 {refundSaved && b.status !== 'REFUNDED' && (
@@ -1780,7 +1780,7 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
         {canEdit && b.status === 'PENDING' && !isConfirmed && !confirming2 && (
           <div className="flex gap-1.5">
             <button onClick={() => setEditing(true)}
-              className="h-6 px-2 text-[10px] border border-gray-200 rounded text-gray-500 hover:bg-gray-50">Edit</button>
+              className="h-6 px-2 text-[10px] border border-gray-200 rounded text-gray-900 hover:bg-gray-50">Edit</button>
             <button onClick={onDelete} disabled={deleting}
               className="h-6 px-2 text-[10px] border border-red-100 rounded text-red-400 hover:bg-red-50">
               {deleting ? '…' : 'Delete'}
@@ -1798,10 +1798,10 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
     {/* Inline advance panel */}
     {confirming2 && (
       <div className="border-t border-[#875A7B]/20 bg-[#875A7B]/5 px-4 py-3 space-y-2.5">
-        <p className="text-xs font-bold text-gray-700">Confirm sale with {b.customer?.name || 'this customer'}</p>
+        <p className="text-xs font-bold text-gray-900">Confirm sale with {b.customer?.name || 'this customer'}</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide block mb-1">Advance Amount (₹)</label>
+            <label className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide block mb-1">Advance Amount (₹)</label>
             <input
               autoFocus
               type="number"
@@ -1811,11 +1811,11 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
               className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20"
             />
             {b.booking_amount != null && (
-              <p className="text-[10px] text-gray-400 mt-1">Booking amount: {fmtINR(b.booking_amount)}</p>
+              <p className="text-[10px] text-gray-900 mt-1">Booking amount: {fmtINR(b.booking_amount)}</p>
             )}
           </div>
           <div>
-            <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide block mb-1">
+            <label className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide block mb-1">
               Payment Date <span className="text-red-400">*</span>
             </label>
             <input
@@ -1827,7 +1827,7 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
             {!advanceDate && <p className="text-[10px] text-red-400 mt-0.5">Required</p>}
           </div>
           <div>
-            <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide block mb-1">Payment Notes</label>
+            <label className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide block mb-1">Payment Notes</label>
             <input
               type="text"
               value={advanceNote}
@@ -1845,7 +1845,7 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
               onChange={e => setBookingInReceived(e.target.checked)}
               className="w-4 h-4 accent-[#875A7B] cursor-pointer"
             />
-            <span className="text-xs text-gray-600">
+            <span className="text-xs text-gray-900">
               Include booking amount <span className="font-semibold text-[#875A7B]">{fmtINR(b.booking_amount)}</span> in received
             </span>
           </label>
@@ -1860,7 +1860,7 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
             {confirming ? 'Confirming…' : 'Confirm & Close Sale'}
           </button>
           <button onClick={() => { setConfirming2(false); setAdvanceDate(''); setAdvanceNote(''); setBookingInReceived(true); }}
-            className="h-8 px-3 text-xs border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-50">
+            className="h-8 px-3 text-xs border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">
             Cancel
           </button>
         </div>
@@ -2343,24 +2343,24 @@ export default function SaleDetailPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm mx-4 p-6">
             <h2 className="text-base font-semibold text-gray-800 mb-1">PDF Options</h2>
-            <p className="text-xs text-gray-500 mb-4">Choose which sections to include in the PDF.</p>
+            <p className="text-xs text-gray-900 mb-4">Choose which sections to include in the PDF.</p>
             <div className="space-y-3 mb-6">
               <label className="flex items-center gap-3 cursor-pointer select-none">
                 <input type="checkbox" className="w-4 h-4 rounded accent-purple-600"
                   checked={pdfOpts.additionalCosts}
                   onChange={e => setPdfOpts(p => ({ ...p, additionalCosts: e.target.checked }))} />
-                <span className="text-sm text-gray-700">Additional Costs <span className="text-gray-400 text-xs">(Registration, Intkaal, Water, Electricity)</span></span>
+                <span className="text-sm text-gray-900">Additional Costs <span className="text-gray-900 text-xs">(Registration, Intkaal, Water, Electricity)</span></span>
               </label>
               <label className="flex items-center gap-3 cursor-pointer select-none">
                 <input type="checkbox" className="w-4 h-4 rounded accent-purple-600"
                   checked={pdfOpts.otherCharges}
                   onChange={e => setPdfOpts(p => ({ ...p, otherCharges: e.target.checked }))} />
-                <span className="text-sm text-gray-700">Other Charges <span className="text-gray-400 text-xs">(Extra Income, Discount, Brokerage, Incentive)</span></span>
+                <span className="text-sm text-gray-900">Other Charges <span className="text-gray-900 text-xs">(Extra Income, Discount, Brokerage, Incentive)</span></span>
               </label>
             </div>
             <div className="flex gap-2 justify-end">
               <button onClick={() => setShowPdfModal(false)}
-                className="px-4 py-2 text-sm rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition">
+                className="px-4 py-2 text-sm rounded-lg border border-gray-200 text-gray-900 hover:bg-gray-50 transition">
                 Cancel
               </button>
               <button onClick={() => doExportPDF(pdfOpts)}
@@ -2375,11 +2375,11 @@ export default function SaleDetailPage() {
       {/* ── Control bar ── */}
       <div className="bg-white border-b border-gray-200 shadow-sm shrink-0">
         <div className="flex items-center gap-2 px-5 py-2.5 flex-wrap">
-          <nav className="flex items-center gap-1 text-sm flex-1 min-w-0 text-gray-500">
-            <Link href="/dashboard" className="hover:text-gray-700">Dashboard</Link>
-            <span className="mx-1 text-gray-300">›</span>
-            <Link href="/dashboard/sales" className="hover:text-gray-700">Sales</Link>
-            <span className="mx-1 text-gray-300">›</span>
+          <nav className="flex items-center gap-1 text-sm flex-1 min-w-0 text-gray-900">
+            <Link href="/dashboard" className="hover:text-black">Dashboard</Link>
+            <span className="mx-1 text-gray-900">›</span>
+            <Link href="/dashboard/sales" className="hover:text-black">Sales</Link>
+            <span className="mx-1 text-gray-900">›</span>
             <span className="text-gray-800 font-medium truncate">{form.sale_code || `Sale #${params.id}`}</span>
           </nav>
 
@@ -2394,7 +2394,7 @@ export default function SaleDetailPage() {
 
           <div className="flex gap-2 shrink-0">
             <Link href="/dashboard/sales"
-              className="h-8 px-3 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition flex items-center gap-1.5">
+              className="h-8 px-3 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 transition flex items-center gap-1.5">
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>Back
             </Link>
 
@@ -2404,7 +2404,7 @@ export default function SaleDetailPage() {
                 <button
                   onClick={() => setProjectOpen(v => !v)}
                   disabled={projectSaving}
-                  className={`h-8 px-3 text-sm border rounded-lg flex items-center gap-1.5 transition ${linkedProject ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}
+                  className={`h-8 px-3 text-sm border rounded-lg flex items-center gap-1.5 transition ${linkedProject ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-gray-200 text-gray-900 hover:bg-gray-50'}`}
                 >
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                   {projectSaving ? 'Saving…' : linkedProject ? linkedProject.name : 'Add to Project'}
@@ -2420,7 +2420,7 @@ export default function SaleDetailPage() {
             )}
             {editing ? (
               <>
-                <button onClick={handleDiscard} disabled={saving} className="h-8 px-4 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50">Discard</button>
+                <button onClick={handleDiscard} disabled={saving} className="h-8 px-4 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">Discard</button>
                 <button onClick={handleSave}    disabled={saving} className="h-8 px-5 text-sm rounded-lg text-white font-semibold" style={{backgroundColor:'#875A7B'}}>
                   {saving?'Saving…':'Save'}
                 </button>
@@ -2428,7 +2428,7 @@ export default function SaleDetailPage() {
             ) : (
               <>
                 <button onClick={handleExportPDF}
-                  className="h-8 px-3 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition flex items-center gap-1.5">
+                  className="h-8 px-3 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 transition flex items-center gap-1.5">
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                   PDF
                 </button>
@@ -2497,7 +2497,7 @@ export default function SaleDetailPage() {
                         </span>
                       )}
                     </h1>
-                    <p className="text-xs text-gray-400 mt-0.5">{form.sale_date ? `Sale date: ${fmtDate(form.sale_date)}` : 'No sale date'}</p>
+                    <p className="text-xs text-gray-900 mt-0.5">{form.sale_date ? `Sale date: ${fmtDate(form.sale_date)}` : 'No sale date'}</p>
                   </div>
                 </div>
 
@@ -2505,7 +2505,7 @@ export default function SaleDetailPage() {
                   {/* Inventory */}
                   {form._inventory && (
                     <div className="col-span-full sm:col-span-1">
-                      <p className="text-[9px] text-gray-400 uppercase tracking-wide mb-1">Inventory Unit</p>
+                      <p className="text-[9px] text-gray-900 uppercase tracking-wide mb-1">Inventory Unit</p>
                       <Link href={`/dashboard/inventory/${form._inventory.id}`}
                         className="text-sm font-semibold text-[#875A7B] hover:underline flex items-center gap-1">
                         {form._inventory.inventory_code}
@@ -2517,7 +2517,7 @@ export default function SaleDetailPage() {
                         </p>
                       )}
                       {form._inventory.facing && (
-                        <p className="text-xs text-gray-500 mt-0.5">{form._inventory.facing}</p>
+                        <p className="text-xs text-gray-900 mt-0.5">{form._inventory.facing}</p>
                       )}
                     </div>
                   )}
@@ -2525,26 +2525,26 @@ export default function SaleDetailPage() {
                   {/* Project */}
                   {linkedProject && (
                     <div>
-                      <p className="text-[9px] text-gray-400 uppercase tracking-wide mb-1">Project</p>
+                      <p className="text-[9px] text-gray-900 uppercase tracking-wide mb-1">Project</p>
                       <Link href={`/dashboard/projects/${linkedProject.id}`}
                         className="text-sm font-semibold text-emerald-700 hover:underline flex items-center gap-1">
                         {linkedProject.name}
                         <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                       </Link>
-                      {linkedProject.project_code && <p className="text-[10px] text-gray-400">{linkedProject.project_code}</p>}
+                      {linkedProject.project_code && <p className="text-[10px] text-gray-900">{linkedProject.project_code}</p>}
                     </div>
                   )}
 
                   {/* Area from inventory/sale */}
                   {(form.front_area || form.back_area) && (
                     <div>
-                      <p className="text-[9px] text-gray-400 uppercase tracking-wide mb-1">Area (F × B)</p>
+                      <p className="text-[9px] text-gray-900 uppercase tracking-wide mb-1">Area (F × B)</p>
                       <p className="text-sm font-semibold text-gray-800">
                         {form.front_area && form.back_area
                           ? `${Number(form.front_area).toLocaleString('en-IN')} × ${Number(form.back_area).toLocaleString('en-IN')}`
                           : form.front_area || form.back_area || '—'}
                       </p>
-                      {(() => { const f = parseFloat(form.front_area)||0, b = parseFloat(form.back_area)||0; const t = f && b ? parseFloat((f*(b/9)).toFixed(2)) : 0; return t ? <p className="text-sm font-bold text-gray-800 mt-0.5"><span className="font-normal text-gray-500">Total: </span>{t.toLocaleString('en-IN')}{form.front_area_details ? ` ${form.front_area_details}` : ''}</p> : null; })()}
+                      {(() => { const f = parseFloat(form.front_area)||0, b = parseFloat(form.back_area)||0; const t = f && b ? parseFloat((f*(b/9)).toFixed(2)) : 0; return t ? <p className="text-sm font-bold text-gray-800 mt-0.5"><span className="font-normal text-gray-900">Total: </span>{t.toLocaleString('en-IN')}{form.front_area_details ? ` ${form.front_area_details}` : ''}</p> : null; })()}
                     </div>
                   )}
 
@@ -2553,14 +2553,14 @@ export default function SaleDetailPage() {
                     <div className="flex flex-col gap-1">
                       {form.plot_rate && (
                         <div>
-                          <p className="text-[9px] text-gray-400 uppercase tracking-wide mb-0.5">Plot Rate</p>
-                          <p className="text-sm font-semibold text-[#875A7B]">{fmtINR(form.plot_rate)}<span className="text-[10px] font-normal text-gray-400 ml-1">/unit</span></p>
+                          <p className="text-[9px] text-gray-900 uppercase tracking-wide mb-0.5">Plot Rate</p>
+                          <p className="text-sm font-semibold text-[#875A7B]">{fmtINR(form.plot_rate)}<span className="text-[10px] font-normal text-gray-900 ml-1">/unit</span></p>
                         </div>
                       )}
                       {form.selling_rate && (
                         <div>
-                          <p className="text-[9px] text-gray-400 uppercase tracking-wide mb-0.5">Selling Rate</p>
-                          <p className="text-sm font-semibold text-[#875A7B]">{fmtINR(form.selling_rate)}<span className="text-[10px] font-normal text-gray-400 ml-1">/unit</span></p>
+                          <p className="text-[9px] text-gray-900 uppercase tracking-wide mb-0.5">Selling Rate</p>
+                          <p className="text-sm font-semibold text-[#875A7B]">{fmtINR(form.selling_rate)}<span className="text-[10px] font-normal text-gray-900 ml-1">/unit</span></p>
                         </div>
                       )}
                     </div>
@@ -2569,7 +2569,7 @@ export default function SaleDetailPage() {
                   {/* Customer */}
                   {form._customer && (
                     <div>
-                      <p className="text-[9px] text-gray-400 uppercase tracking-wide mb-1">Customer</p>
+                      <p className="text-[9px] text-gray-900 uppercase tracking-wide mb-1">Customer</p>
                       <Link href={`/dashboard/customers/${form._customer.id}`}
                         className="text-sm font-semibold text-[#875A7B] hover:underline flex items-center gap-1">
                         {form._customer.name}
@@ -2577,16 +2577,16 @@ export default function SaleDetailPage() {
                       </Link>
                       {form._customer.phone && (
                         <p className="text-sm font-bold text-gray-800 mt-0.5">
-                          <span className="font-normal text-gray-500">Phone: </span>{form._customer.phone}
+                          <span className="font-normal text-gray-900">Phone: </span>{form._customer.phone}
                         </p>
                       )}
                       {form._customer.email && (
                         <p className="text-sm font-bold text-gray-800 mt-0.5">
-                          <span className="font-normal text-gray-500">Email: </span>{form._customer.email}
+                          <span className="font-normal text-gray-900">Email: </span>{form._customer.email}
                         </p>
                       )}
                       {!form._customer.phone && !form._customer.email && form._customer.customer_code && (
-                        <p className="text-[10px] text-gray-400">{form._customer.customer_code}</p>
+                        <p className="text-[10px] text-gray-900">{form._customer.customer_code}</p>
                       )}
                     </div>
                   )}
@@ -2594,23 +2594,23 @@ export default function SaleDetailPage() {
                   {/* Broker */}
                   {(form._broker || form.broker_name) && (
                     <div>
-                      <p className="text-[9px] text-gray-400 uppercase tracking-wide mb-1">Broker</p>
+                      <p className="text-[9px] text-gray-900 uppercase tracking-wide mb-1">Broker</p>
                       {form._broker
                         ? <Link href={`/dashboard/brokers/${form._broker.id}`} className="text-sm font-semibold text-[#875A7B] hover:underline">{form._broker.name}</Link>
-                        : <p className="text-sm font-semibold text-gray-700">{form.broker_name}</p>}
+                        : <p className="text-sm font-semibold text-gray-900">{form.broker_name}</p>}
                       {form._broker?.phone && (
                         <p className="text-sm font-bold text-gray-800 mt-0.5">
-                          <span className="font-normal text-gray-500">Phone: </span>{form._broker.phone}
+                          <span className="font-normal text-gray-900">Phone: </span>{form._broker.phone}
                         </p>
                       )}
-                      {!form._broker?.phone && <p className="text-[10px] text-gray-400">{form._broker?.broker_code||'Broker'}</p>}
+                      {!form._broker?.phone && <p className="text-[10px] text-gray-900">{form._broker?.broker_code||'Broker'}</p>}
                     </div>
                   )}
 
                   {/* Possession */}
                   {form.possession && (
                     <div>
-                      <p className="text-[9px] text-gray-400 uppercase tracking-wide mb-1">Possession</p>
+                      <p className="text-[9px] text-gray-900 uppercase tracking-wide mb-1">Possession</p>
                       <span className={`text-xs font-bold px-2 py-0.5 rounded ring-1 ${POSS_RING[form.possession]||''}`}>
                         {POSS_LABEL[form.possession]}
                       </span>
@@ -2620,18 +2620,18 @@ export default function SaleDetailPage() {
                   {/* Registration date */}
                   {form.date_of_registration && (
                     <div>
-                      <p className="text-[9px] text-gray-400 uppercase tracking-wide mb-1">Registered</p>
+                      <p className="text-[9px] text-gray-900 uppercase tracking-wide mb-1">Registered</p>
                       <p className="text-xs font-semibold text-emerald-700">{fmtDate(form.date_of_registration)}</p>
                     </div>
                   )}
 
                   {form.sl_no && (
-                    <div><p className="text-[9px] text-gray-400 uppercase tracking-wide mb-1">SL No.</p><p className="text-sm text-gray-700">{form.sl_no}</p></div>
+                    <div><p className="text-[9px] text-gray-900 uppercase tracking-wide mb-1">SL No.</p><p className="text-sm text-gray-900">{form.sl_no}</p></div>
                   )}
 
                   {form.details && (
                     <div className="col-span-full">
-                      <p className="text-[9px] text-gray-400 uppercase tracking-wide mb-1">Details</p>
+                      <p className="text-[9px] text-gray-900 uppercase tracking-wide mb-1">Details</p>
                       <p className="text-xs font-bold text-gray-800 line-clamp-2">{form.details}</p>
                     </div>
                   )}
@@ -2640,17 +2640,17 @@ export default function SaleDetailPage() {
 
               {/* Right: Financial KPIs */}
               <div className="p-5 space-y-2.5">
-                <h3 className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">Financials</h3>
+                <h3 className="text-[10px] font-bold text-gray-900 uppercase tracking-widest mb-3">Financials</h3>
 
                 <div className="bg-[#875A7B]/5 rounded-xl p-3 border border-[#875A7B]/10">
-                  <p className="text-[9px] text-gray-400 uppercase tracking-wide">Actual Price</p>
+                  <p className="text-[9px] text-gray-900 uppercase tracking-wide">Actual Price</p>
                   <p className="text-xl font-black text-[#875A7B]">{fmtINR(actualP)}</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div className="bg-emerald-50 rounded-lg p-2.5 border border-emerald-100">
                     <div className="flex items-center justify-between mb-0.5">
-                      <p className="text-[8px] text-gray-400 uppercase tracking-wide">Booking</p>
+                      <p className="text-[8px] text-gray-900 uppercase tracking-wide">Booking</p>
                       <label className={`flex items-center gap-1 ${editing ? 'cursor-pointer' : 'pointer-events-none'}`} title="Include booking in received">
                         <input
                           type="checkbox"
@@ -2664,24 +2664,24 @@ export default function SaleDetailPage() {
                           }}
                           className="w-3 h-3 accent-emerald-600 cursor-pointer disabled:cursor-default"
                         />
-                        <span className="text-[8px] text-gray-400">incl.</span>
+                        <span className="text-[8px] text-gray-900">incl.</span>
                       </label>
                     </div>
                     <p className="text-xs font-bold text-emerald-700">{fmtINR(bookingP)}</p>
                   </div>
                   <div className="bg-blue-50 rounded-lg p-2.5 border border-blue-100">
-                    <p className="text-[8px] text-gray-400 uppercase tracking-wide">Advance</p>
+                    <p className="text-[8px] text-gray-900 uppercase tracking-wide">Advance</p>
                     <p className="text-xs font-bold text-blue-700">{fmtINR(advanceP)}</p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div className="bg-violet-50 rounded-lg p-2.5 border border-violet-100">
-                    <p className="text-[8px] text-gray-400 uppercase tracking-wide">Received</p>
+                    <p className="text-[8px] text-gray-900 uppercase tracking-wide">Received</p>
                     <p className="text-xs font-bold text-violet-700">{fmtINR(effectiveReceivedP)}</p>
                   </div>
                   <div className="bg-amber-50 rounded-lg p-2.5 border border-amber-100">
-                    <p className="text-[8px] text-gray-400 uppercase tracking-wide">Balance</p>
+                    <p className="text-[8px] text-gray-900 uppercase tracking-wide">Balance</p>
                     <p className="text-xs font-bold text-amber-700">{fmtINR(effectiveBalance)}</p>
                   </div>
                 </div>
@@ -2690,7 +2690,7 @@ export default function SaleDetailPage() {
                 {actualP > 0 && (
                   <div className="bg-gray-50 rounded-lg p-2.5 border border-gray-100">
                     <PayBar received={effectiveReceivedP} total={actualP} />
-                    <p className="text-[9px] text-gray-400 mt-1">{fmtINR(effectiveReceivedP)} received of {fmtINR(actualP)}</p>
+                    <p className="text-[9px] text-gray-900 mt-1">{fmtINR(effectiveReceivedP)} received of {fmtINR(actualP)}</p>
                   </div>
                 )}
 
@@ -2698,7 +2698,7 @@ export default function SaleDetailPage() {
                 {instTotalCount > 0 && (
                   <div className="bg-violet-50 rounded-xl p-3 border border-violet-100">
                     <div className="flex items-center justify-between mb-1">
-                      <p className="text-[9px] text-gray-400 uppercase tracking-wide">Installments Paid</p>
+                      <p className="text-[9px] text-gray-900 uppercase tracking-wide">Installments Paid</p>
                       <span className="text-[10px] font-bold text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full">{instPaidCount}/{instTotalCount}</span>
                     </div>
                     <p className="text-sm font-bold text-violet-700">{fmtINR(instPaidAmt)}</p>
@@ -2717,13 +2717,13 @@ export default function SaleDetailPage() {
               {TABS.map(t => t.locked ? (
                 <div key={t.id}
                   title="Available after sale is confirmed"
-                  className="px-5 py-3 text-sm font-medium border-b-2 border-transparent text-gray-300 cursor-not-allowed flex items-center gap-1.5 select-none">
+                  className="px-5 py-3 text-sm font-medium border-b-2 border-transparent text-gray-900 cursor-not-allowed flex items-center gap-1.5 select-none">
                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                   {t.label}
                 </div>
               ) : (
                 <button key={t.id} onClick={() => { setTab(t.id); if(t.id!=='details') setEditing(false); }}
-                  className={`px-5 py-3 text-sm font-medium transition border-b-2 -mb-px ${tab===t.id?'border-[#875A7B] text-[#875A7B]':'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-200'}`}>
+                  className={`px-5 py-3 text-sm font-medium transition border-b-2 -mb-px ${tab===t.id?'border-[#875A7B] text-[#875A7B]':'border-transparent text-gray-900 hover:text-black hover:border-gray-200'}`}>
                   {t.label}
                 </button>
               ))}
@@ -2735,7 +2735,7 @@ export default function SaleDetailPage() {
                 <div className="p-6">
                   <SaleFormBody form={form} set={set} setForm={setForm} showFinancials={!!form.sale_confirmed} />
                   <div className="flex justify-end gap-2 mt-6 pt-5 border-t border-gray-100">
-                    <button onClick={handleDiscard} className="h-8 px-4 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50">Discard</button>
+                    <button onClick={handleDiscard} className="h-8 px-4 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">Discard</button>
                     <button onClick={handleSave} disabled={saving} className="h-8 px-5 text-sm rounded-lg text-white font-semibold" style={{backgroundColor:'#875A7B'}}>
                       {saving?'Saving…':'Save Changes'}
                     </button>

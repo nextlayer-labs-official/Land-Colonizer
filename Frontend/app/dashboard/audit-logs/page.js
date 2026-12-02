@@ -21,7 +21,7 @@ const ENTITIES = ['sale', 'purchase', 'inventory', 'customer', 'broker', 'projec
 const ACTIONS  = ['CREATE', 'UPDATE', 'DELETE', 'ARCHIVE', 'UNARCHIVE', 'LOGIN', 'LOGIN_FAILED', 'PASSWORD_CHANGE'];
 
 function ActionBadge({ action }) {
-  const style = ACTION_COLORS[action] || { bg: '#f3f4f6', color: '#374151' };
+  const style = ACTION_COLORS[action] || { bg: '#f3f4f6', color: '#111827' };
   return (
     <span className="inline-block px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide"
       style={{ backgroundColor: style.bg, color: style.color }}>
@@ -52,7 +52,7 @@ const FIELD_LABELS = {
   brokerage: 'Brokerage', brokerage_details: 'Brokerage Details',
   extra_expenses: 'Extra Expenses', extra_expenses_details: 'Extra Expenses Details',
   extra_income: 'Extra Income', extra_income_details: 'Extra Income Details',
-  other_details: 'Other Details', location: 'Location',
+  other_details: 'Other Details', comments: 'Comments', location: 'Location',
 
   // Sale
   sale_code: 'Sale Code', sale_date: 'Sale Date', inventory_id: 'Inventory (ID)',
@@ -149,23 +149,23 @@ function ChangesModal({ log, onClose }) {
             <h2 className="text-sm font-semibold text-gray-800 capitalize">
               {log.entity_code ? `${log.entity} · ${log.entity_code}` : log.entity}
             </h2>
-            <p className="text-xs text-gray-400 mt-0.5">
+            <p className="text-xs text-gray-900 mt-0.5">
               {new Date(log.created_at).toLocaleString()} · {log.user_name || log.user_email || 'System'}
             </p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+          <button onClick={onClose} className="text-gray-900 hover:text-black text-2xl leading-none">&times;</button>
         </div>
 
         <div className="overflow-y-auto flex-1 px-5 py-4">
           {rows.length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-6">No field-level changes recorded.</p>
+            <p className="text-sm text-gray-900 text-center py-6">No field-level changes recorded.</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-100">
-                  <th className="pb-2 text-left text-xs text-gray-500 font-medium w-1/3">Field</th>
-                  <th className="pb-2 text-left text-xs text-gray-500 font-medium w-1/3">Before</th>
-                  <th className="pb-2 text-left text-xs text-gray-500 font-medium w-1/3">After</th>
+                  <th className="pb-2 text-left text-xs text-gray-900 font-medium w-1/3">Field</th>
+                  <th className="pb-2 text-left text-xs text-gray-900 font-medium w-1/3">Before</th>
+                  <th className="pb-2 text-left text-xs text-gray-900 font-medium w-1/3">After</th>
                 </tr>
               </thead>
               <tbody>
@@ -174,15 +174,15 @@ function ChangesModal({ log, onClose }) {
                   const aFmt = formatValue(after);
                   return (
                     <tr key={field} className="border-b border-gray-50">
-                      <td className="py-2 pr-3 text-xs font-medium text-gray-600">{labelFor(field)}</td>
+                      <td className="py-2 pr-3 text-xs font-medium text-gray-900">{labelFor(field)}</td>
                       <td className="py-2 pr-3 text-xs break-all">
                         {bFmt == null
-                          ? <span className="text-gray-300 italic">—</span>
+                          ? <span className="text-gray-900 italic">—</span>
                           : <span className="text-red-500">{bFmt}</span>}
                       </td>
                       <td className="py-2 text-xs break-all">
                         {aFmt == null
-                          ? <span className="text-gray-300 italic">—</span>
+                          ? <span className="text-gray-900 italic">—</span>
                           : <span className="text-green-700">{aFmt}</span>}
                       </td>
                     </tr>
@@ -259,8 +259,8 @@ function AuditLogsPageInner() {
 
   if (!canView) return (
     <div className="flex flex-col items-center justify-center h-64 text-center">
-      <p className="text-sm font-semibold text-gray-700 mb-1">Access Denied</p>
-      <p className="text-sm text-gray-500">You don&apos;t have permission to view audit logs.</p>
+      <p className="text-sm font-semibold text-gray-900 mb-1">Access Denied</p>
+      <p className="text-sm text-gray-900">You don&apos;t have permission to view audit logs.</p>
     </div>
   );
 
@@ -269,7 +269,7 @@ function AuditLogsPageInner() {
       {/* Header */}
       <div className="flex items-center gap-3">
         <h1 className="text-base font-semibold text-gray-800">Audit Logs</h1>
-        <span className="text-sm text-gray-400">{total.toLocaleString()} entries</span>
+        <span className="text-sm text-gray-900">{total.toLocaleString()} entries</span>
       </div>
 
       {/* Filters */}
@@ -277,14 +277,14 @@ function AuditLogsPageInner() {
         className="bg-white border border-gray-200 rounded-lg px-4 py-3 flex flex-wrap items-end gap-3">
 
         <div className="flex flex-col gap-1 min-w-[200px] flex-1">
-          <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Search</label>
+          <label className="text-[11px] font-semibold text-gray-900 uppercase tracking-wider">Search</label>
           <input value={search} onChange={(e) => setSearch(e.target.value)}
             placeholder="Name, email, code…"
             className="ams-input text-sm" />
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Entity</label>
+          <label className="text-[11px] font-semibold text-gray-900 uppercase tracking-wider">Entity</label>
           <select value={entity} onChange={(e) => setEntity(e.target.value)} className="ams-input text-sm min-w-[130px]">
             <option value="">All entities</option>
             {ENTITIES.map((e) => <option key={e} value={e}>{e}</option>)}
@@ -292,7 +292,7 @@ function AuditLogsPageInner() {
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Action</label>
+          <label className="text-[11px] font-semibold text-gray-900 uppercase tracking-wider">Action</label>
           <select value={action} onChange={(e) => setAction(e.target.value)} className="ams-input text-sm min-w-[150px]">
             <option value="">All actions</option>
             {ACTIONS.map((a) => <option key={a} value={a}>{a.replace('_', ' ')}</option>)}
@@ -300,12 +300,12 @@ function AuditLogsPageInner() {
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">From</label>
+          <label className="text-[11px] font-semibold text-gray-900 uppercase tracking-wider">From</label>
           <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="ams-input text-sm" />
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">To</label>
+          <label className="text-[11px] font-semibold text-gray-900 uppercase tracking-wider">To</label>
           <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="ams-input text-sm" />
         </div>
 
@@ -316,7 +316,7 @@ function AuditLogsPageInner() {
             Filter
           </button>
           <button type="button" onClick={() => { handleClear(); setTimeout(() => fetchLogs(1), 0); }}
-            className="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded hover:bg-gray-50 transition">
+            className="px-4 py-2 text-sm text-gray-900 border border-gray-200 rounded hover:bg-gray-50 transition">
             Clear
           </button>
         </div>
@@ -327,26 +327,26 @@ function AuditLogsPageInner() {
         {/* Pagination bar */}
         <div className="flex items-center justify-between px-4 py-2.5 border-b border-gray-100 bg-gray-50">
           <div className="flex items-center gap-3">
-            <span className="text-sm text-gray-500 tabular-nums">
+            <span className="text-sm text-gray-900 tabular-nums">
               {total === 0 ? '0' : `${from_n}–${to_n}`} of {total.toLocaleString()}
             </span>
             <select
               value={limit}
               onChange={e => { const n = Number(e.target.value); setLimit(n); fetchLogs(1, n); }}
-              className="h-7 px-2 text-xs border border-gray-200 rounded bg-white text-gray-600 focus:outline-none focus:border-[#875A7B]">
+              className="h-7 px-2 text-xs border border-gray-200 rounded bg-white text-gray-900 focus:outline-none focus:border-[#875A7B]">
               {[15, 25, 50, 75, 100].map(n => <option key={n} value={n}>{n} / page</option>)}
             </select>
           </div>
           <div className="flex items-center gap-1">
             <button onClick={() => fetchLogs(page - 1)} disabled={page === 1}
-              className="p-1 rounded hover:bg-gray-200 disabled:opacity-30 disabled:cursor-not-allowed text-gray-500 transition">
+              className="p-1 rounded hover:bg-gray-200 disabled:opacity-30 disabled:cursor-not-allowed text-gray-900 transition">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7"/>
               </svg>
             </button>
-            <span className="text-sm text-gray-500 px-1">Page {page}</span>
+            <span className="text-sm text-gray-900 px-1">Page {page}</span>
             <button onClick={() => fetchLogs(page + 1)} disabled={page * limit >= total}
-              className="p-1 rounded hover:bg-gray-200 disabled:opacity-30 disabled:cursor-not-allowed text-gray-500 transition">
+              className="p-1 rounded hover:bg-gray-200 disabled:opacity-30 disabled:cursor-not-allowed text-gray-900 transition">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/>
               </svg>
@@ -356,18 +356,18 @@ function AuditLogsPageInner() {
 
         <div className="overflow-x-auto">
           {logs.length === 0 ? (
-            <div className="py-20 text-center text-sm text-gray-400">No audit logs found.</div>
+            <div className="py-20 text-center text-sm text-gray-900">No audit logs found.</div>
           ) : (
             <table className="w-full text-sm" style={{ minWidth: 700 }}>
               <thead>
                 <tr className="border-b border-gray-200 bg-gray-50/50">
-                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500">Timestamp</th>
-                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500">User</th>
-                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500">Action</th>
-                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500">Entity</th>
-                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500">Code / ID</th>
-                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500">IP</th>
-                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500">Changes</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-900">Timestamp</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-900">User</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-900">Action</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-900">Entity</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-900">Code / ID</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-900">IP</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-900">Changes</th>
                 </tr>
               </thead>
               <tbody>
@@ -376,7 +376,7 @@ function AuditLogsPageInner() {
                   return (
                     <tr key={log.id}
                       className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                      <td className="px-4 py-3 text-gray-500 text-xs whitespace-nowrap tabular-nums">
+                      <td className="px-4 py-3 text-gray-900 text-xs whitespace-nowrap tabular-nums">
                         {new Date(log.created_at).toLocaleString('en-IN', {
                           day: '2-digit', month: 'short', year: 'numeric',
                           hour: '2-digit', minute: '2-digit', hour12: true,
@@ -384,28 +384,28 @@ function AuditLogsPageInner() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="text-gray-800 font-medium text-xs">{log.user_name || '—'}</div>
-                        <div className="text-gray-400 text-[11px]">{log.user_email || ''}</div>
+                        <div className="text-gray-900 text-[11px]">{log.user_email || ''}</div>
                       </td>
                       <td className="px-4 py-3">
                         <ActionBadge action={log.action} />
                       </td>
-                      <td className="px-4 py-3 text-gray-600 capitalize">{log.entity}</td>
+                      <td className="px-4 py-3 text-gray-900 capitalize">{log.entity}</td>
                       <td className="px-4 py-3">
                         {log.entity_code
-                          ? <span className="font-mono text-xs text-gray-700">{log.entity_code}</span>
+                          ? <span className="font-mono text-xs text-gray-900">{log.entity_code}</span>
                           : log.entity_id
-                            ? <span className="font-mono text-xs text-gray-400">#{log.entity_id}</span>
-                            : <span className="text-gray-300">—</span>}
+                            ? <span className="font-mono text-xs text-gray-900">#{log.entity_id}</span>
+                            : <span className="text-gray-900">—</span>}
                       </td>
-                      <td className="px-4 py-3 text-xs text-gray-400 font-mono">{log.ip_address || '—'}</td>
+                      <td className="px-4 py-3 text-xs text-gray-900 font-mono">{log.ip_address || '—'}</td>
                       <td className="px-4 py-3">
                         {hasChanges ? (
                           <button onClick={() => setDetail(log)}
-                            className="text-xs px-2.5 py-1 rounded border border-gray-200 text-gray-600 hover:bg-gray-100 hover:border-gray-300 transition">
+                            className="text-xs px-2.5 py-1 rounded border border-gray-200 text-gray-900 hover:bg-gray-100 hover:border-gray-300 transition">
                             {Object.keys(log.changes).length} field{Object.keys(log.changes).length !== 1 ? 's' : ''}
                           </button>
                         ) : (
-                          <span className="text-gray-300 text-xs">—</span>
+                          <span className="text-gray-900 text-xs">—</span>
                         )}
                       </td>
                     </tr>

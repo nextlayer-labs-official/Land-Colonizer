@@ -1,3 +1,4 @@
+import optionLabel from '@/lib/optionLabel';
 // Shared constants and atoms for the Inventory module
 
 export const EMPTY = {
@@ -21,6 +22,7 @@ export const EMPTY = {
 };
 
 export const UNIT_TYPES = ['PLOT', 'SHOP', 'LAND', 'FLAT', 'PLOT_WIRE', 'SHOP_WIRE', 'HOUSE'];
+export const UNIT_TYPE_LABEL = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', HOUSE: 'House' };
 export const AREA_UNITS = ['gaj', 'acres', 'bigha'];
 
 export const STATUS_RING = {
@@ -58,7 +60,7 @@ export const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day:
 // ─── Field atoms ──────────────────────────────────────────────────────────────
 export function FieldLabel({ children, required }) {
   return (
-    <label className="block text-xs font-medium text-gray-500 mb-1">
+    <label className="block text-xs font-medium text-gray-900 mb-1">
       {children}
       {required && <span className="text-red-400 ml-0.5">*</span>}
     </label>
@@ -68,8 +70,8 @@ export function FieldLabel({ children, required }) {
 export function FInput({ value, onChange, type = 'text', placeholder, readOnly, autoFocus }) {
   if (readOnly) {
     return (
-      <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-700">
-        {value || <span className="text-gray-300">—</span>}
+      <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">
+        {value || <span className="text-gray-900">—</span>}
       </div>
     );
   }
@@ -82,8 +84,8 @@ export function FInput({ value, onChange, type = 'text', placeholder, readOnly, 
 export function FSelect({ value, onChange, children, readOnly }) {
   if (readOnly) {
     return (
-      <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-700">
-        {value || '—'}
+      <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">
+        {optionLabel(children, value) || '—'}
       </div>
     );
   }
@@ -98,8 +100,8 @@ export function FSelect({ value, onChange, children, readOnly }) {
 export function FTextarea({ value, onChange, placeholder, rows = 2, readOnly }) {
   if (readOnly) {
     return (
-      <div className="min-h-[60px] px-3 py-2 bg-gray-50 rounded border border-gray-100 text-sm text-gray-700 whitespace-pre-wrap">
-        {value || <span className="text-gray-300">—</span>}
+      <div className="min-h-[60px] px-3 py-2 bg-gray-50 rounded border border-gray-100 text-sm text-gray-900 whitespace-pre-wrap">
+        {value || <span className="text-gray-900">—</span>}
       </div>
     );
   }
@@ -112,7 +114,7 @@ export function FTextarea({ value, onChange, placeholder, rows = 2, readOnly }) 
 export function ComputedBox({ label, value, accent }) {
   return (
     <div className={`rounded border px-3 py-2.5 ${accent ? 'bg-[#875A7B]/5 border-[#875A7B]/20' : 'bg-amber-50/60 border-amber-100'}`}>
-      <p className="text-[11px] text-gray-400 uppercase tracking-wide mb-0.5">{label}</p>
+      <p className="text-[11px] text-gray-900 uppercase tracking-wide mb-0.5">{label}</p>
       <p className={`text-sm font-bold ${accent ? 'text-[#875A7B]' : 'text-amber-700'}`}>{value}</p>
     </div>
   );
@@ -121,7 +123,7 @@ export function ComputedBox({ label, value, accent }) {
 export function SectionDivider({ title }) {
   return (
     <div className="col-span-full pt-3 pb-1 border-b border-gray-200">
-      <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{title}</h3>
+      <h3 className="text-xs font-semibold text-gray-900 uppercase tracking-wider">{title}</h3>
     </div>
   );
 }

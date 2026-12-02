@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { apiGet, apiPost } from '@/lib/api';
 import usePermissions from '@/lib/usePermissions';
+import optionLabel from '@/lib/optionLabel';
 
 // Shared atoms, constants, and the computed-formula function for Purchase forms.
 // Used by both new/page.js and [id]/page.js.
@@ -27,7 +28,7 @@ export const EMPTY = {
   extra_expenses: '',       extra_expenses_details: '',
   registration_charges: '', registration_charges_details: '',
   extra_income: '',         extra_income_details: '',
-  other_details: '',        status: 'ACTIVE',
+  other_details: '',        status: 'ACTIVE',            comments: '',
 };
 
 export function computed(f) {
@@ -84,7 +85,7 @@ export const TYPE_RING = {
 // ─── Atoms ────────────────────────────────────────────────────────────────────
 export function FieldLabel({ children, required }) {
   return (
-    <label className="block text-xs font-medium text-gray-500 mb-1">
+    <label className="block text-xs font-medium text-gray-900 mb-1">
       {children}
       {required && <span className="text-red-400 ml-0.5">*</span>}
     </label>
@@ -97,8 +98,8 @@ export function FInput({ value, onChange, type = 'text', placeholder, readOnly, 
   const v = clean(value);
   if (readOnly) {
     return (
-      <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-700">
-        {v || <span className="text-gray-300">—</span>}
+      <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">
+        {v || <span className="text-gray-900">—</span>}
       </div>
     );
   }
@@ -118,8 +119,8 @@ export function FTextarea({ value, onChange, placeholder, rows = 2, readOnly }) 
   const v = clean(value);
   if (readOnly) {
     return (
-      <div className="min-h-[60px] px-3 py-2 bg-gray-50 rounded border border-gray-100 text-sm text-gray-700 whitespace-pre-wrap">
-        {v || <span className="text-gray-300">—</span>}
+      <div className="min-h-[60px] px-3 py-2 bg-gray-50 rounded border border-gray-100 text-sm text-gray-900 whitespace-pre-wrap">
+        {v || <span className="text-gray-900">—</span>}
       </div>
     );
   }
@@ -137,8 +138,8 @@ export function FTextarea({ value, onChange, placeholder, rows = 2, readOnly }) 
 export function FSelect({ value, onChange, children, readOnly }) {
   if (readOnly) {
     return (
-      <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-700">
-        {value || '—'}
+      <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">
+        {optionLabel(children, value) || '—'}
       </div>
     );
   }
@@ -156,7 +157,7 @@ export function FSelect({ value, onChange, children, readOnly }) {
 export function ComputedBox({ label, value, accent }) {
   return (
     <div className={`rounded border px-3 py-2.5 ${accent ? 'bg-[#875A7B]/5 border-[#875A7B]/20' : 'bg-amber-50/60 border-amber-100'}`}>
-      <p className="text-[11px] text-gray-400 uppercase tracking-wide mb-0.5">{label}</p>
+      <p className="text-[11px] text-gray-900 uppercase tracking-wide mb-0.5">{label}</p>
       <p className={`text-sm font-bold ${accent ? 'text-[#875A7B]' : 'text-amber-700'}`}>{value}</p>
     </div>
   );
@@ -165,7 +166,7 @@ export function ComputedBox({ label, value, accent }) {
 export function SectionDivider({ title }) {
   return (
     <div className="col-span-full pt-3 pb-1 border-b border-gray-200 flex items-center gap-2">
-      <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{title}</h3>
+      <h3 className="text-xs font-semibold text-gray-900 uppercase tracking-wider">{title}</h3>
     </div>
   );
 }
@@ -175,7 +176,7 @@ export function PayBar({ pct }) {
   const color = p >= 100 ? 'bg-emerald-500' : p >= 50 ? 'bg-amber-400' : 'bg-[#875A7B]';
   return (
     <div className="col-span-full">
-      <div className="flex justify-between text-xs text-gray-400 mb-1.5">
+      <div className="flex justify-between text-xs text-gray-900 mb-1.5">
         <span>Payment progress</span>
         <span className={`font-semibold ${p >= 100 ? 'text-emerald-600' : p >= 50 ? 'text-amber-600' : 'text-[#875A7B]'}`}>
           {p.toFixed(1)}%
@@ -202,7 +203,7 @@ export function StatusPipeline({ current }) {
             <div className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-all ${
               active ? 'bg-[#875A7B] text-white border-[#875A7B] shadow-sm' :
               done   ? 'bg-[#875A7B]/10 text-[#875A7B] border-[#875A7B]/20' :
-                       'bg-white text-gray-400 border-gray-200'
+                       'bg-white text-gray-900 border-gray-200'
             }`}>
               {done && (
                 <svg className="w-3 h-3 shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -277,13 +278,13 @@ function BasePicker({ value, onPick, onClear, label, endpoint, placeholder, rend
       {value ? (
         <div className="flex items-center gap-2 border border-gray-200 rounded px-3 py-[7px] bg-white">
           <span className="text-sm text-gray-800 flex-1">{renderSelected ? renderSelected(value) : String(value)}</span>
-          <button type="button" onClick={() => { onClear?.(); setOpen(false); }} className="text-gray-300 hover:text-gray-500 shrink-0">
+          <button type="button" onClick={() => { onClear?.(); setOpen(false); }} className="text-gray-900 hover:text-black shrink-0">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
       ) : (
         <button type="button" onClick={() => setOpen(v => !v)}
-          className="w-full flex items-center gap-2 border border-gray-200 rounded px-3 py-[7px] text-sm text-gray-400 bg-white hover:border-[#875A7B]/50 transition text-left">
+          className="w-full flex items-center gap-2 border border-gray-200 rounded px-3 py-[7px] text-sm text-gray-900 bg-white hover:border-[#875A7B]/50 transition text-left">
           <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
           {placeholder || `Search ${label}…`}
         </button>
@@ -298,9 +299,9 @@ function BasePicker({ value, onPick, onClear, label, endpoint, placeholder, rend
               </div>
               <div className="max-h-48 overflow-y-auto">
                 {loading ? (
-                  <div className="p-3 text-center text-xs text-gray-400">Loading…</div>
+                  <div className="p-3 text-center text-xs text-gray-900">Loading…</div>
                 ) : items.length === 0 ? (
-                  <div className="p-3 text-center text-xs text-gray-400">No results</div>
+                  <div className="p-3 text-center text-xs text-gray-900">No results</div>
                 ) : items.map(item => (
                   <button key={item.id} type="button" onClick={() => { onPick(item); setOpen(false); setSearch(''); }}
                     className="w-full text-left px-3 py-2 text-sm hover:bg-[#875A7B]/5 transition border-b border-gray-50 last:border-0">
@@ -320,7 +321,7 @@ function BasePicker({ value, onPick, onClear, label, endpoint, placeholder, rend
             </>
           ) : (
             <div className="p-3 space-y-2">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">New Broker</p>
+              <p className="text-xs font-semibold text-gray-900 uppercase tracking-wide mb-2">New Broker</p>
               <input autoFocus value={newForm.name} onChange={e => setNewForm(f => ({ ...f, name: e.target.value }))}
                 placeholder="Name *"
                 className="w-full text-sm border border-gray-200 rounded px-2.5 py-1.5 focus:outline-none focus:border-[#875A7B]" />
@@ -333,7 +334,7 @@ function BasePicker({ value, onPick, onClear, label, endpoint, placeholder, rend
               {saveErr && <p className="text-xs text-red-500">{saveErr}</p>}
               <div className="flex gap-2 pt-1">
                 <button type="button" onClick={cancelAdd}
-                  className="flex-1 text-sm border border-gray-200 rounded py-1.5 text-gray-500 hover:bg-gray-50 transition">
+                  className="flex-1 text-sm border border-gray-200 rounded py-1.5 text-gray-900 hover:bg-gray-50 transition">
                   Cancel
                 </button>
                 <button type="button" onClick={handleSave} disabled={saving}
@@ -367,7 +368,7 @@ export function BrokerPicker({ value, onPick, onClear, excludeId }) {
             <span className="font-mono text-xs text-[#875A7B]">{b.broker_code}</span>
             <span>{b.name}</span>
           </div>
-          {b.phone && <div className="text-xs text-gray-400">{b.phone}</div>}
+          {b.phone && <div className="text-xs text-gray-900">{b.phone}</div>}
         </div>
       )}
     />

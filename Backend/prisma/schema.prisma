@@ -578,6 +578,7 @@ model Purchase {
   extra_income                 Decimal?         @db.Decimal(10, 2)
   extra_income_details         String?          @db.Text
   other_details                String?          @db.Text
+  comments                     String?          @db.Text // shown at the top of the purchase page
   status                       PurchaseStatus   @default(ACTIVE)
   archived                     Boolean          @default(false)
   created_by_id                Int?

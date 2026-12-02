@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { apiGet, apiPost } from '@/lib/api';
 import usePermissions from '@/lib/usePermissions';
+import optionLabel from '@/lib/optionLabel';
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 export const SALE_TYPES       = ['PLOT', 'SHOP', 'LAND', 'FLAT', 'PLOT_WIRE', 'SHOP_WIRE', 'HOUSE'];
@@ -73,40 +74,40 @@ export const POSS_COLOR = {
 // ── Form primitives ────────────────────────────────────────────────────────────
 export function FieldLabel({ children, required }) {
   return (
-    <label className="block text-xs font-medium text-gray-500 mb-1">
+    <label className="block text-xs font-medium text-gray-900 mb-1">
       {children}{required && <span className="text-red-400 ml-0.5">*</span>}
     </label>
   );
 }
 export function FInput({ value, onChange, type = 'text', placeholder, readOnly, autoFocus }) {
-  if (readOnly) return <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-700">{value || <span className="text-gray-300">—</span>}</div>;
+  if (readOnly) return <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">{value || <span className="text-gray-900">—</span>}</div>;
   return <input autoFocus={autoFocus} type={type} value={value ?? ''} onChange={onChange} placeholder={placeholder}
     className="w-full border border-gray-200 rounded px-3 py-[7px] text-sm text-gray-800 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition placeholder:text-gray-300" />;
 }
 export function FTextarea({ value, onChange, placeholder, rows = 2, readOnly, bold }) {
   const weight = bold ? 'font-bold text-gray-900' : '';
-  if (readOnly) return <div className={`min-h-[60px] px-3 py-2 bg-gray-50 rounded border border-gray-100 text-sm text-gray-700 whitespace-pre-wrap ${weight}`}>{value || <span className="text-gray-300 font-normal">—</span>}</div>;
+  if (readOnly) return <div className={`min-h-[60px] px-3 py-2 bg-gray-50 rounded border border-gray-100 text-sm text-gray-900 whitespace-pre-wrap ${weight}`}>{value || <span className="text-gray-900 font-normal">—</span>}</div>;
   return <textarea value={value ?? ''} onChange={onChange} placeholder={placeholder} rows={rows}
     className={`w-full border border-gray-200 rounded px-3 py-[7px] text-sm text-gray-800 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition resize-y placeholder:text-gray-300 placeholder:font-normal ${weight}`} />;
 }
 export function FSelect({ value, onChange, children, readOnly }) {
-  if (readOnly) return <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-700">{value || <span className="text-gray-300">—</span>}</div>;
+  if (readOnly) return <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">{optionLabel(children, value) || <span className="text-gray-900">—</span>}</div>;
   return <select value={value ?? ''} onChange={onChange}
     className="w-full border border-gray-200 rounded px-3 py-[7px] text-sm text-gray-800 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition">{children}</select>;
 }
 export function ComputedBox({ label, value, accent, sub }) {
   return (
     <div className={`rounded border px-3 py-2.5 ${accent ? 'bg-[#875A7B]/5 border-[#875A7B]/20' : 'bg-amber-50/60 border-amber-100'}`}>
-      <p className="text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">{label}</p>
+      <p className="text-[10px] text-gray-900 uppercase tracking-wide mb-0.5">{label}</p>
       <p className={`text-sm font-bold ${accent ? 'text-[#875A7B]' : 'text-amber-700'}`}>{value}</p>
-      {sub && <p className="text-[10px] text-gray-400 mt-0.5">{sub}</p>}
+      {sub && <p className="text-[10px] text-gray-900 mt-0.5">{sub}</p>}
     </div>
   );
 }
 export function SectionDivider({ title }) {
   return (
     <div className="col-span-full pt-3 pb-1 border-b border-gray-200">
-      <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{title}</h3>
+      <h3 className="text-xs font-semibold text-gray-900 uppercase tracking-wider">{title}</h3>
     </div>
   );
 }
@@ -164,7 +165,7 @@ function BasePicker({ value, onPick, onClear, label, endpoint, renderItem, rende
   };
 
   if (readOnly) {
-    return <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-700">{renderSelected ? renderSelected(value) : (value || <span className="text-gray-300">—</span>)}</div>;
+    return <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">{renderSelected ? renderSelected(value) : (value || <span className="text-gray-900">—</span>)}</div>;
   }
 
   return (
@@ -172,13 +173,13 @@ function BasePicker({ value, onPick, onClear, label, endpoint, renderItem, rende
       {value ? (
         <div className="flex items-center gap-2 border border-gray-200 rounded px-3 py-[7px] bg-white">
           <span className="text-sm text-gray-800 flex-1">{renderSelected ? renderSelected(value) : String(value)}</span>
-          <button type="button" onClick={() => { onClear?.(); setOpen(false); }} className="text-gray-300 hover:text-gray-500 shrink-0">
+          <button type="button" onClick={() => { onClear?.(); setOpen(false); }} className="text-gray-900 hover:text-black shrink-0">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
       ) : (
         <button type="button" onClick={() => setOpen(v => !v)}
-          className="w-full flex items-center gap-2 border border-gray-200 rounded px-3 py-[7px] text-sm text-gray-400 bg-white hover:border-[#875A7B]/50 transition text-left">
+          className="w-full flex items-center gap-2 border border-gray-200 rounded px-3 py-[7px] text-sm text-gray-900 bg-white hover:border-[#875A7B]/50 transition text-left">
           <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
           {placeholder || `Search ${label}…`}
         </button>
@@ -193,9 +194,9 @@ function BasePicker({ value, onPick, onClear, label, endpoint, renderItem, rende
               </div>
               <div className="max-h-48 overflow-y-auto">
                 {loading ? (
-                  <div className="p-3 text-center text-xs text-gray-400">Loading…</div>
+                  <div className="p-3 text-center text-xs text-gray-900">Loading…</div>
                 ) : items.filter(i => !excludeIds?.includes(i.id)).length === 0 ? (
-                  <div className="p-3 text-center text-xs text-gray-400">No results</div>
+                  <div className="p-3 text-center text-xs text-gray-900">No results</div>
                 ) : items.map(item => {
                   const excluded = excludeIds?.includes(item.id);
                   return excluded ? null : (
@@ -218,7 +219,7 @@ function BasePicker({ value, onPick, onClear, label, endpoint, renderItem, rende
             </>
           ) : (
             <div className="p-3 space-y-2">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">New Broker</p>
+              <p className="text-xs font-semibold text-gray-900 uppercase tracking-wide mb-2">New Broker</p>
               <input autoFocus value={newForm.name} onChange={e => setNewForm(f => ({ ...f, name: e.target.value }))}
                 placeholder="Name *"
                 className="w-full text-sm border border-gray-200 rounded px-2.5 py-1.5 focus:outline-none focus:border-[#875A7B]" />
@@ -231,7 +232,7 @@ function BasePicker({ value, onPick, onClear, label, endpoint, renderItem, rende
               {saveErr && <p className="text-xs text-red-500">{saveErr}</p>}
               <div className="flex gap-2 pt-1">
                 <button type="button" onClick={cancelAdd}
-                  className="flex-1 text-sm border border-gray-200 rounded py-1.5 text-gray-500 hover:bg-gray-50 transition">Cancel</button>
+                  className="flex-1 text-sm border border-gray-200 rounded py-1.5 text-gray-900 hover:bg-gray-50 transition">Cancel</button>
                 <button type="button" onClick={handleSave} disabled={saving}
                   className="flex-1 text-sm rounded py-1.5 text-white font-medium transition disabled:opacity-60"
                   style={{ backgroundColor: '#875A7B' }}>
@@ -259,7 +260,7 @@ export function CustomerPicker({ value, onPick, onClear, readOnly, excludeIds })
             <span className="font-mono text-xs text-[#875A7B]">{c.customer_code}</span>
             <span>{c.name}</span>
           </div>
-          {c.phone && <div className="text-xs text-gray-400">{c.phone}</div>}
+          {c.phone && <div className="text-xs text-gray-900">{c.phone}</div>}
         </div>
       )}
     />
@@ -283,7 +284,7 @@ export function BrokerPicker({ value, onPick, onClear, readOnly }) {
             <span className="font-mono text-xs text-[#875A7B]">{b.broker_code}</span>
             <span>{b.name}</span>
           </div>
-          {b.phone && <div className="text-xs text-gray-400">{b.phone}</div>}
+          {b.phone && <div className="text-xs text-gray-900">{b.phone}</div>}
         </div>
       )}
     />
@@ -374,10 +375,10 @@ export function InventoryPickerModal({ value, onPick, onClear, readOnly }) {
 
   if (readOnly) {
     return (
-      <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-700">
+      <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">
         {value ? (
           <span>{value.inventory_code}{unitTitle(value) ? <span className="ml-1.5 text-xs font-semibold text-[#875A7B]">· {unitTitle(value)}</span> : ''}</span>
-        ) : <span className="text-gray-300">—</span>}
+        ) : <span className="text-gray-900">—</span>}
       </div>
     );
   }
@@ -388,13 +389,13 @@ export function InventoryPickerModal({ value, onPick, onClear, readOnly }) {
         <div className="flex items-center gap-2 border border-gray-200 rounded px-3 py-2 bg-white">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold ${INV_TYPE_BADGE[value.type] || 'bg-gray-50 text-gray-600'}`}>{INV_TYPE_LABEL[value.type] || value.type}</span>
+              <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold ${INV_TYPE_BADGE[value.type] || 'bg-gray-50 text-gray-900'}`}>{INV_TYPE_LABEL[value.type] || value.type}</span>
               <span className="text-sm font-semibold text-[#875A7B]">{value.inventory_code}</span>
             </div>
-            {unitTitle(value) && <p className="text-xs font-bold text-gray-700 mt-0.5">{unitTitle(value)}{value.location ? <span className="font-normal text-gray-400"> · {value.location}</span> : ''}</p>}
+            {unitTitle(value) && <p className="text-xs font-bold text-gray-900 mt-0.5">{unitTitle(value)}{value.location ? <span className="font-normal text-gray-900"> · {value.location}</span> : ''}</p>}
           </div>
           <button type="button" onClick={() => setOpen(true)} className="text-xs text-[#875A7B] hover:underline shrink-0">Change</button>
-          <button type="button" onClick={onClear} className="text-gray-300 hover:text-gray-500 shrink-0">
+          <button type="button" onClick={onClear} className="text-gray-900 hover:text-black shrink-0">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
@@ -414,29 +415,29 @@ export function InventoryPickerModal({ value, onPick, onClear, readOnly }) {
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 shrink-0">
               <div>
                 <h3 className="text-base font-semibold text-gray-900">Select Inventory Unit</h3>
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="text-xs text-gray-900 mt-0.5">
                   {loading ? 'Loading…' : total > 0 ? `${items.length} of ${total} unit${total !== 1 ? 's' : ''} shown` : ''}
                 </p>
               </div>
-              <button type="button" onClick={close} className="text-gray-400 hover:text-gray-600">
+              <button type="button" onClick={close} className="text-gray-900 hover:text-black">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
 
             <div className="px-5 py-3 border-b border-gray-100 flex gap-3 shrink-0 flex-wrap">
               <div className="flex-1 relative min-w-[180px]">
-                <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                 <input autoFocus value={search} onChange={e => setSearch(e.target.value)}
                   placeholder="Search by code, plot no, location, purchase…"
                   className="w-full pl-8 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20" />
               </div>
               <select value={projectFilter} onChange={e => setProjectFilter(e.target.value)}
-                className="text-sm border border-gray-200 rounded-lg px-3 py-2 text-gray-700 focus:outline-none focus:border-[#875A7B] bg-white">
+                className="text-sm border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-[#875A7B] bg-white">
                 <option value="">All Projects</option>
                 {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
               <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)}
-                className="text-sm border border-gray-200 rounded-lg px-3 py-2 text-gray-700 focus:outline-none focus:border-[#875A7B] bg-white">
+                className="text-sm border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-[#875A7B] bg-white">
                 <option value="">All Types</option>
                 <option value="PLOT">Plot</option>
                 <option value="SHOP">Shop</option>
@@ -450,9 +451,9 @@ export function InventoryPickerModal({ value, onPick, onClear, readOnly }) {
 
             <div ref={scrollRef} onScroll={handleScroll} className="overflow-y-auto flex-1">
               {loading ? (
-                <div className="flex items-center justify-center py-16 text-sm text-gray-400">Loading…</div>
+                <div className="flex items-center justify-center py-16 text-sm text-gray-900">Loading…</div>
               ) : items.length === 0 ? (
-                <div className="flex items-center justify-center py-16 text-sm text-gray-400">No units found</div>
+                <div className="flex items-center justify-center py-16 text-sm text-gray-900">No units found</div>
               ) : (
                 <div className="divide-y divide-gray-50">
                   {items.map(u => {
@@ -467,44 +468,44 @@ export function InventoryPickerModal({ value, onPick, onClear, readOnly }) {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-mono text-sm font-bold text-[#875A7B]">{u.inventory_code}</span>
-                            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold ${INV_TYPE_BADGE[u.type] || 'bg-gray-50 text-gray-600'}`}>{INV_TYPE_LABEL[u.type] || u.type}</span>
-                            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold ${INV_STATUS_BADGE[u.status] || 'bg-gray-50 text-gray-600'}`}>{u.status}</span>
+                            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold ${INV_TYPE_BADGE[u.type] || 'bg-gray-50 text-gray-900'}`}>{INV_TYPE_LABEL[u.type] || u.type}</span>
+                            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold ${INV_STATUS_BADGE[u.status] || 'bg-gray-50 text-gray-900'}`}>{u.status}</span>
                           </div>
-                          <div className="mt-1 flex items-center gap-3 text-xs text-gray-500 flex-wrap">
+                          <div className="mt-1 flex items-center gap-3 text-xs text-gray-900 flex-wrap">
                             {unitTitle(u) && <span className="font-bold text-gray-800 text-sm">{unitTitle(u)}</span>}
                             {u.location && <span>{u.location}</span>}
-                            {area > 0 && <span>Area: <span className="font-medium text-gray-700">{area} {areaUnit}</span></span>}
-                            {u.purchase?.purchase_code && <span>Purchase: <span className="font-medium text-gray-700">{u.purchase.purchase_code}</span></span>}
+                            {area > 0 && <span>Area: <span className="font-medium text-gray-900">{area} {areaUnit}</span></span>}
+                            {u.purchase?.purchase_code && <span>Purchase: <span className="font-medium text-gray-900">{u.purchase.purchase_code}</span></span>}
                           </div>
                         </div>
                         {u.rate && (
                           <div className="shrink-0 text-right">
                             <p className="text-sm font-bold text-gray-800">₹{Number(u.rate).toLocaleString('en-IN')}</p>
-                            <p className="text-[10px] text-gray-400">/unit</p>
+                            <p className="text-[10px] text-gray-900">/unit</p>
                           </div>
                         )}
-                        <svg className="w-4 h-4 text-gray-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                        <svg className="w-4 h-4 text-gray-900 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
                       </button>
                     );
                   })}
                 </div>
               )}
               {loadingMore && (
-                <div className="py-4 text-center text-xs text-gray-400 flex items-center justify-center gap-2">
+                <div className="py-4 text-center text-xs text-gray-900 flex items-center justify-center gap-2">
                   <div className="w-3.5 h-3.5 border-2 border-[#875A7B]/30 border-t-[#875A7B] rounded-full animate-spin" />
                   Loading more…
                 </div>
               )}
               {!loading && !loadingMore && items.length > 0 && items.length >= total && total > INV_PICK_LIMIT && (
-                <div className="py-3 text-center text-xs text-gray-300">All {total} units loaded</div>
+                <div className="py-3 text-center text-xs text-gray-900">All {total} units loaded</div>
               )}
             </div>
 
             <div className="px-5 py-2.5 border-t border-gray-100 shrink-0 flex items-center justify-between">
-              <span className="text-xs text-gray-400">
+              <span className="text-xs text-gray-900">
                 {!loading && total > 0 && `${items.length} of ${total} shown · scroll to load more`}
               </span>
-              <span className="text-xs text-gray-400">Only available units shown</span>
+              <span className="text-xs text-gray-900">Only available units shown</span>
             </div>
           </div>
         </div>

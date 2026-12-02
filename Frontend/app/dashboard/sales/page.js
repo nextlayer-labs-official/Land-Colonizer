@@ -59,9 +59,9 @@ function ConfirmModal({ title, message, confirmLabel, confirmClass, item, onClos
       <div className="fixed inset-0 bg-black/40" onClick={onClose} />
       <div className="relative bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm mx-4">
         <h3 className="text-base font-semibold text-gray-900 mb-1">{title}</h3>
-        <p className="text-sm text-gray-500 mb-5">{message}</p>
+        <p className="text-sm text-gray-900 mb-5">{message}</p>
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 h-8 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50">Cancel</button>
+          <button onClick={onClose} className="px-4 h-8 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">Cancel</button>
           <button onClick={onConfirm} disabled={busy} className={`px-4 h-8 text-sm rounded-lg text-white min-w-[90px] ${confirmClass}`}>
             {busy ? `${confirmLabel}…` : confirmLabel}
           </button>
@@ -147,7 +147,7 @@ export default function SalesPage() {
       r.customer?.name || '',
       r.customer?.phone || '',
       r.broker?.name || r.broker_name || '',
-      r.actual_price || 0,
+      Number(r.actual_price || 0), // the API sends prices as text; Excel only adds up real numbers
       effReceived(r),
       effBalance(r),
       POSS_LABEL[r.possession] || r.possession || '',
@@ -206,7 +206,7 @@ export default function SalesPage() {
         {/* Archived toggle */}
         <button
           onClick={() => { setShowArchived(v => !v); setSearch(''); setStatusFilter(''); setProjectFilter(''); setTypeFilter(''); }}
-          className={`flex items-center gap-1.5 h-8 px-3 text-sm border rounded transition-colors font-medium ${showArchived ? 'bg-amber-50 border-amber-200 text-amber-700' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
+          className={`flex items-center gap-1.5 h-8 px-3 text-sm border rounded transition-colors font-medium ${showArchived ? 'bg-amber-50 border-amber-200 text-amber-700' : 'border-gray-200 text-gray-900 hover:bg-gray-50'}`}>
           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12"/>
           </svg>
@@ -216,17 +216,17 @@ export default function SalesPage() {
         {/* Export */}
         <div className="relative" ref={exportRef}>
           <button onClick={() => setExportOpen(v => !v)}
-            className="flex items-center gap-1.5 h-8 px-3 text-sm border border-gray-200 rounded text-gray-600 hover:bg-gray-50 transition font-medium">
+            className="flex items-center gap-1.5 h-8 px-3 text-sm border border-gray-200 rounded text-gray-900 hover:bg-gray-50 transition font-medium">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             Export
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/></svg>
           </button>
           {exportOpen && (
             <div className="absolute left-0 top-full mt-1 w-36 bg-white border border-gray-200 rounded-lg shadow-lg z-30 py-1">
-              <button onClick={() => handleExport('csv')} className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+              <button onClick={() => handleExport('csv')} className="w-full text-left px-3 py-2 text-sm text-gray-900 hover:bg-gray-50 flex items-center gap-2">
                 <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1 rounded">CSV</span>Export CSV
               </button>
-              <button onClick={() => handleExport('excel')} className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+              <button onClick={() => handleExport('excel')} className="w-full text-left px-3 py-2 text-sm text-gray-900 hover:bg-gray-50 flex items-center gap-2">
                 <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1 rounded">XLS</span>Export Excel
               </button>
             </div>
@@ -238,14 +238,14 @@ export default function SalesPage() {
         {/* Separate filters */}
         {!showArchived && (<>
           <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
-            className={`text-sm border rounded h-8 px-2 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition bg-white ${statusFilter ? 'border-[#875A7B]/40 text-[#875A7B] font-medium' : 'border-gray-200 text-gray-600'}`}>
+            className={`text-sm border rounded h-8 px-2 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition bg-white ${statusFilter ? 'border-[#875A7B]/40 text-[#875A7B] font-medium' : 'border-gray-200 text-gray-900'}`}>
             <option value="">All Status</option>
             <option value="ACTIVE">Active</option>
             <option value="INACTIVE">Inactive</option>
           </select>
 
           <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)}
-            className={`text-sm border rounded h-8 px-2 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition bg-white ${typeFilter ? 'border-[#875A7B]/40 text-[#875A7B] font-medium' : 'border-gray-200 text-gray-600'}`}>
+            className={`text-sm border rounded h-8 px-2 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition bg-white ${typeFilter ? 'border-[#875A7B]/40 text-[#875A7B] font-medium' : 'border-gray-200 text-gray-900'}`}>
             <option value="">All Unit Types</option>
             <option value="PLOT">Plot</option>
             <option value="SHOP">Shop</option>
@@ -257,7 +257,7 @@ export default function SalesPage() {
           </select>
 
           <select value={projectFilter} onChange={e => setProjectFilter(e.target.value)}
-            className={`text-sm border rounded h-8 px-2 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition bg-white max-w-[160px] ${projectFilter ? 'border-[#875A7B]/40 text-[#875A7B] font-medium' : 'border-gray-200 text-gray-600'}`}>
+            className={`text-sm border rounded h-8 px-2 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition bg-white max-w-[160px] ${projectFilter ? 'border-[#875A7B]/40 text-[#875A7B] font-medium' : 'border-gray-200 text-gray-900'}`}>
             <option value="">All Projects</option>
             {projects.map(p => <option key={p.id} value={String(p.id)}>{p.name}</option>)}
           </select>
@@ -266,7 +266,7 @@ export default function SalesPage() {
         <div className="ml-auto relative">
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search sale, customer, broker…"
             className="text-sm border border-gray-200 rounded h-8 pl-8 pr-3 w-60 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition" />
-          <svg className="w-4 h-4 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4 text-gray-900 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </div>
@@ -274,7 +274,7 @@ export default function SalesPage() {
         <select
           value={limit}
           onChange={e => setLimit(Number(e.target.value))}
-          className="text-sm border border-gray-200 rounded h-8 px-2 text-gray-600 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition bg-white"
+          className="text-sm border border-gray-200 rounded h-8 px-2 text-gray-900 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition bg-white"
         >
           {[15, 25, 50, 75, 100].map(n => <option key={n} value={n}>{n} / page</option>)}
         </select>
@@ -288,7 +288,7 @@ export default function SalesPage() {
           <thead className="sticky top-0 z-10 bg-white">
             <tr className="border-b border-gray-200 bg-white">
               {['Sale Code', 'Inventory', 'Project', 'Customer', 'Broker', 'Actual Price', 'Received', 'Balance', 'Possession', 'Status', 'Date', ''].map(h => (
-                <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap">{h}</th>
               ))}
             </tr>
           </thead>
@@ -304,9 +304,9 @@ export default function SalesPage() {
             ) : rows.length === 0 ? (
               <tr>
                 <td colSpan={12} className="px-4 py-20 text-center">
-                  <div className="flex flex-col items-center gap-3 text-gray-400">
+                  <div className="flex flex-col items-center gap-3 text-gray-900">
                     <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" /></svg>
-                    <p className="text-sm font-medium text-gray-500">{showArchived ? 'No archived sales' : 'No sales found'}</p>
+                    <p className="text-sm font-medium text-gray-900">{showArchived ? 'No archived sales' : 'No sales found'}</p>
                     {canCreate && !showArchived && <button onClick={() => router.push('/dashboard/sales/new')} className="btn-primary text-sm mt-1">New Sale</button>}
                   </div>
                 </td>
@@ -317,7 +317,7 @@ export default function SalesPage() {
                 className={`border-b border-gray-100 transition-colors select-none ${navigatingId === row.id ? 'bg-[#875A7B]/8 pointer-events-none' : 'cursor-pointer hover:bg-gray-50'}`}>
                 <td className="px-3 py-2.5">
                   <span className="font-mono text-xs font-semibold text-[#875A7B] bg-[#875A7B]/8 px-1.5 py-0.5 rounded">{row.sale_code || `SAL-${String(row.id).padStart(4,'0')}`}</span>
-                  {row.type && <div className="mt-0.5 text-[10px] text-gray-400">{TYPE_LABEL[row.type] || row.type}</div>}
+                  {row.type && <div className="mt-0.5 text-[10px] text-gray-900">{TYPE_LABEL[row.type] || row.type}</div>}
                 </td>
                 <td className="px-3 py-2.5">
                   <p className="font-medium text-gray-800 text-xs">{row.inventory?.inventory_code || '—'}</p>
@@ -329,18 +329,18 @@ export default function SalesPage() {
                       className="text-xs font-medium text-violet-700 hover:underline">
                       {row.inventory.project.name}
                     </Link>
-                  ) : <span className="text-gray-300 text-xs">—</span>}
+                  ) : <span className="text-gray-900 text-xs">—</span>}
                 </td>
                 <td className="px-3 py-2.5">
                   <p className="font-medium text-gray-800">{row.customer?.name || '—'}</p>
-                  {row.customer?.phone && <p className="text-xs text-gray-400">{row.customer.phone}</p>}
+                  {row.customer?.phone && <p className="text-xs text-gray-900">{row.customer.phone}</p>}
                 </td>
-                <td className="px-3 py-2.5 text-gray-600">{row.broker?.name || row.broker_name || '—'}</td>
+                <td className="px-3 py-2.5 text-gray-900">{row.broker?.name || row.broker_name || '—'}</td>
                 <td className="px-3 py-2.5 font-semibold text-gray-900">{fmtINR(row.actual_price || 0)}</td>
                 <td className="px-3 py-2.5 text-emerald-700 font-medium">{fmtINR(effReceived(row))}</td>
-                <td className="px-3 py-2.5 text-gray-700">{fmtINR(effBalance(row))}</td>
+                <td className="px-3 py-2.5 text-gray-900">{fmtINR(effBalance(row))}</td>
                 <td className="px-3 py-2.5">
-                  <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ring-1 ${POSS_COLOR[row.possession] || 'bg-gray-50 text-gray-500 ring-gray-200'}`}>
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ring-1 ${POSS_COLOR[row.possession] || 'bg-gray-50 text-gray-900 ring-gray-200'}`}>
                     {POSS_LABEL[row.possession] || row.possession || '—'}
                   </span>
                 </td>
@@ -361,13 +361,13 @@ export default function SalesPage() {
                       Registered
                     </span>
                   ) : (
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${row.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${row.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-900'}`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${row.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-gray-400'}`} />
                       {row.status === 'ACTIVE' ? 'Active' : 'Inactive'}
                     </span>
                   )}
                 </td>
-                <td className="px-3 py-2.5 text-xs text-gray-400 whitespace-nowrap">{fmtDate(row.sale_date || row.created_at)}</td>
+                <td className="px-3 py-2.5 text-xs text-gray-900 whitespace-nowrap">{fmtDate(row.sale_date || row.created_at)}</td>
                 <td className="px-3 py-2.5 text-right" onClick={e => e.stopPropagation()}>
                   {navigatingId === row.id ? (
                     <svg className="w-4 h-4 animate-spin text-[#875A7B] inline-block" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 100 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z"/></svg>

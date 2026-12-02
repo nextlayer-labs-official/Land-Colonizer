@@ -479,6 +479,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
   const [filterProject,   setFilterProject]   = useState('ALL');
   const [filterStatus,    setFilterStatus]    = useState('ALL');
   const [filterSubStatus, setFilterSubStatus] = useState('ALL');
+  const [filterType,      setFilterType]      = useState('ALL');
   const [allProjects,         setAllProjects]         = useState([]);
   const [allProjectsLoading,  setAllProjectsLoading]  = useState(false);
   const [projectSearch,       setProjectSearch]       = useState('');
@@ -1361,7 +1362,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
   };
 
   if (loading) return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', background: '#f4f5f7', color: '#9ca3af', fontSize: 13 }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', background: '#f4f5f7', color: '#111827', fontSize: 13 }}>
       Loading layout…
     </div>
   );
@@ -1369,7 +1370,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
   if (loadError) return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, height: '100%', background: '#f4f5f7', padding: 24, textAlign: 'center' }}>
       <div style={{ fontSize: 14, fontWeight: 600, color: '#b91c1c' }}>The layout could not be loaded</div>
-      <div style={{ fontSize: 12, color: '#6b7280', maxWidth: 420 }}>{loadError}. Editing is disabled so the saved layout is not overwritten.</div>
+      <div style={{ fontSize: 12, color: '#111827', maxWidth: 420 }}>{loadError}. Editing is disabled so the saved layout is not overwritten.</div>
       <button onClick={() => window.location.reload()}
         style={{ height: 32, padding: '0 16px', fontSize: 12, fontWeight: 600, borderRadius: 7, border: 'none', cursor: 'pointer', background: PRI, color: '#fff' }}>
         Retry
@@ -1392,14 +1393,14 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
     const active = tool === t;
     return (
       <button onClick={() => setTool(t)} title={label}
-        style={{ height: 32, padding: '0 10px', display: 'flex', alignItems: 'center', gap: 5, background: active ? `${PRI}15` : 'transparent', border: active ? `1px solid ${PRI}50` : '1px solid transparent', borderRadius: 6, color: active ? PRI : '#6b7280', cursor: 'pointer', fontSize: 12, fontWeight: 600, transition: 'all 0.12s' }}>
+        style={{ height: 32, padding: '0 10px', display: 'flex', alignItems: 'center', gap: 5, background: active ? `${PRI}15` : 'transparent', border: active ? `1px solid ${PRI}50` : '1px solid transparent', borderRadius: 6, color: active ? PRI : '#111827', cursor: 'pointer', fontSize: 12, fontWeight: 600, transition: 'all 0.12s' }}>
         <span style={{ fontSize: 14 }}>{icon}</span><span>{label}</span>
       </button>
     );
   };
 
   const PLabel = ({ children }) => (
-    <div style={{ fontSize: 9, fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>{children}</div>
+    <div style={{ fontSize: 9, fontWeight: 700, color: '#111827', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>{children}</div>
   );
 
   const Sep = () => <div style={{ width: 1, height: 24, background: '#e5e7eb', margin: '0 4px' }}/>;
@@ -1423,7 +1424,29 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
     proj.inventory.forEach(u => { unitProjectMap[u.id] = proj.id; });
   });
   const SOLD_STATUSES = ['SOLD', 'REGISTERED', 'ATTORNEY', 'FULL_FINAL'];
-  const filterActive = filterProject !== 'ALL' || filterStatus !== 'ALL';
+  const filterActive = filterProject !== 'ALL' || filterStatus !== 'ALL' || filterType !== 'ALL';
+
+  // Project / Type / Status filters: plots outside them are greyed out, and Search only highlights plots inside them
+  const plotPassesFilters = (unit) => {
+    if (filterProject !== 'ALL' && unitProjectMap[unit.id] != filterProject) return false;
+    if (filterType !== 'ALL' && unit.type !== filterType) return false;
+    if (filterStatus === 'AVAILABLE') return unit.status === 'AVAILABLE';
+    if (filterStatus === 'RESERVED')  return unit.status === 'RESERVED';
+    if (filterStatus === 'SOLD')      return filterSubStatus === 'ALL' ? SOLD_STATUSES.includes(unit.status) : unit.status === filterSubStatus;
+    return true;
+  };
+  const searchTerm = searchPlot.trim().toLowerCase();
+  const plotMatchesSearch = (unit) => searchTerm.length > 0 && (
+    String(unit.plot_no || '').toLowerCase().includes(searchTerm) || String(unit.sl_no || '').toLowerCase().includes(searchTerm));
+  const placedUnits = items.filter(i => i.type === 'plot' && !i.item_hidden).map(i => unitFor(i.inventory_id)).filter(Boolean);
+  const searchFound = !searchTerm ? 0 : placedUnits.filter(u => plotPassesFilters(u) && plotMatchesSearch(u)).length
+    // custom plots match by name, but only when no Project/Type filter is set (they belong to neither)
+    + (filterProject !== 'ALL' || filterType !== 'ALL' ? 0
+      : items.filter(i => i.type === 'custom' && !i.item_hidden && String(i.label || '').toLowerCase().includes(searchTerm)).length);
+  // Types offered in the Type filter: those placed on this layout (within the chosen project), with counts
+  const typeCounts = {};
+  for (const u of placedUnits) if (filterProject === 'ALL' || unitProjectMap[u.id] == filterProject) typeCounts[u.type] = (typeCounts[u.type] || 0) + 1;
+  const layoutProjectList = currentLayoutId ? (layoutProjects[currentLayoutId] || []) : [];
 
   // Opens a print-ready copy of the open layout; the browser's "Save as PDF" produces the file
   // region (canvas coords) = export only that area; omitted = whole layout cropped to its items
@@ -1564,19 +1587,43 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
 
         {(canEdit || canCreateLayout) && <Sep/>}
 
+        {/* Project → Type → Search: narrow down first so the same plot number in another project isn't matched */}
+        {isLayoutSelected && (() => {
+          const sel = (on) => ({ height: 32, maxWidth: 170, padding: '0 6px', border: `1px solid ${on ? PRI : '#e5e7eb'}`, borderRadius: 6, fontSize: 11, fontWeight: on ? 700 : 500,
+            color: on ? PRI : '#111827', background: on ? `${PRI}10` : '#fff', cursor: 'pointer', outline: 'none', flexShrink: 0 });
+          const types = Object.keys(UNIT_TYPE_LABEL).filter(t => typeCounts[t]).concat(Object.keys(typeCounts).filter(t => !UNIT_TYPE_LABEL[t]));
+          return (
+            <>
+              <select value={filterProject} onChange={e => { setFilterProject(e.target.value); setFilterType('ALL'); }} title="Show one project; others are greyed out" style={sel(filterProject !== 'ALL')}>
+                <option value="ALL">All projects</option>
+                {layoutProjectList.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+              <select value={filterType} onChange={e => setFilterType(e.target.value)} title="Show one type; others are greyed out" style={sel(filterType !== 'ALL')}>
+                <option value="ALL">All types</option>
+                {types.map(t => <option key={t} value={t}>{UNIT_TYPE_LABEL[t] || t} ({typeCounts[t]})</option>)}
+                {filterType !== 'ALL' && !typeCounts[filterType] && <option value={filterType}>{UNIT_TYPE_LABEL[filterType] || filterType} (0)</option>}
+              </select>
+            </>
+          );
+        })()}
         {/* Search Plot */}
-        <div style={{ position: 'relative', flexShrink: 0 }}>
+        <div style={{ position: 'relative', flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
           <svg width="13" height="13" fill="none" stroke="#9ca3af" viewBox="0 0 24 24" style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
             <circle cx="11" cy="11" r="8" strokeWidth="2"/><path strokeLinecap="round" strokeWidth="2" d="m21 21-4.35-4.35"/>
           </svg>
-          <input placeholder="Search Plot" value={searchPlot} onChange={e => setSearchPlot(e.target.value)}
-            style={{ height: 32, width: 140, paddingLeft: 28, paddingRight: 8, border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 11, color: '#374151', background: '#fff', outline: 'none' }}/>
+          <input placeholder={filterProject !== 'ALL' || filterType !== 'ALL' ? 'Search in selection' : 'Search Plot'} value={searchPlot} onChange={e => setSearchPlot(e.target.value)}
+            style={{ height: 32, width: 140, paddingLeft: 28, paddingRight: 8, border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 11, color: '#111827', background: '#fff', outline: 'none' }}/>
+          {searchTerm && <span style={{ fontSize: 11, fontWeight: 700, color: searchFound ? '#059669' : '#dc2626', whiteSpace: 'nowrap' }}>{searchFound ? `${searchFound} found` : 'No match'}</span>}
+          {(filterProject !== 'ALL' || filterType !== 'ALL' || searchTerm) && (
+            <button onClick={() => { setFilterProject('ALL'); setFilterType('ALL'); setSearchPlot(''); }} title="Clear project, type and search"
+              style={{ height: 28, padding: '0 8px', border: '1px solid #e5e7eb', borderRadius: 6, background: '#f9fafb', color: '#111827', fontSize: 11, cursor: 'pointer', whiteSpace: 'nowrap' }}>Clear</button>
+          )}
         </div>
 
         <div style={{ flex: 1 }}/>
 
         {/* Zoom */}
-        <button onClick={() => stepZoom(-1)} style={{ height: 28, width: 28, border: '1px solid #e5e7eb', borderRadius: 5, background: '#f9fafb', color: '#374151', cursor: 'pointer', fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>−</button>
+        <button onClick={() => stepZoom(-1)} style={{ height: 28, width: 28, border: '1px solid #e5e7eb', borderRadius: 5, background: '#f9fafb', color: '#111827', cursor: 'pointer', fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>−</button>
         <div style={{ display: 'flex', alignItems: 'center', height: 28, border: '1px solid #e5e7eb', borderRadius: 5, background: '#fff', overflow: 'hidden', flexShrink: 0 }}>
           <input
             type="number"
@@ -1596,13 +1643,13 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
               }
             }}
             onKeyDown={e => { if (e.key === 'Enter') e.target.blur(); }}
-            style={{ width: 44, height: '100%', border: 'none', outline: 'none', fontSize: 11, textAlign: 'center', color: '#374151', background: 'transparent', fontWeight: 600, MozAppearance: 'textfield' }}
+            style={{ width: 44, height: '100%', border: 'none', outline: 'none', fontSize: 11, textAlign: 'center', color: '#111827', background: 'transparent', fontWeight: 600, MozAppearance: 'textfield' }}
           />
-          <span style={{ fontSize: 11, color: '#9ca3af', paddingRight: 6, lineHeight: 1 }}>%</span>
+          <span style={{ fontSize: 11, color: '#111827', paddingRight: 6, lineHeight: 1 }}>%</span>
         </div>
-        <button onClick={() => stepZoom(1)} style={{ height: 28, width: 28, border: '1px solid #e5e7eb', borderRadius: 5, background: '#f9fafb', color: '#374151', cursor: 'pointer', fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>+</button>
+        <button onClick={() => stepZoom(1)} style={{ height: 28, width: 28, border: '1px solid #e5e7eb', borderRadius: 5, background: '#f9fafb', color: '#111827', cursor: 'pointer', fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>+</button>
         <button onClick={fitScreen} title="Zoom to fit the whole layout (Shift+1)"
-          style={{ height: 28, padding: '0 9px', border: '1px solid #e5e7eb', borderRadius: 5, background: '#f9fafb', color: '#374151', cursor: 'pointer', fontSize: 11, fontWeight: 600, flexShrink: 0, whiteSpace: 'nowrap' }}>Fit</button>
+          style={{ height: 28, padding: '0 9px', border: '1px solid #e5e7eb', borderRadius: 5, background: '#f9fafb', color: '#111827', cursor: 'pointer', fontSize: 11, fontWeight: 600, flexShrink: 0, whiteSpace: 'nowrap' }}>Fit</button>
 
         <Sep/>
 
@@ -1613,7 +1660,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
         </button>
         <button onClick={() => setAutoSave(v => { const n = !v; try { localStorage.setItem('ams-layout-autosave', n ? '1' : '0'); } catch {} return n; })}
           title={autoSave ? 'Auto Save is ON — click to disable' : 'Auto Save is OFF — click to enable'}
-          style={{ height: 32, padding: '0 10px', fontSize: 11, fontWeight: 600, borderRadius: 7, border: `1px solid ${autoSave ? '#059669' : '#e5e7eb'}`, cursor: 'pointer', background: autoSave ? '#dcfce7' : '#f9fafb', color: autoSave ? '#059669' : '#9ca3af', whiteSpace: 'nowrap', flexShrink: 0, marginLeft: 4 }}>
+          style={{ height: 32, padding: '0 10px', fontSize: 11, fontWeight: 600, borderRadius: 7, border: `1px solid ${autoSave ? '#059669' : '#e5e7eb'}`, cursor: 'pointer', background: autoSave ? '#dcfce7' : '#f9fafb', color: autoSave ? '#059669' : '#111827', whiteSpace: 'nowrap', flexShrink: 0, marginLeft: 4 }}>
           {autoSave ? '⟳ Auto' : '⟳ Auto'}
         </button>
         </>}
@@ -1623,7 +1670,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
               const r = e.currentTarget.getBoundingClientRect();
               setExportMenu(m => m ? false : { top: r.bottom + 4, right: window.innerWidth - r.right });
             }} title="Export this layout as a PDF"
-            style={{ height: 32, padding: '0 10px 0 12px', fontSize: 12, fontWeight: 600, borderRadius: 7, border: `1px solid ${pdfAreaMode ? '#2563eb' : '#e5e7eb'}`, cursor: 'pointer', background: pdfAreaMode ? '#eff6ff' : '#f9fafb', color: '#374151', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6 }}>
+            style={{ height: 32, padding: '0 10px 0 12px', fontSize: 12, fontWeight: 600, borderRadius: 7, border: `1px solid ${pdfAreaMode ? '#2563eb' : '#e5e7eb'}`, cursor: 'pointer', background: pdfAreaMode ? '#eff6ff' : '#f9fafb', color: '#111827', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6 }}>
             ⤓ Export PDF
             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="3"><path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6"/></svg>
           </button>
@@ -1640,7 +1687,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                     onMouseEnter={e => { e.currentTarget.style.background = '#f3f4f6'; }}
                     onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}>
                     <div style={{ fontSize: 12, fontWeight: 600, color: '#111827' }}>{label}</div>
-                    <div style={{ fontSize: 10, color: '#9ca3af', marginTop: 1 }}>{hint}</div>
+                    <div style={{ fontSize: 10, color: '#111827', marginTop: 1 }}>{hint}</div>
                   </button>
                 ))}
                 <div style={{ height: 1, background: '#f3f4f6', margin: '4px 2px' }}/>
@@ -1651,7 +1698,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                     onChange={e => { const v = e.target.checked; setPdfSummary(v); try { localStorage.setItem('ams-layout-pdf-summary', v ? '1' : '0'); } catch {} }}/>
                   <span>
                     <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#111827' }}>Show status summary</span>
-                    <span style={{ display: 'block', fontSize: 10, color: '#9ca3af', marginTop: 1 }}>Counts of Available, Sold, Registered… under the layout. Untick for customer copies.</span>
+                    <span style={{ display: 'block', fontSize: 10, color: '#111827', marginTop: 1 }}>Counts of Available, Sold, Registered… under the layout. Untick for customer copies.</span>
                   </span>
                 </label>
               </div>
@@ -1660,7 +1707,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
         </div>
         {canEdit && purchaseId && (
           <button onClick={() => setLockConfirm(true)}
-            style={{ height: 32, padding: '0 12px', fontSize: 12, borderRadius: 7, border: '1px solid #e5e7eb', cursor: 'pointer', background: '#f9fafb', color: locked ? '#b45309' : '#6b7280', marginLeft: 4, flexShrink: 0 }}>
+            style={{ height: 32, padding: '0 12px', fontSize: 12, borderRadius: 7, border: '1px solid #e5e7eb', cursor: 'pointer', background: '#f9fafb', color: locked ? '#b45309' : '#111827', marginLeft: 4, flexShrink: 0 }}>
             {locked ? '🔒 Unlock' : '🔓 Lock'}
           </button>
         )}
@@ -1676,8 +1723,8 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
             <>
               {/* Layouts list header */}
               <div style={{ padding: '10px 12px 8px', borderBottom: '1px solid #f3f4f6', background: '#f9fafb', flexShrink: 0 }}>
-                <div style={{ fontSize: 10, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.07em' }}>Layouts</div>
-                <div style={{ fontSize: 10, color: '#9ca3af', marginTop: 2 }}>{layouts.length} layout{layouts.length !== 1 ? 's' : ''}</div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: '#111827', textTransform: 'uppercase', letterSpacing: '0.07em' }}>Layouts</div>
+                <div style={{ fontSize: 10, color: '#111827', marginTop: 2 }}>{layouts.length} layout{layouts.length !== 1 ? 's' : ''}</div>
               </div>
               {/* Layout items */}
               <div style={{ flex: 1, overflowY: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 3, minHeight: 0 }}>
@@ -1718,9 +1765,9 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                             style={{ width: '100%', fontSize: 12, fontWeight: 700, color: PRI, border: `1px solid ${PRI}50`, borderRadius: 4, padding: '2px 5px', outline: 'none', background: '#fff', boxSizing: 'border-box' }}
                           />
                         ) : (
-                          <div style={{ fontSize: 12, fontWeight: isActive ? 700 : 500, color: isActive ? PRI : '#374151', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.name}</div>
+                          <div style={{ fontSize: 12, fontWeight: isActive ? 700 : 500, color: isActive ? PRI : '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.name}</div>
                         )}
-                        <div style={{ fontSize: 10, color: '#9ca3af', marginTop: 1 }}>Layout {idx + 1}</div>
+                        <div style={{ fontSize: 10, color: '#111827', marginTop: 1 }}>Layout {idx + 1}</div>
                       </div>
                       {/* Rename button */}
                       {canEdit && <button
@@ -1756,11 +1803,11 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
               {/* Projects header with back */}
               <div style={{ padding: '8px 10px', borderBottom: '1px solid #f3f4f6', background: '#f9fafb', flexShrink: 0, position: 'relative' }}>
                 <button onClick={() => { setLeftView('layouts'); setTypeFilterOpen(false); }}
-                  style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', padding: '2px 0', color: '#6b7280', marginBottom: 6 }}>
+                  style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', padding: '2px 0', color: '#111827', marginBottom: 6 }}>
                   <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M15 18l-6-6 6-6"/></svg>
                   <span style={{ fontSize: 11, fontWeight: 500 }}>Back to Layouts</span>
                 </button>
-                <div style={{ fontSize: 10, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.07em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{leftView?.layoutName}</div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: '#111827', textTransform: 'uppercase', letterSpacing: '0.07em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{leftView?.layoutName}</div>
                 {(() => {
                   const typeCounts = {};
                   (layoutProjects[currentLayoutId] || []).forEach(p => p.inventory.forEach(u => {
@@ -1772,7 +1819,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                   return (
                     <>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 }}>
-                        <span style={{ fontSize: 10, color: '#9ca3af' }}>
+                        <span style={{ fontSize: 10, color: '#111827' }}>
                           Projects{active && <span style={{ color: PRI, fontWeight: 600 }}> · {sidebarTypes.map(t => UNIT_TYPE_LABEL[t] || t).join(', ')}</span>}
                         </span>
                         <button
@@ -1791,19 +1838,19 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                         <>
                           <div onClick={() => setTypeFilterOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 39 }}/>
                           <div style={{ position: 'absolute', top: 'calc(100% - 4px)', left: 8, right: 8, zIndex: 40, background: '#fff', border: '1px solid #e5e7eb', borderRadius: 8, boxShadow: '0 8px 24px rgba(0,0,0,0.14)', padding: 10 }}>
-                            <div style={{ fontSize: 10, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 8 }}>Unit type</div>
+                            <div style={{ fontSize: 10, fontWeight: 700, color: '#111827', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 8 }}>Unit type</div>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginBottom: 10 }}>
                               {types.map(t => (
-                                <label key={t} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 4px', borderRadius: 4, cursor: 'pointer', fontSize: 12, color: '#374151' }}>
+                                <label key={t} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 4px', borderRadius: 4, cursor: 'pointer', fontSize: 12, color: '#111827' }}>
                                   <input type="checkbox" checked={typeDraft.includes(t)} onChange={() => toggleDraft(t)} style={{ accentColor: PRI, margin: 0 }}/>
                                   <span style={{ flex: 1 }}>{UNIT_TYPE_LABEL[t] || t}</span>
-                                  <span style={{ fontSize: 10, color: '#9ca3af', fontVariantNumeric: 'tabular-nums' }}>{typeCounts[t]}</span>
+                                  <span style={{ fontSize: 10, color: '#111827', fontVariantNumeric: 'tabular-nums' }}>{typeCounts[t]}</span>
                                 </label>
                               ))}
                             </div>
                             <div style={{ display: 'flex', gap: 6 }}>
                               <button onClick={() => { setSidebarTypes([]); setTypeDraft([]); setTypeFilterOpen(false); }}
-                                style={{ flex: 1, height: 28, border: '1px solid #e5e7eb', borderRadius: 6, background: '#f9fafb', color: '#6b7280', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>
+                                style={{ flex: 1, height: 28, border: '1px solid #e5e7eb', borderRadius: 6, background: '#f9fafb', color: '#111827', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>
                                 Clear
                               </button>
                               <button onClick={() => { setSidebarTypes(typeDraft); setTypeFilterOpen(false); }}
@@ -1830,8 +1877,8 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                         </svg>
                       </div>
                       <div style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: 12, fontWeight: 600, color: '#9ca3af', marginBottom: 4 }}>No projects yet</div>
-                        <div style={{ fontSize: 11, color: '#d1d5db', lineHeight: 1.5 }}>Click <b style={{ color: '#9ca3af' }}>Add Project</b> in the<br/>toolbar to link a project</div>
+                        <div style={{ fontSize: 12, fontWeight: 600, color: '#111827', marginBottom: 4 }}>No projects yet</div>
+                        <div style={{ fontSize: 11, color: '#d1d5db', lineHeight: 1.5 }}>Click <b style={{ color: '#111827' }}>Add Project</b> in the<br/>toolbar to link a project</div>
                       </div>
                     </div>
                   );
@@ -1852,9 +1899,9 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                                 style={{ transition: 'transform 0.15s', transform: proj.open ? 'rotate(90deg)' : 'rotate(0deg)', flexShrink: 0 }}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6"/>
                               </svg>
-                              <span style={{ fontSize: 11, fontWeight: 700, color: '#374151', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{proj.name}</span>
+                              <span style={{ fontSize: 11, fontWeight: 700, color: '#111827', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{proj.name}</span>
                               <span title={sidebarTypes.length ? `${units.length} of ${proj.inventory.length} units match the filter` : undefined}
-                                style={{ fontSize: 10, color: sidebarTypes.length ? PRI : '#9ca3af', flexShrink: 0, background: sidebarTypes.length ? `${PRI}15` : '#e5e7eb', borderRadius: 8, padding: '1px 5px', marginRight: 2, fontVariantNumeric: 'tabular-nums' }}>
+                                style={{ fontSize: 10, color: sidebarTypes.length ? PRI : '#111827', flexShrink: 0, background: sidebarTypes.length ? `${PRI}15` : '#e5e7eb', borderRadius: 8, padding: '1px 5px', marginRight: 2, fontVariantNumeric: 'tabular-nums' }}>
                                 {sidebarTypes.length ? `${units.length}/${proj.inventory.length}` : proj.inventory.length}
                               </span>
                               {canEdit && <button
@@ -1877,7 +1924,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                               <div style={{ padding: '10px 8px', fontSize: 10, color: '#d1d5db', textAlign: 'center' }}>No inventory in this project</div>
                             )}
                             {proj.inventory.length > 0 && units.length === 0 && (
-                              <div style={{ padding: '10px 8px', fontSize: 10, color: '#9ca3af', textAlign: 'center' }}>No units of the selected type</div>
+                              <div style={{ padding: '10px 8px', fontSize: 10, color: '#111827', textAlign: 'center' }}>No units of the selected type</div>
                             )}
                             {units.map(unit => {
                               const isPlaced = placedIds.has(unit.id);
@@ -1889,7 +1936,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                                   title={isPlaced ? `${unitListLabel(unit)} — already placed on canvas` : `${unitListLabel(unit)} — drag to canvas`}
                                   style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 8px', borderRadius: 5, background: isPlaced ? '#f9fafb' : sc.bg, border: `1px solid ${isPlaced ? '#f3f4f6' : sc.bd + '60'}`, cursor: isPlaced ? 'default' : canEdit && !locked ? 'grab' : 'default', opacity: isPlaced ? 0.45 : 1, transition: 'opacity 0.12s' }}>
                                   <div style={{ width: 7, height: 7, borderRadius: '50%', background: sc.bd, flexShrink: 0 }}/>
-                                  <span style={{ fontSize: 11, fontWeight: 600, color: isPlaced ? '#9ca3af' : sc.tx, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                  <span style={{ fontSize: 11, fontWeight: 600, color: isPlaced ? '#111827' : sc.tx, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                     {unitListLabel(unit)}
                                   </span>
                                   {isPlaced && (
@@ -1986,7 +2033,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                 onMouseEnter={e => { if (!disabled) e.currentTarget.style.background = danger ? '#fef2f2' : '#f3f4f6'; }}
                 onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}>
                 <span>{label}</span>
-                {keys && <span style={{ fontSize: 10, color: '#9ca3af', fontFamily: 'ui-monospace, monospace' }}>{keys}</span>}
+                {keys && <span style={{ fontSize: 10, color: '#111827', fontFamily: 'ui-monospace, monospace' }}>{keys}</span>}
               </button>
             );
             const Hr = () => <div style={{ height: 1, background: '#f3f4f6', margin: '4px 2px' }}/>;
@@ -1996,7 +2043,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                   style={{ position: 'absolute', inset: 0, zIndex: 999 }}/>
                 <div onPointerDown={e => e.stopPropagation()}
                   style={{ position: 'absolute', left: ctxMenu.x, top: ctxMenu.y, zIndex: 1000, width: 220, padding: 4, background: '#fff', border: '1px solid #e5e7eb', borderRadius: 8, boxShadow: '0 10px 30px rgba(0,0,0,0.16)' }}>
-                  <div style={{ padding: '4px 10px 6px', fontSize: 10, fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+                  <div style={{ padding: '4px 10px 6px', fontSize: 10, fontWeight: 700, color: '#111827', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
                     {selItems.length > 1 ? `${selItems.length} items` : 'Arrange'}
                   </div>
                   <Row label="Bring to Front" keys="Ctrl+Shift+]" onClick={run(() => reorderSelection('front'))}/>
@@ -2069,18 +2116,9 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
               if (item.type === 'plot') {
                 const unit = unitFor(item.inventory_id);
                 if (!unit) return null;
-                const srch = searchPlot.trim().toLowerCase();
-                const isHighlighted = srch.length > 0 && (
-                  String(unit.plot_no || '').toLowerCase().includes(srch) ||
-                  String(unit.sl_no   || '').toLowerCase().includes(srch)
-                );
-                const projMatch = filterProject === 'ALL' || unitProjectMap[unit.id] == filterProject;
-                let statusMatch = true;
-                if (filterStatus === 'AVAILABLE') statusMatch = unit.status === 'AVAILABLE';
-                else if (filterStatus === 'RESERVED') statusMatch = unit.status === 'RESERVED';
-                else if (filterStatus === 'SOLD') statusMatch = filterSubStatus === 'ALL' ? SOLD_STATUSES.includes(unit.status) : unit.status === filterSubStatus;
-                const filterMatch = !filterActive || (projMatch && statusMatch);
-                const dimmed = (srch.length > 0 && !isHighlighted) || !filterMatch;
+                const filterMatch = plotPassesFilters(unit);
+                const isHighlighted = filterMatch && plotMatchesSearch(unit);
+                const dimmed = (searchTerm.length > 0 && !isHighlighted) || !filterMatch;
                 return (
                   <div key={item.id} data-item={item.id}
                     title={!locked && canEdit && !item.item_locked ? 'Double-click to rotate' : undefined}
@@ -2096,9 +2134,10 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
               }
 
               if (item.type === 'custom') {
-                const srch = searchPlot.trim().toLowerCase();
-                const isHighlighted = srch.length > 0 && String(item.label || '').toLowerCase().includes(srch);
-                const dimmed = srch.length > 0 && !isHighlighted;
+                // Custom plots belong to no project or type, so a Project or Type filter greys them out
+                const outOfFilter = filterProject !== 'ALL' || filterType !== 'ALL';
+                const isHighlighted = !outOfFilter && searchTerm.length > 0 && String(item.label || '').toLowerCase().includes(searchTerm);
+                const dimmed = outOfFilter || (searchTerm.length > 0 && !isHighlighted);
                 return (
                   <div key={item.id} data-item={item.id}
                     title={!locked && canEdit && !item.item_locked ? 'Double-click to rotate' : undefined}
@@ -2315,16 +2354,16 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
             /* ── Multi-select panel ── */
             <>
               <div style={{ padding: '10px 12px 8px', borderBottom: '1px solid #f3f4f6', background: '#f9fafb', flexShrink: 0 }}>
-                <div style={{ fontSize: 10, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.07em' }}>Multi-Select</div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: '#111827', textTransform: 'uppercase', letterSpacing: '0.07em' }}>Multi-Select</div>
                 <div style={{ fontSize: 12, fontWeight: 600, color: PRI, marginTop: 2 }}>{multiSel.size} items selected</div>
               </div>
               <div style={{ flex: 1, padding: 12, overflowY: 'auto' }}>
-                <div style={{ fontSize: 11, color: '#9ca3af', marginBottom: 14, lineHeight: 1.6 }}>
+                <div style={{ fontSize: 11, color: '#111827', marginBottom: 14, lineHeight: 1.6 }}>
                   Drag any selected item to move the group. Use arrow keys to nudge.
                 </div>
                 {canEdit && !locked && (
                   <>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 8 }}>Bulk Actions</div>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: '#111827', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 8 }}>Bulk Actions</div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 10 }}>
                       <button
                         onClick={() => setItems(prev => prev.map(i => multiSel.has(i.id) ? { ...i, item_locked: true } : i))}
@@ -2333,7 +2372,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                       </button>
                       <button
                         onClick={() => setItems(prev => prev.map(i => multiSel.has(i.id) ? { ...i, item_locked: false } : i))}
-                        style={{ height: 30, border: '1px solid #e5e7eb', borderRadius: 6, background: '#f9fafb', color: '#6b7280', fontSize: 11, cursor: 'pointer', fontWeight: 600 }}>
+                        style={{ height: 30, border: '1px solid #e5e7eb', borderRadius: 6, background: '#f9fafb', color: '#111827', fontSize: 11, cursor: 'pointer', fontWeight: 600 }}>
                         🔓 Unlock All
                       </button>
                     </div>
@@ -2345,7 +2384,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                   </>
                 )}
                 <button onClick={() => { setSelected(null); setMultiSel(new Set()); }}
-                  style={{ width: '100%', height: 28, background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 5, color: '#9ca3af', fontSize: 11, cursor: 'pointer', marginTop: 10 }}>
+                  style={{ width: '100%', height: 28, background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 5, color: '#111827', fontSize: 11, cursor: 'pointer', marginTop: 10 }}>
                   Clear Selection
                 </button>
               </div>
@@ -2360,7 +2399,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                 {(selItem.type === 'plot' || selItem.type === 'custom') && canEdit && !locked && (
                   <button
                     onClick={() => setItems(prev => prev.map(i => i.id === selItem.id ? { ...i, item_locked: !i.item_locked } : i))}
-                    style={{ width: '100%', height: 30, marginBottom: 10, border: `1px solid ${selItem.item_locked ? '#f59e0b' : '#e5e7eb'}`, borderRadius: 6, background: selItem.item_locked ? '#fef3c7' : '#f9fafb', color: selItem.item_locked ? '#b45309' : '#6b7280', fontSize: 12, cursor: 'pointer', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                    style={{ width: '100%', height: 30, marginBottom: 10, border: `1px solid ${selItem.item_locked ? '#f59e0b' : '#e5e7eb'}`, borderRadius: 6, background: selItem.item_locked ? '#fef3c7' : '#f9fafb', color: selItem.item_locked ? '#b45309' : '#111827', fontSize: 12, cursor: 'pointer', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                     <span>{selItem.item_locked ? '🔒' : '🔓'}</span>
                     <span>{selItem.item_locked ? 'Locked — click to unlock' : 'Lock Position'}</span>
                   </button>
@@ -2383,7 +2422,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                       </div>
                       {rows.map(([k, v]) => (
                         <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 10px', borderTop: '1px solid #f3f4f6', fontSize: 12 }}>
-                          <span style={{ color: '#9ca3af' }}>{k}</span>
+                          <span style={{ color: '#111827' }}>{k}</span>
                           <span style={{ color: '#111827', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{v}</span>
                         </div>
                       ))}
@@ -2393,7 +2432,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                 {/* Custom plot: name and the four side measurements set its size */}
                 {selItem.type === 'custom' && (() => {
                   const editable = !locked && canEdit && !selItem.item_locked;
-                  const ro = editable ? {} : { background: '#f9fafb', color: '#6b7280' };
+                  const ro = editable ? {} : { background: '#f9fafb', color: '#111827' };
                   return (
                     <div style={{ marginBottom: 12 }}>
                       <PLabel>Name</PLabel>
@@ -2410,7 +2449,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                               onFocus={() => { if (editable) pushHistory(); }}
                               onChange={e => { if (editable) setCustomField(selItem.id, key, e.target.value); }}
                               style={{ ...inp, ...ro }}/>
-                            <div style={{ fontSize: 10, color: '#9ca3af', marginTop: 2, minHeight: 13 }}>{fmtFt(selItem[key]) || '—'}</div>
+                            <div style={{ fontSize: 10, color: '#111827', marginTop: 2, minHeight: 13 }}>{fmtFt(selItem[key]) || '—'}</div>
                           </div>
                         ))}
                       </div>
@@ -2421,7 +2460,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                             : <>These sides can&apos;t form a closed shape: each side must be shorter than the other three added together. Shown as a rectangle until corrected.</>}
                         </p>
                       )}
-                      <p style={{ fontSize: 10, color: '#9ca3af', margin: '6px 0 0', lineHeight: 1.5 }}>
+                      <p style={{ fontSize: 10, color: '#111827', margin: '6px 0 0', lineHeight: 1.5 }}>
                         Enter feet like inventory: 42.6 = 42&apos;-6&quot;. The shape and size follow these measurements; the bottom side stays level.
                       </p>
                     </div>
@@ -2438,7 +2477,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                         <input type="number" step={snapG} value={selItem[key]} readOnly={fixed}
                           title={sized ? (selItem.type === 'plot' ? 'Plot size is set from the inventory measurements' : 'Size is set from the Top / Bottom / Left / Right measurements') : undefined}
                           onChange={e => { if (!locked && canEdit && !fixed) setItems(prev => prev.map(i => i.id === selItem.id ? { ...i, [key]: Number(e.target.value) } : i)); }}
-                          style={{ ...inp, cursor: fixed ? 'not-allowed' : undefined, ...(fixed && !selItem.item_locked ? { background: '#f3f4f6', color: '#9ca3af' } : {}) }}/>
+                          style={{ ...inp, cursor: fixed ? 'not-allowed' : undefined, ...(fixed && !selItem.item_locked ? { background: '#f3f4f6', color: '#111827' } : {}) }}/>
                       </div>
                     );
                   })}
@@ -2455,13 +2494,13 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                         style={{ ...inp, width: 56, flexShrink: 0 }}/>
                       <button onClick={() => setItems(prev => prev.map(i => i.id === selItem.id ? { ...i, rotation: 0 } : i))}
                         title="Reset rotation"
-                        style={{ height: 28, width: 28, flexShrink: 0, background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 5, cursor: 'pointer', fontSize: 14, color: '#6b7280' }}>↺</button>
+                        style={{ height: 28, width: 28, flexShrink: 0, background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 5, cursor: 'pointer', fontSize: 14, color: '#111827' }}>↺</button>
                     </div>
                   </div>
                 )}
                 {(selItem.type === 'plot' || selItem.type === 'custom') && !locked && canEdit && !selItem.item_locked && (
                   <button onClick={() => rotateItem(selItem.id)}
-                    style={{ width: '100%', height: 30, background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 6, color: '#374151', fontSize: 12, cursor: 'pointer', marginBottom: 8, fontWeight: 500 }}>
+                    style={{ width: '100%', height: 30, background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 6, color: '#111827', fontSize: 12, cursor: 'pointer', marginBottom: 8, fontWeight: 500 }}>
                     ↺ Rotate
                   </button>
                 )}
@@ -2470,11 +2509,11 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                   <>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 12 }}>
                       <button onClick={() => { if (startPin === selItem.id) { setStartPin(null); setEndPin(null); } else { setStartPin(selItem.id); setEndPin(null); } }}
-                        style={{ height: 28, background: startPin === selItem.id ? '#dcfce7' : '#f9fafb', border: `1px solid ${startPin === selItem.id ? '#059669' : '#e5e7eb'}`, borderRadius: 5, color: startPin === selItem.id ? '#059669' : '#6b7280', fontSize: 11, cursor: 'pointer', fontWeight: 600 }}>
+                        style={{ height: 28, background: startPin === selItem.id ? '#dcfce7' : '#f9fafb', border: `1px solid ${startPin === selItem.id ? '#059669' : '#e5e7eb'}`, borderRadius: 5, color: startPin === selItem.id ? '#059669' : '#111827', fontSize: 11, cursor: 'pointer', fontWeight: 600 }}>
                         ▶ Start
                       </button>
                       <button onClick={() => { if (endPin === selItem.id) { setEndPin(null); setStartPin(null); } else { setEndPin(selItem.id); } }}
-                        style={{ height: 28, background: endPin === selItem.id ? '#fff7ed' : '#f9fafb', border: `1px solid ${endPin === selItem.id ? '#ea580c' : '#e5e7eb'}`, borderRadius: 5, color: endPin === selItem.id ? '#ea580c' : '#6b7280', fontSize: 11, cursor: 'pointer', fontWeight: 600 }}>
+                        style={{ height: 28, background: endPin === selItem.id ? '#fff7ed' : '#f9fafb', border: `1px solid ${endPin === selItem.id ? '#ea580c' : '#e5e7eb'}`, borderRadius: 5, color: endPin === selItem.id ? '#ea580c' : '#111827', fontSize: 11, cursor: 'pointer', fontWeight: 600 }}>
                         End ◀
                       </button>
                     </div>
@@ -2485,13 +2524,13 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                     <PLabel>Label</PLabel>
                     <input type="text" value={selItem.label || ''} readOnly={locked || !canEdit}
                       onChange={e => { if (!locked && canEdit) setItems(prev => prev.map(i => i.id === selItem.id ? { ...i, label: e.target.value } : i)); }}
-                      style={{ ...inp, ...(locked || !canEdit ? { background: '#f9fafb', color: '#6b7280' } : {}) }}/>
+                      style={{ ...inp, ...(locked || !canEdit ? { background: '#f9fafb', color: '#111827' } : {}) }}/>
                   </div>
                 )}
                 {selItem.type === 'text' && (() => {
                   const size = selItem.font_size || TEXT_FONT_DEFAULT;
                   const editable = !locked && canEdit && !selItem.item_locked;
-                  const stepBtn = { height: 28, width: 28, flexShrink: 0, background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 5, cursor: editable ? 'pointer' : 'not-allowed', fontSize: 13, fontWeight: 700, color: '#6b7280' };
+                  const stepBtn = { height: 28, width: 28, flexShrink: 0, background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 5, cursor: editable ? 'pointer' : 'not-allowed', fontSize: 13, fontWeight: 700, color: '#111827' };
                   return (
                     <div style={{ marginBottom: 12 }}>
                       <PLabel>Font Size (px)</PLabel>
@@ -2501,7 +2540,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                         <input type="number" min={TEXT_FONT_MIN} max={TEXT_FONT_MAX} value={size} readOnly={!editable}
                           onFocus={() => { if (editable) pushHistory(); }}
                           onChange={e => { if (editable && e.target.value !== '') setTextFont(selItem.id, e.target.value); }}
-                          style={{ ...inp, textAlign: 'center', ...(editable ? {} : { background: '#f9fafb', color: '#6b7280' }) }}/>
+                          style={{ ...inp, textAlign: 'center', ...(editable ? {} : { background: '#f9fafb', color: '#111827' }) }}/>
                         <button title="Larger" disabled={!editable} style={stepBtn}
                           onClick={() => { pushHistory(); setTextFont(selItem.id, size + 1); }}>A+</button>
                       </div>
@@ -2522,7 +2561,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                 )}
                 {(startPin || endPin) && (
                   <button onClick={() => { setStartPin(null); setEndPin(null); }}
-                    style={{ width: '100%', height: 28, background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 5, color: '#9ca3af', fontSize: 11, cursor: 'pointer', marginTop: 6 }}>
+                    style={{ width: '100%', height: 28, background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 5, color: '#111827', fontSize: 11, cursor: 'pointer', marginTop: 6 }}>
                     Clear Pins
                   </button>
                 )}
@@ -2543,7 +2582,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                   return (
                     <button key={tab} onClick={() => { if (!tabDisabled) setRightTab(tab); }}
                       title={tabDisabled ? 'Select a layout first' : ''}
-                      style={{ flex: 1, height: 34, border: 'none', borderBottom: isActive ? `2px solid ${PRI}` : '2px solid transparent', background: 'transparent', color: isActive ? PRI : '#9ca3af', fontSize: 10, fontWeight: 700, cursor: tabDisabled ? 'not-allowed' : 'pointer', textTransform: 'uppercase', letterSpacing: '0.05em', transition: 'color 0.12s', position: 'relative', opacity: tabDisabled ? 0.35 : 1 }}>
+                      style={{ flex: 1, height: 34, border: 'none', borderBottom: isActive ? `2px solid ${PRI}` : '2px solid transparent', background: 'transparent', color: isActive ? PRI : '#111827', fontSize: 10, fontWeight: 700, cursor: tabDisabled ? 'not-allowed' : 'pointer', textTransform: 'uppercase', letterSpacing: '0.05em', transition: 'color 0.12s', position: 'relative', opacity: tabDisabled ? 0.35 : 1 }}>
                       {label}
                       {badge > 0 && <span style={{ position: 'absolute', top: 5, right: 6, background: PRI, color: '#fff', borderRadius: 8, fontSize: 9, fontWeight: 700, padding: '1px 5px', lineHeight: 1.4 }}>{badge}</span>}
                     </button>
@@ -2554,20 +2593,20 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
               {/* Controls tab */}
               {rightTab === 'controls' && (
                 <div style={{ flex: 1, padding: 12, overflowY: 'auto' }}>
-                  <div style={{ padding: '10px 12px', background: '#f9fafb', border: '1px solid #f3f4f6', borderRadius: 7, fontSize: 10, color: '#9ca3af', lineHeight: 2 }}>
-                    <div><b style={{ color: '#6b7280' }}>Zoom</b> — Ctrl+Scroll or ± buttons</div>
-                    <div><b style={{ color: '#6b7280' }}>Pan</b> — Space+Drag or Scroll</div>
-                    <div><b style={{ color: '#6b7280' }}>Place</b> — Drag unit from left panel</div>
-                    <div><b style={{ color: '#6b7280' }}>Select</b> — Click item to edit props</div>
-                    <div><b style={{ color: '#6b7280' }}>Multi-Select</b> — Drag on empty canvas or Ctrl+Click</div>
-                    <div><b style={{ color: '#6b7280' }}>Rotate Plot</b> — Double-click (rotates all selected)</div>
-                    <div><b style={{ color: '#6b7280' }}>Move Group</b> — Drag any selected item</div>
-                    <div><b style={{ color: '#6b7280' }}>Nudge</b> — Arrows 1px · Shift+Arrows 10px</div>
-                    <div><b style={{ color: '#6b7280' }}>Resize</b> — Drag a handle · hold Shift for 1px</div>
-                    <div><b style={{ color: '#6b7280' }}>Delete</b> — Select item(s), press Del</div>
-                    <div><b style={{ color: '#6b7280' }}>Undo</b> — Ctrl+Z (up to 50 steps)</div>
-                    <div><b style={{ color: '#6b7280' }}>Fit</b> — Fit button in toolbar or Shift+1</div>
-                    <div><b style={{ color: '#6b7280' }}>Snap</b> — Step size, bottom-right of the status bar</div>
+                  <div style={{ padding: '10px 12px', background: '#f9fafb', border: '1px solid #f3f4f6', borderRadius: 7, fontSize: 10, color: '#111827', lineHeight: 2 }}>
+                    <div><b style={{ color: '#111827' }}>Zoom</b> — Ctrl+Scroll or ± buttons</div>
+                    <div><b style={{ color: '#111827' }}>Pan</b> — Space+Drag or Scroll</div>
+                    <div><b style={{ color: '#111827' }}>Place</b> — Drag unit from left panel</div>
+                    <div><b style={{ color: '#111827' }}>Select</b> — Click item to edit props</div>
+                    <div><b style={{ color: '#111827' }}>Multi-Select</b> — Drag on empty canvas or Ctrl+Click</div>
+                    <div><b style={{ color: '#111827' }}>Rotate Plot</b> — Double-click (rotates all selected)</div>
+                    <div><b style={{ color: '#111827' }}>Move Group</b> — Drag any selected item</div>
+                    <div><b style={{ color: '#111827' }}>Nudge</b> — Arrows 1px · Shift+Arrows 10px</div>
+                    <div><b style={{ color: '#111827' }}>Resize</b> — Drag a handle · hold Shift for 1px</div>
+                    <div><b style={{ color: '#111827' }}>Delete</b> — Select item(s), press Del</div>
+                    <div><b style={{ color: '#111827' }}>Undo</b> — Ctrl+Z (up to 50 steps)</div>
+                    <div><b style={{ color: '#111827' }}>Fit</b> — Fit button in toolbar or Shift+1</div>
+                    <div><b style={{ color: '#111827' }}>Snap</b> — Step size, bottom-right of the status bar</div>
                   </div>
                 </div>
               )}
@@ -2577,12 +2616,12 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                 <div style={{ flex: 1, padding: 12, overflowY: 'auto' }}>
 
                   {/* Status Filters */}
-                  <div style={{ fontSize: 10, fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 10 }}>Status Filters</div>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: '#111827', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 10 }}>Status Filters</div>
 
                   <div style={{ marginBottom: 8 }}>
-                    <div style={{ fontSize: 11, color: '#6b7280', fontWeight: 600, marginBottom: 4 }}>Project</div>
+                    <div style={{ fontSize: 11, color: '#111827', fontWeight: 600, marginBottom: 4 }}>Project</div>
                     <select value={filterProject} onChange={e => setFilterProject(e.target.value)}
-                      style={{ width: '100%', height: 32, border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 11, color: '#374151', background: '#fff', padding: '0 8px', cursor: 'pointer', outline: 'none' }}>
+                      style={{ width: '100%', height: 32, border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 11, color: '#111827', background: '#fff', padding: '0 8px', cursor: 'pointer', outline: 'none' }}>
                       <option value="ALL">All Projects</option>
                       {(currentLayoutId ? (layoutProjects[currentLayoutId] || []) : []).map(p => (
                         <option key={p.id} value={p.id}>{p.name}</option>
@@ -2591,9 +2630,18 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                   </div>
 
                   <div style={{ marginBottom: 8 }}>
-                    <div style={{ fontSize: 11, color: '#6b7280', fontWeight: 600, marginBottom: 4 }}>Status</div>
+                    <div style={{ fontSize: 11, color: '#111827', fontWeight: 600, marginBottom: 4 }}>Type</div>
+                    <select value={filterType} onChange={e => setFilterType(e.target.value)}
+                      style={{ width: '100%', height: 32, border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 11, color: '#111827', background: '#fff', padding: '0 8px', cursor: 'pointer', outline: 'none' }}>
+                      <option value="ALL">All Types</option>
+                      {Object.keys(typeCounts).map(t => <option key={t} value={t}>{UNIT_TYPE_LABEL[t] || t} ({typeCounts[t]})</option>)}
+                    </select>
+                  </div>
+
+                  <div style={{ marginBottom: 8 }}>
+                    <div style={{ fontSize: 11, color: '#111827', fontWeight: 600, marginBottom: 4 }}>Status</div>
                     <select value={filterStatus} onChange={e => { setFilterStatus(e.target.value); setFilterSubStatus('ALL'); }}
-                      style={{ width: '100%', height: 32, border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 11, color: '#374151', background: '#fff', padding: '0 8px', cursor: 'pointer', outline: 'none' }}>
+                      style={{ width: '100%', height: 32, border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 11, color: '#111827', background: '#fff', padding: '0 8px', cursor: 'pointer', outline: 'none' }}>
                       <option value="ALL">All Status</option>
                       <option value="AVAILABLE">Available</option>
                       <option value="RESERVED">Reserved</option>
@@ -2603,9 +2651,9 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
 
                   {filterStatus === 'SOLD' && (
                     <div style={{ marginBottom: 8 }}>
-                      <div style={{ fontSize: 11, color: '#6b7280', fontWeight: 600, marginBottom: 4 }}>Sold Type</div>
+                      <div style={{ fontSize: 11, color: '#111827', fontWeight: 600, marginBottom: 4 }}>Sold Type</div>
                       <select value={filterSubStatus} onChange={e => setFilterSubStatus(e.target.value)}
-                        style={{ width: '100%', height: 32, border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 11, color: '#374151', background: '#fff', padding: '0 8px', cursor: 'pointer', outline: 'none' }}>
+                        style={{ width: '100%', height: 32, border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 11, color: '#111827', background: '#fff', padding: '0 8px', cursor: 'pointer', outline: 'none' }}>
                         <option value="ALL">All Sold</option>
                         <option value="REGISTERED">Registered</option>
                         <option value="ATTORNEY">Attorney</option>
@@ -2615,15 +2663,15 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                   )}
 
                   {filterActive && (
-                    <button onClick={() => { setFilterProject('ALL'); setFilterStatus('ALL'); setFilterSubStatus('ALL'); }}
-                      style={{ width: '100%', height: 28, border: '1px solid #e5e7eb', borderRadius: 6, background: '#f9fafb', color: '#6b7280', fontSize: 11, cursor: 'pointer', fontWeight: 500, marginBottom: 14 }}>
+                    <button onClick={() => { setFilterProject('ALL'); setFilterType('ALL'); setFilterStatus('ALL'); setFilterSubStatus('ALL'); }}
+                      style={{ width: '100%', height: 28, border: '1px solid #e5e7eb', borderRadius: 6, background: '#f9fafb', color: '#111827', fontSize: 11, cursor: 'pointer', fontWeight: 500, marginBottom: 14 }}>
                       Clear Filters
                     </button>
                   )}
 
                   <div style={{ height: 1, background: '#f3f4f6', margin: '14px 0' }}/>
 
-                  <div style={{ fontSize: 10, fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 10 }}>Display Options</div>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: '#111827', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 10 }}>Display Options</div>
                   {[
                     ['plotNo',     'Hide Plot Number'],
                     ['totalArea',  'Hide Total Area'],
@@ -2633,11 +2681,11 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                     <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', padding: '8px 0', borderBottom: '1px solid #f3f4f6' }}>
                       <input type="checkbox" checked={hideFlags[key]} onChange={e => setHideFlags(p => ({ ...p, [key]: e.target.checked }))}
                         style={{ accentColor: PRI, width: 14, height: 14, cursor: 'pointer' }}/>
-                      <span style={{ fontSize: 12, color: '#374151', fontWeight: 500 }}>{label}</span>
+                      <span style={{ fontSize: 12, color: '#111827', fontWeight: 500 }}>{label}</span>
                     </label>
                   ))}
                   <button onClick={() => setHideFlags({ plotNo: false, totalArea: false, lockSymbol: false, frontBack: false })}
-                    style={{ marginTop: 14, width: '100%', height: 30, border: '1px solid #e5e7eb', borderRadius: 6, background: '#f9fafb', color: '#6b7280', fontSize: 11, cursor: 'pointer', fontWeight: 500 }}>
+                    style={{ marginTop: 14, width: '100%', height: 30, border: '1px solid #e5e7eb', borderRadius: 6, background: '#f9fafb', color: '#111827', fontSize: 11, cursor: 'pointer', fontWeight: 500 }}>
                     Reset All
                   </button>
                   {/* Individual plot locks */}
@@ -2646,9 +2694,9 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                     const lockedCount = plotItems.filter(i => i.item_locked).length;
                     return (
                       <div style={{ marginTop: 18 }}>
-                        <div style={{ fontSize: 10, fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 8 }}>Individual Locks</div>
-                        <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 10 }}>
-                          <span style={{ fontWeight: 700, color: lockedCount > 0 ? '#b45309' : '#9ca3af' }}>{lockedCount}</span> of {plotItems.length} plots locked
+                        <div style={{ fontSize: 10, fontWeight: 700, color: '#111827', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 8 }}>Individual Locks</div>
+                        <div style={{ fontSize: 11, color: '#111827', marginBottom: 10 }}>
+                          <span style={{ fontWeight: 700, color: lockedCount > 0 ? '#b45309' : '#111827' }}>{lockedCount}</span> of {plotItems.length} plots locked
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
                           <button onClick={() => setItems(prev => prev.map(i => (i.type === 'plot' || i.type === 'custom') ? { ...i, item_locked: true } : i))}
@@ -2656,7 +2704,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                             🔒 Lock All
                           </button>
                           <button onClick={() => setItems(prev => prev.map(i => (i.type === 'plot' || i.type === 'custom') ? { ...i, item_locked: false } : i))}
-                            style={{ height: 30, border: '1px solid #e5e7eb', borderRadius: 6, background: '#f9fafb', color: '#6b7280', fontSize: 11, cursor: 'pointer', fontWeight: 600 }}>
+                            style={{ height: 30, border: '1px solid #e5e7eb', borderRadius: 6, background: '#f9fafb', color: '#111827', fontSize: 11, cursor: 'pointer', fontWeight: 600 }}>
                             🔓 Unlock All
                           </button>
                         </div>
@@ -2668,13 +2716,13 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
 
               {/* Elements tab */}
               {rightTab === 'elements' && !(canEdit && !locked) && (
-                <div style={{ flex: 1, padding: 24, fontSize: 12, color: '#9ca3af', textAlign: 'center', lineHeight: 1.6 }}>
+                <div style={{ flex: 1, padding: 24, fontSize: 12, color: '#111827', textAlign: 'center', lineHeight: 1.6 }}>
                   {canEdit ? 'This layout is locked.' : 'You have view-only access to the Layout Builder.'}
                 </div>
               )}
               {rightTab === 'elements' && canEdit && !locked && (
                 <div style={{ flex: 1, padding: 12, overflowY: 'auto' }}>
-                  <div style={{ fontSize: 10, fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 10 }}>Insert Element</div>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: '#111827', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 10 }}>Insert Element</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                     {[
                       ['text',   'Text Label',       '#6b7280', 'T'],
@@ -2687,7 +2735,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                       <button key={type} onClick={() => { setInsertType(type); }}
                         style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', border: `1px solid ${insertType === type ? color : '#e5e7eb'}`, borderRadius: 7, background: insertType === type ? `${color}12` : '#f9fafb', cursor: 'pointer', textAlign: 'left', transition: 'all 0.12s' }}>
                         <span style={{ fontSize: 16, color, lineHeight: 1, width: 20, textAlign: 'center' }}>{icon}</span>
-                        <span style={{ fontSize: 12, color: insertType === type ? color : '#374151', fontWeight: insertType === type ? 600 : 400 }}>{label}</span>
+                        <span style={{ fontSize: 12, color: insertType === type ? color : '#111827', fontWeight: insertType === type ? 600 : 400 }}>{label}</span>
                       </button>
                     ))}
                   </div>
@@ -2705,7 +2753,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                 <div style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
                   {/* Header */}
                   <div style={{ padding: '8px 10px 6px', borderBottom: '1px solid #f3f4f6', background: '#f9fafb', flexShrink: 0 }}>
-                    <div style={{ fontSize: 9, fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                    <div style={{ fontSize: 9, fontWeight: 700, color: '#111827', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                       {items.length} element{items.length !== 1 ? 's' : ''} — drag to reorder
                     </div>
                   </div>
@@ -2753,10 +2801,10 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                         ) : item.type === 'dotted' ? (
                           <div style={{ width: 10, height: 2, background: 'repeating-linear-gradient(90deg,#9ca3af 0,#9ca3af 3px,transparent 3px,transparent 6px)', flexShrink: 0 }}/>
                         ) : (
-                          <span style={{ fontSize: 9, fontWeight: 900, color: '#9ca3af', flexShrink: 0, width: 10, textAlign: 'center' }}>T</span>
+                          <span style={{ fontSize: 9, fontWeight: 900, color: '#111827', flexShrink: 0, width: 10, textAlign: 'center' }}>T</span>
                         )}
                         {/* Name */}
-                        <span style={{ flex: 1, fontSize: 11, fontWeight: isSel ? 700 : 400, color: isSel ? PRI : '#374151', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+                        <span style={{ flex: 1, fontSize: 11, fontWeight: isSel ? 700 : 400, color: isSel ? PRI : '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
                         {/* Lock toggle */}
                         <button
                           onClick={e => { e.stopPropagation(); if (canEdit) setItems(prev => prev.map(i => i.id === item.id ? { ...i, item_locked: !i.item_locked } : i)); }}
@@ -2799,8 +2847,8 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
       </div>
 
       {/* Status bar */}
-      <div style={{ height: 28, background: '#fff', borderTop: '1px solid #e5e7eb', display: 'flex', alignItems: 'center', padding: '0 14px', gap: 14, fontSize: 10, color: '#9ca3af', flexShrink: 0, overflowX: 'auto' }}>
-        <span style={{ color: '#6b7280' }}>{items.filter(i => i.type === 'plot').length} plots</span>
+      <div style={{ height: 28, background: '#fff', borderTop: '1px solid #e5e7eb', display: 'flex', alignItems: 'center', padding: '0 14px', gap: 14, fontSize: 10, color: '#111827', flexShrink: 0, overflowX: 'auto' }}>
+        <span style={{ color: '#111827' }}>{items.filter(i => i.type === 'plot').length} plots</span>
         <span>{items.filter(i => i.type === 'road').length} roads</span>
         <span>{items.filter(i => i.type === 'open').length} gardens</span>
         <span>{unplaced.length} unplaced</span>
@@ -2812,7 +2860,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
           <label key={key} title={`Click to change ${c.lb} color`}
             style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0, cursor: 'pointer', userSelect: 'none' }}>
             <span style={{ width: 8, height: 8, borderRadius: 2, background: c.bd, border: '1px solid rgba(0,0,0,0.1)', flexShrink: 0 }}/>
-            <span style={{ color: '#6b7280' }}>{c.lb}</span>
+            <span style={{ color: '#111827' }}>{c.lb}</span>
             <input type="color" value={statusColors[key] || SC[key].bd}
               onChange={e => {
                 const nc = { ...statusColors, [key]: e.target.value };
@@ -2825,7 +2873,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
         <label title="Click to change search highlight color"
           style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0, cursor: 'pointer', userSelect: 'none' }}>
           <span style={{ width: 8, height: 8, borderRadius: 2, border: `2px dashed ${searchColor}`, background: 'transparent', flexShrink: 0 }}/>
-          <span style={{ color: '#6b7280' }}>Search</span>
+          <span style={{ color: '#111827' }}>Search</span>
           <input type="color" value={searchColor}
             onChange={e => {
               setSearchColor(e.target.value);
@@ -2837,7 +2885,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
           <label key={key} title={`Click to change ${lb} color`}
             style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0, cursor: 'pointer', userSelect: 'none' }}>
             <span style={{ width: 8, height: 8, borderRadius: key === 'dotted' ? 0 : 2, background: key === 'dotted' ? 'transparent' : cur, border: key === 'dotted' ? `2px dashed ${cur}` : key === 'text' ? `2px solid ${cur}` : '1px solid rgba(0,0,0,0.1)', flexShrink: 0 }}/>
-            <span style={{ color: '#6b7280' }}>{lb}</span>
+            <span style={{ color: '#111827' }}>{lb}</span>
             <input type="color" value={cur}
               onChange={e => {
                 const nc = { ...elementColors, [key]: e.target.value };
@@ -2854,7 +2902,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
           <label title="Snap: how far items move per step when dragging" style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
             Snap
             <select value={snapG} onChange={e => setSnapG(Number(e.target.value))}
-              style={{ height: 18, fontSize: 10, color: '#6b7280', border: '1px solid #e5e7eb', borderRadius: 4, background: '#fff', padding: '0 2px', cursor: 'pointer' }}>
+              style={{ height: 18, fontSize: 10, color: '#111827', border: '1px solid #e5e7eb', borderRadius: 4, background: '#fff', padding: '0 2px', cursor: 'pointer' }}>
               {[...new Set([1, 5, 10, 20, 50, snapG])].sort((a, b) => a - b).map(v => <option key={v} value={v}>{v}px</option>)}
             </select>
           </label>
@@ -2870,12 +2918,12 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
               <span style={{ fontSize: 22 }}>⚠️</span>
               <h3 style={{ fontSize: 15, fontWeight: 800, color: '#111827', margin: 0 }}>Unsaved Changes</h3>
             </div>
-            <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 22px', lineHeight: 1.6 }}>
+            <p style={{ fontSize: 13, color: '#111827', margin: '0 0 22px', lineHeight: 1.6 }}>
               The current layout has unsaved changes. What would you like to do?
             </p>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
               <button onClick={() => { setShowUnsaved(false); setUnsavedAction(null); }}
-                style={{ height: 36, padding: '0 16px', fontSize: 13, background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 8, color: '#6b7280', cursor: 'pointer' }}>Cancel</button>
+                style={{ height: 36, padding: '0 16px', fontSize: 13, background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 8, color: '#111827', cursor: 'pointer' }}>Cancel</button>
               <button onClick={handleUnsavedDiscard}
                 style={{ height: 36, padding: '0 16px', fontSize: 13, background: '#fff5f5', border: '1px solid #fecaca', borderRadius: 8, color: '#dc2626', cursor: 'pointer', fontWeight: 600 }}>Discard</button>
               <button onClick={handleUnsavedSave}
@@ -2892,7 +2940,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
           <div style={{ position: 'relative', background: '#fff', borderRadius: 14, boxShadow: '0 20px 60px rgba(0,0,0,0.18)', padding: 28, maxWidth: 380, width: '100%' }} onClick={e => e.stopPropagation()}>
             <h3 style={{ fontSize: 15, fontWeight: 800, color: '#111827', margin: '0 0 18px' }}>Create New Layout</h3>
             <div style={{ marginBottom: 20 }}>
-              <div style={{ fontSize: 11, fontWeight: 600, color: '#6b7280', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Layout Name</div>
+              <div style={{ fontSize: 11, fontWeight: 600, color: '#111827', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Layout Name</div>
               <input
                 autoFocus
                 type="text"
@@ -2902,12 +2950,12 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                 placeholder="e.g. Layout 2"
                 style={{ width: '100%', height: 38, padding: '0 12px', border: `1.5px solid ${PRI}`, borderRadius: 8, fontSize: 14, color: '#111827', outline: 'none', boxSizing: 'border-box' }}/>
             </div>
-            <p style={{ fontSize: 12, color: '#9ca3af', margin: '0 0 20px', lineHeight: 1.5 }}>
+            <p style={{ fontSize: 12, color: '#111827', margin: '0 0 20px', lineHeight: 1.5 }}>
               A new empty canvas will be created. You can switch between layouts using the tabs below the toolbar.
             </p>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
               <button onClick={() => setShowNewLayoutDlg(false)}
-                style={{ height: 36, padding: '0 16px', fontSize: 13, background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 8, color: '#6b7280', cursor: 'pointer' }}>Cancel</button>
+                style={{ height: 36, padding: '0 16px', fontSize: 13, background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 8, color: '#111827', cursor: 'pointer' }}>Cancel</button>
               <button onClick={confirmNewLayout}
                 style={{ height: 36, padding: '0 24px', fontSize: 13, fontWeight: 700, background: PRI, border: 'none', borderRadius: 8, color: 'white', cursor: 'pointer' }}>Create Layout</button>
             </div>
@@ -2922,7 +2970,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
           <div style={{ position: 'relative', background: '#fff', borderRadius: 14, boxShadow: '0 20px 60px rgba(0,0,0,0.2)', padding: 24, width: '100%', maxWidth: 420, maxHeight: '80vh', display: 'flex', flexDirection: 'column' }}
             onClick={e => e.stopPropagation()}>
             <h3 style={{ fontSize: 15, fontWeight: 800, color: '#111827', margin: '0 0 4px' }}>Add Project</h3>
-            <p style={{ fontSize: 12, color: '#9ca3af', margin: '0 0 16px' }}>Select a project to link its inventory to this layout</p>
+            <p style={{ fontSize: 12, color: '#111827', margin: '0 0 16px' }}>Select a project to link its inventory to this layout</p>
             {/* Search */}
             <div style={{ position: 'relative', marginBottom: 12 }}>
               <svg width="14" height="14" fill="none" stroke="#9ca3af" viewBox="0 0 24 24" style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
@@ -2935,12 +2983,12 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
             {/* Project list */}
             <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 4, minHeight: 0 }}>
               {allProjectsLoading ? (
-                <div style={{ padding: '28px', textAlign: 'center', color: '#9ca3af', fontSize: 13 }}>Loading projects…</div>
+                <div style={{ padding: '28px', textAlign: 'center', color: '#111827', fontSize: 13 }}>Loading projects…</div>
               ) : (() => {
                 const search = projectSearch.trim().toLowerCase();
                 const filtered = allProjects.filter(p => !search || (p.name || '').toLowerCase().includes(search));
                 if (filtered.length === 0) return (
-                  <div style={{ padding: '28px', textAlign: 'center', color: '#9ca3af', fontSize: 13 }}>No projects found</div>
+                  <div style={{ padding: '28px', textAlign: 'center', color: '#111827', fontSize: 13 }}>No projects found</div>
                 );
                 return filtered.map(p => {
                   const inCurrent = (layoutProjects[currentLayoutId] || []).some(lp => lp.id === p.id);
@@ -2960,10 +3008,10 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                         {(p.name || '?')[0].toUpperCase()}
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 13, fontWeight: 600, color: blocked ? '#9ca3af' : '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>
+                        <div style={{ fontSize: 13, fontWeight: 600, color: blocked ? '#111827' : '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>
                         {inOther
                           ? <div style={{ fontSize: 11, color: '#f59e0b', marginTop: 1 }}>Already in: {inOther.name}</div>
-                          : p.location && <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.location}</div>
+                          : p.location && <div style={{ fontSize: 11, color: '#111827', marginTop: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.location}</div>
                         }
                       </div>
                       {inCurrent && <span style={{ fontSize: 10, color: '#059669', fontWeight: 700, background: '#d1fae5', borderRadius: 6, padding: '2px 7px', flexShrink: 0 }}>Added</span>}
@@ -2974,7 +3022,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
               })()}
             </div>
             <button onClick={() => setShowProjectModal(false)}
-              style={{ marginTop: 16, height: 36, border: '1px solid #e5e7eb', borderRadius: 8, background: '#f9fafb', color: '#6b7280', fontSize: 13, cursor: 'pointer', fontWeight: 500 }}>
+              style={{ marginTop: 16, height: 36, border: '1px solid #e5e7eb', borderRadius: 8, background: '#f9fafb', color: '#111827', fontSize: 13, cursor: 'pointer', fontWeight: 500 }}>
               Cancel
             </button>
           </div>
@@ -2987,9 +3035,9 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.3)' }}/>
           <div style={{ position: 'relative', background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, boxShadow: '0 20px 60px rgba(0,0,0,0.15)', padding: 24, maxWidth: 340, width: '100%' }} onClick={e => e.stopPropagation()}>
             <h3 style={{ fontSize: 15, fontWeight: 800, color: '#111827', margin: '0 0 8px' }}>{locked ? 'Unlock Layout?' : 'Lock Layout?'}</h3>
-            <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 20px', lineHeight: 1.5 }}>{locked ? 'Allow editing and moving plots again.' : 'Freeze the layout — no further changes until unlocked.'}</p>
+            <p style={{ fontSize: 13, color: '#111827', margin: '0 0 20px', lineHeight: 1.5 }}>{locked ? 'Allow editing and moving plots again.' : 'Freeze the layout — no further changes until unlocked.'}</p>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-              <button onClick={() => setLockConfirm(false)} style={{ height: 36, padding: '0 16px', fontSize: 13, background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 8, color: '#6b7280', cursor: 'pointer' }}>Cancel</button>
+              <button onClick={() => setLockConfirm(false)} style={{ height: 36, padding: '0 16px', fontSize: 13, background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 8, color: '#111827', cursor: 'pointer' }}>Cancel</button>
               <button onClick={handleToggleLock} style={{ height: 36, padding: '0 20px', fontSize: 13, fontWeight: 600, background: locked ? PRI : '#d97706', border: 'none', borderRadius: 8, color: 'white', cursor: 'pointer' }}>
                 {locked ? 'Unlock' : 'Lock Layout'}
               </button>

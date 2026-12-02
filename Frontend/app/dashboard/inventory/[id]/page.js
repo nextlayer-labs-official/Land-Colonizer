@@ -7,6 +7,7 @@ import useAuth from '@/lib/useAuth';
 import usePermissions from '@/lib/usePermissions';
 import { apiGet, apiPut, apiDelete } from '@/lib/api';
 import { EMPTY, AREA_UNITS, fmtINR, fmtNum, fmtDate } from '../_components/shared';
+import optionLabel from '@/lib/optionLabel';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const STATUS_STYLE = {
@@ -37,8 +38,8 @@ const ORDINALS = ['1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th',
                   '21st','22nd','23rd','24th'];
 
 // ── Field atoms ───────────────────────────────────────────────────────────────
-function FL({ children }) { return <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{children}</p>; }
-function FV({ children }) { return <p className="text-sm text-gray-800">{children || <span className="text-gray-300 font-normal">—</span>}</p>; }
+function FL({ children }) { return <p className="text-[10px] font-bold text-gray-900 uppercase tracking-widest mb-1">{children}</p>; }
+function FV({ children }) { return <p className="text-sm text-gray-800">{children || <span className="text-gray-900 font-normal">—</span>}</p>; }
 function FIn({ label, value, onChange, type = 'text', placeholder, readOnly }) {
   return (
     <div>
@@ -55,7 +56,7 @@ function FSel({ label, value, onChange, readOnly, children }) {
     <div>
       <FL>{label}</FL>
       {readOnly
-        ? <FV>{value}</FV>
+        ? <FV>{optionLabel(children, value)}</FV>
         : <select value={value} onChange={onChange}
             className="w-full border border-gray-200 rounded px-3 py-1.5 text-sm bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition">
             {children}
@@ -75,10 +76,10 @@ function DeleteModal({ open, onClose, onConfirm, deleting }) {
           <svg className="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
         </div>
         <h3 className="text-base font-semibold text-gray-900 mb-1">Delete this unit?</h3>
-        <p className="text-sm text-gray-500 mb-2">This inventory unit will be permanently deleted.</p>
+        <p className="text-sm text-gray-900 mb-2">This inventory unit will be permanently deleted.</p>
         <p className="text-sm font-medium text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2 mb-5">This action cannot be undone — deleted data cannot be recovered.</p>
         <div className="flex gap-2">
-          <button onClick={onClose} className="flex-1 h-9 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 font-medium">Cancel</button>
+          <button onClick={onClose} className="flex-1 h-9 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 font-medium">Cancel</button>
           <button onClick={onConfirm} disabled={deleting} className="flex-1 h-9 text-sm rounded-lg text-white bg-red-500 hover:bg-red-600 font-semibold transition disabled:opacity-60 min-w-[90px]">{deleting ? 'Deleting…' : 'Yes, Delete'}</button>
         </div>
       </div>
@@ -113,7 +114,7 @@ function PlotVisual({ form }) {
       {/* Labels */}
       <div className="text-center space-y-1">
         {form.location && (
-          <p className="text-xs text-gray-400 flex items-center justify-center gap-1">
+          <p className="text-xs text-gray-900 flex items-center justify-center gap-1">
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
             {form.location}
           </p>
@@ -126,7 +127,7 @@ function PlotVisual({ form }) {
             {form.status === 'FULL_FINAL' ? 'Full & Final' : form.status === 'ATTORNEY' ? 'Attorney' : form.status}
           </span>
         </div>
-        <p className="text-[10px] text-gray-300 italic">Status auto-computed</p>
+        <p className="text-[10px] text-gray-900 italic">Status auto-computed</p>
       </div>
     </div>
   );
@@ -137,7 +138,7 @@ function PaymentBar({ received, total }) {
   const pct = total > 0 ? Math.min(100, Math.round((received / total) * 100)) : 0;
   return (
     <div>
-      <div className="flex justify-between text-[10px] text-gray-400 mb-1">
+      <div className="flex justify-between text-[10px] text-gray-900 mb-1">
         <span>Paid</span><span>{pct}%</span>
       </div>
       <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
@@ -423,11 +424,11 @@ export default function InventoryRecordPage() {
       {/* ── Control bar ── */}
       <div className="bg-white border-b border-gray-200 shadow-sm shrink-0">
         <div className="flex items-center gap-3 px-5 py-2.5 flex-wrap">
-          <nav className="flex items-center gap-1 text-sm flex-1 min-w-0 text-gray-500">
-            <Link href="/dashboard" className="hover:text-gray-700 transition">Dashboard</Link>
-            <span className="mx-1 text-gray-300">›</span>
-            <Link href="/dashboard/inventory" className="hover:text-gray-700 transition">Inventory</Link>
-            <span className="mx-1 text-gray-300">›</span>
+          <nav className="flex items-center gap-1 text-sm flex-1 min-w-0 text-gray-900">
+            <Link href="/dashboard" className="hover:text-black transition">Dashboard</Link>
+            <span className="mx-1 text-gray-900">›</span>
+            <Link href="/dashboard/inventory" className="hover:text-black transition">Inventory</Link>
+            <span className="mx-1 text-gray-900">›</span>
             <span className="text-gray-800 font-medium truncate">{titleLabel}</span>
           </nav>
 
@@ -439,13 +440,13 @@ export default function InventoryRecordPage() {
 
           <div className="flex items-center gap-2 shrink-0">
             <Link href="/dashboard/inventory"
-              className="h-8 px-3 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition flex items-center gap-1.5">
+              className="h-8 px-3 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 transition flex items-center gap-1.5">
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>Back
             </Link>
             {editing ? (
               <>
                 <button onClick={handleDiscard} disabled={saving}
-                  className="h-8 px-4 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition">Discard</button>
+                  className="h-8 px-4 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 transition">Discard</button>
                 <button onClick={handleSave} disabled={saving}
                   className="h-8 px-5 text-sm rounded-lg text-white font-semibold" style={{ backgroundColor: '#875A7B' }}>
                   {saving ? 'Saving…' : 'Save'}
@@ -477,7 +478,7 @@ export default function InventoryRecordPage() {
                     className="h-8 px-3 text-sm border border-red-200 rounded-lg text-red-500 hover:bg-red-50 transition">Delete</button>
                 )}
                 <button onClick={handleExportPDF}
-                  className="h-8 px-3 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition flex items-center gap-1.5">
+                  className="h-8 px-3 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 transition flex items-center gap-1.5">
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                   PDF
                 </button>
@@ -606,7 +607,7 @@ export default function InventoryRecordPage() {
 
                 {editing && (
                   <div className="flex justify-end gap-2 mt-4 pt-4 border-t border-gray-100">
-                    <button onClick={handleDiscard} className="h-8 px-4 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50">Discard</button>
+                    <button onClick={handleDiscard} className="h-8 px-4 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">Discard</button>
                     <button onClick={handleSave} disabled={saving} className="h-8 px-5 text-sm rounded-lg text-white font-semibold" style={{ backgroundColor: '#875A7B' }}>
                       {saving ? 'Saving…' : 'Save Changes'}
                     </button>
@@ -616,22 +617,22 @@ export default function InventoryRecordPage() {
 
               {/* Right: Financial KPIs */}
               <div className="p-5 space-y-3">
-                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest">Financials</h3>
+                <h3 className="text-xs font-bold text-gray-900 uppercase tracking-widest">Financials</h3>
 
                 {activeSale ? (
                   <>
                     <div className="bg-[#875A7B]/5 rounded-xl p-3 border border-[#875A7B]/10">
-                      <p className="text-[10px] text-gray-400 uppercase tracking-wide">Total Plot Value</p>
+                      <p className="text-[10px] text-gray-900 uppercase tracking-wide">Total Plot Value</p>
                       <p className="text-xl font-black text-[#875A7B] mt-0.5">{fmtINR(totalValue)}</p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2">
                       <div className="bg-emerald-50 rounded-lg p-2.5 border border-emerald-100">
-                        <p className="text-[9px] text-gray-400 uppercase tracking-wide">Received</p>
+                        <p className="text-[9px] text-gray-900 uppercase tracking-wide">Received</p>
                         <p className="text-sm font-bold text-emerald-700 mt-0.5">{fmtINR(received)}</p>
                       </div>
                       <div className="bg-amber-50 rounded-lg p-2.5 border border-amber-100">
-                        <p className="text-[9px] text-gray-400 uppercase tracking-wide">Balance</p>
+                        <p className="text-[9px] text-gray-900 uppercase tracking-wide">Balance</p>
                         <p className="text-sm font-bold text-amber-700 mt-0.5">{fmtINR(balanceAmt)}</p>
                       </div>
                     </div>
@@ -647,7 +648,7 @@ export default function InventoryRecordPage() {
                     {inst && instTotalCount > 0 && (
                       <div className="bg-violet-50 rounded-xl p-3 border border-violet-100">
                         <div className="flex items-center justify-between mb-1">
-                          <p className="text-[10px] text-gray-400 uppercase tracking-wide">Installments Paid</p>
+                          <p className="text-[10px] text-gray-900 uppercase tracking-wide">Installments Paid</p>
                           <span className="text-xs font-bold text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full">
                             {instPaidCount} / {instTotalCount}
                           </span>
@@ -664,8 +665,8 @@ export default function InventoryRecordPage() {
                           {activeSale.customer.name[0].toUpperCase()}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-gray-700 group-hover:text-[#875A7B] truncate">{activeSale.customer.name}</p>
-                          <p className="text-[10px] text-gray-400">{activeSale.customer.phone || activeSale.customer.customer_code}</p>
+                          <p className="text-xs font-semibold text-gray-900 group-hover:text-[#875A7B] truncate">{activeSale.customer.name}</p>
+                          <p className="text-[10px] text-gray-900">{activeSale.customer.phone || activeSale.customer.customer_code}</p>
                         </div>
                       </Link>
                     )}
@@ -676,8 +677,8 @@ export default function InventoryRecordPage() {
                           {activeSale.broker.name[0].toUpperCase()}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-gray-700 group-hover:text-[#875A7B] truncate">{activeSale.broker.name}</p>
-                          <p className="text-[10px] text-gray-400">{activeSale.broker.broker_code || 'Broker'}</p>
+                          <p className="text-xs font-semibold text-gray-900 group-hover:text-[#875A7B] truncate">{activeSale.broker.name}</p>
+                          <p className="text-[10px] text-gray-900">{activeSale.broker.broker_code || 'Broker'}</p>
                         </div>
                       </Link>
                     )}
@@ -685,9 +686,9 @@ export default function InventoryRecordPage() {
                 ) : (
                   <div className="flex flex-col items-center justify-center py-8 text-center">
                     <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mb-2">
-                      <svg className="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                      <svg className="w-5 h-5 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
                     </div>
-                    <p className="text-xs text-gray-400">No sale linked yet</p>
+                    <p className="text-xs text-gray-900">No sale linked yet</p>
                     {(can('SALE_CREATE') || me?.is_system) && (
                       <Link href={`/dashboard/sales/new`} className="text-xs text-[#875A7B] mt-1 hover:underline">+ Create sale</Link>
                     )}
@@ -705,7 +706,7 @@ export default function InventoryRecordPage() {
             <div className="flex border-b border-gray-100 px-1">
               {TABS.map(t => (
                 <button key={t.id} onClick={() => setTab(t.id)}
-                  className={`px-4 py-3 text-sm font-medium transition border-b-2 -mb-px ${tab === t.id ? 'border-[#875A7B] text-[#875A7B]' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-200'}`}>
+                  className={`px-4 py-3 text-sm font-medium transition border-b-2 -mb-px ${tab === t.id ? 'border-[#875A7B] text-[#875A7B]' : 'border-transparent text-gray-900 hover:text-black hover:border-gray-200'}`}>
                   {t.label}
                 </button>
               ))}
@@ -716,7 +717,7 @@ export default function InventoryRecordPage() {
               <div className="p-5">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
                   <div>
-                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Unit Details</p>
+                    <p className="text-xs font-bold text-gray-900 uppercase tracking-widest mb-3">Unit Details</p>
                     <div className="space-y-4">
                       <FIn label="Inventory Code" value={form.inventory_code} readOnly={true} />
                       <FSel label="Type" value={form.type} onChange={set('type')} readOnly={!editing}>
@@ -735,7 +736,7 @@ export default function InventoryRecordPage() {
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Area, Rate & Registration</p>
+                    <p className="text-xs font-bold text-gray-900 uppercase tracking-widest mb-3">Area, Rate & Registration</p>
                     <div className="space-y-4">
                       <div className="grid grid-cols-2 gap-3">
                         <FIn label="Front Area" value={form.front_area} onChange={set('front_area')} type="number" placeholder="0" readOnly={!editing} />
@@ -753,7 +754,7 @@ export default function InventoryRecordPage() {
                       </div>
                       <div className={`rounded border px-3 py-2 ${parseFloat(form.front_area) && parseFloat(form.back_area) ? 'bg-amber-50/60 border-amber-100' : 'bg-gray-50 border-gray-100'}`}>
                         <FL>Total Area = Front × Back ÷ 9</FL>
-                        {(() => { const f = parseFloat(form.front_area)||0, b = parseFloat(form.back_area)||0; const t = f && b ? parseFloat((f*(b/9)).toFixed(4)) : null; return t ? <p className="text-sm font-bold text-amber-700">{t} {form.front_area_details || ''}</p> : <p className="text-sm text-gray-300">—</p>; })()}
+                        {(() => { const f = parseFloat(form.front_area)||0, b = parseFloat(form.back_area)||0; const t = f && b ? parseFloat((f*(b/9)).toFixed(4)) : null; return t ? <p className="text-sm font-bold text-amber-700">{t} {form.front_area_details || ''}</p> : <p className="text-sm text-gray-900">—</p>; })()}
                       </div>
                       <FIn label="Plot Rate (₹ per unit)" value={form.rate} onChange={set('rate')} type="number" placeholder="0" readOnly={!editing} />
                       <FIn label="Registration Date" value={form.registration_date} onChange={set('registration_date')} type="date" readOnly={!editing} />
@@ -763,14 +764,14 @@ export default function InventoryRecordPage() {
                           <span className={`w-2 h-2 rounded-full ${sc.dot}`} />
                           {form.status === 'FULL_FINAL' ? 'Full & Final' : form.status === 'ATTORNEY' ? 'Attorney' : form.status}
                         </span>
-                        <p className="text-[10px] text-gray-400 mt-1">Auto-computed from linked sale data</p>
+                        <p className="text-[10px] text-gray-900 mt-1">Auto-computed from linked sale data</p>
                       </div>
                     </div>
                   </div>
                 </div>
                 {editing && (
                   <div className="flex justify-end gap-2 mt-6 pt-5 border-t border-gray-100">
-                    <button onClick={handleDiscard} className="h-8 px-4 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50">Discard</button>
+                    <button onClick={handleDiscard} className="h-8 px-4 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">Discard</button>
                     <button onClick={handleSave} disabled={saving} className="h-8 px-5 text-sm rounded-lg text-white font-semibold" style={{ backgroundColor: '#875A7B' }}>
                       {saving ? 'Saving…' : 'Save Changes'}
                     </button>
@@ -785,9 +786,9 @@ export default function InventoryRecordPage() {
                 {inv?.sales?.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-16 text-center">
                     <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-3">
-                      <svg className="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                      <svg className="w-6 h-6 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                     </div>
-                    <p className="text-sm text-gray-400">No sales linked to this unit</p>
+                    <p className="text-sm text-gray-900">No sales linked to this unit</p>
                     {(can('SALE_CREATE') || me?.is_system) && (
                       <Link href="/dashboard/sales/new" className="text-sm text-[#875A7B] mt-2 hover:underline">+ Create a sale</Link>
                     )}
@@ -798,7 +799,7 @@ export default function InventoryRecordPage() {
                       <thead>
                         <tr className="border-b border-gray-100">
                           {['Sale Code','Customer','Broker','Sale Date','Actual Price','Received','Balance','Possession','Status','Attorney','Full & Final'].map(h => (
-                            <th key={h} className="px-3 py-2.5 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                            <th key={h} className="px-3 py-2.5 text-left text-[10px] font-bold text-gray-900 uppercase tracking-wider whitespace-nowrap">{h}</th>
                           ))}
                         </tr>
                       </thead>
@@ -814,13 +815,13 @@ export default function InventoryRecordPage() {
                             <td className="px-3 py-2.5">
                               {s.customer ? (
                                 <div>
-                                  <p className="text-xs font-semibold text-gray-700">{s.customer.name}</p>
-                                  <p className="text-[10px] text-gray-400">{s.customer.phone || s.customer.customer_code}</p>
+                                  <p className="text-xs font-semibold text-gray-900">{s.customer.name}</p>
+                                  <p className="text-[10px] text-gray-900">{s.customer.phone || s.customer.customer_code}</p>
                                 </div>
-                              ) : <span className="text-gray-300 text-xs">—</span>}
+                              ) : <span className="text-gray-900 text-xs">—</span>}
                             </td>
-                            <td className="px-3 py-2.5 text-xs text-gray-600">{s.broker?.name || '—'}</td>
-                            <td className="px-3 py-2.5 text-xs text-gray-500">{fmtDate(s.sale_date)}</td>
+                            <td className="px-3 py-2.5 text-xs text-gray-900">{s.broker?.name || '—'}</td>
+                            <td className="px-3 py-2.5 text-xs text-gray-900">{fmtDate(s.sale_date)}</td>
                             <td className="px-3 py-2.5 text-xs font-semibold text-gray-800">{s.actual_price ? fmtINR(s.actual_price) : '—'}</td>
                             <td className="px-3 py-2.5 text-xs text-emerald-700 font-medium">
                               {fmtINR(Number(s.booking_amount || 0) + Number(s.advance_payment || 0))}
@@ -834,7 +835,7 @@ export default function InventoryRecordPage() {
                               )}
                             </td>
                             <td className="px-3 py-2.5">
-                              <span className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded font-semibold ${s.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-400'}`}>
+                              <span className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded font-semibold ${s.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-900'}`}>
                                 <span className={`w-1 h-1 rounded-full ${s.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-gray-400'}`} />
                                 {s.status}
                               </span>
@@ -842,12 +843,12 @@ export default function InventoryRecordPage() {
                             <td className="px-3 py-2.5">
                               {s.attorney_completed
                                 ? <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">Done</span>
-                                : <span className="text-gray-300 text-xs">—</span>}
+                                : <span className="text-gray-900 text-xs">—</span>}
                             </td>
                             <td className="px-3 py-2.5">
                               {s.full_final_completed
                                 ? <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-purple-50 text-purple-700 ring-1 ring-purple-200">Done</span>
-                                : <span className="text-gray-300 text-xs">—</span>}
+                                : <span className="text-gray-900 text-xs">—</span>}
                             </td>
                           </tr>
                         ))}
@@ -863,7 +864,7 @@ export default function InventoryRecordPage() {
               <div className="p-5">
                 {!activeSale ? (
                   <div className="flex flex-col items-center justify-center py-16 text-center">
-                    <p className="text-sm text-gray-400">No active sale — installments are tracked per sale.</p>
+                    <p className="text-sm text-gray-900">No active sale — installments are tracked per sale.</p>
                     <Link href={`/dashboard/sales/new`} className="text-sm text-[#875A7B] mt-2 hover:underline">+ Create a sale</Link>
                   </div>
                 ) : instLoading ? (
@@ -875,12 +876,12 @@ export default function InventoryRecordPage() {
                     {/* Link to full sale */}
                     <div className="flex items-center justify-between mb-4">
                       <div>
-                        <p className="text-xs text-gray-400">From sale</p>
+                        <p className="text-xs text-gray-900">From sale</p>
                         <Link href={`/dashboard/sales/${activeSale.id}`}
                           className="text-sm font-bold text-[#875A7B] hover:underline">
                           {activeSale.sale_code || `SAL-${String(activeSale.id).padStart(4,'0')}`}
                         </Link>
-                        {activeSale.customer && <p className="text-xs text-gray-400 mt-0.5">{activeSale.customer.name}</p>}
+                        {activeSale.customer && <p className="text-xs text-gray-900 mt-0.5">{activeSale.customer.name}</p>}
                       </div>
                       <Link href={`/dashboard/sales/${activeSale.id}`}
                         className="h-7 px-3 text-xs border border-[#875A7B] rounded text-[#875A7B] hover:bg-[#875A7B]/5 transition font-medium">
@@ -897,7 +898,7 @@ export default function InventoryRecordPage() {
                           { l: 'Remaining',      v: fmtINR(instData.balance_amount - instData.total_paid), c: 'text-red-600', bg: 'bg-red-50' },
                         ].map(({ l, v, c, bg }) => (
                           <div key={l} className={`${bg} rounded-lg p-3`}>
-                            <p className="text-[9px] text-gray-400 uppercase tracking-wide">{l}</p>
+                            <p className="text-[9px] text-gray-900 uppercase tracking-wide">{l}</p>
                             <p className={`text-sm font-bold ${c} mt-0.5`}>{v}</p>
                           </div>
                         ))}
@@ -909,7 +910,7 @@ export default function InventoryRecordPage() {
                       <div className="border border-gray-100 rounded-lg overflow-hidden">
                         <div className="grid grid-cols-[60px_1fr_120px_50px] bg-gray-50 border-b border-gray-100 px-3 py-2">
                           {['#','Amount (₹)','Date','Paid'].map(h => (
-                            <p key={h} className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">{h}</p>
+                            <p key={h} className="text-[9px] font-bold text-gray-900 uppercase tracking-wide">{h}</p>
                           ))}
                         </div>
                         {ORDINALS.map((label, i) => {
@@ -922,11 +923,11 @@ export default function InventoryRecordPage() {
                           return (
                             <div key={n}
                               className={`grid grid-cols-[60px_1fr_120px_50px] items-center px-3 py-2 border-b border-gray-50 last:border-b-0 ${pd ? 'bg-emerald-50/40' : ''}`}>
-                              <p className={`text-[10px] font-semibold ${pd ? 'text-emerald-700' : 'text-gray-500'}`}>{label}</p>
-                              <p className={`text-xs ${pd ? 'text-emerald-700 font-bold' : 'text-gray-700 font-medium'}`}>
+                              <p className={`text-[10px] font-semibold ${pd ? 'text-emerald-700' : 'text-gray-900'}`}>{label}</p>
+                              <p className={`text-xs ${pd ? 'text-emerald-700 font-bold' : 'text-gray-900 font-medium'}`}>
                                 {amt ? `₹${Number(amt).toLocaleString('en-IN')}` : '—'}
                               </p>
-                              <p className="text-[10px] text-gray-500">{dt ? fmtDate(dt) : '—'}</p>
+                              <p className="text-[10px] text-gray-900">{dt ? fmtDate(dt) : '—'}</p>
                               <div className="flex justify-center">
                                 {pd
                                   ? <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" /></svg>
@@ -937,7 +938,7 @@ export default function InventoryRecordPage() {
                         })}
                       </div>
                     ) : (
-                      <p className="text-xs text-gray-400 text-center py-8">No installments recorded for this sale.</p>
+                      <p className="text-xs text-gray-900 text-center py-8">No installments recorded for this sale.</p>
                     )}
                   </div>
                 )}

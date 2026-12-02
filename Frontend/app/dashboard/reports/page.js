@@ -42,7 +42,7 @@ async function exportXlsx(sheets, filename) {
 function SummaryCard({ label, value }) {
   return (
     <div className="bg-white border border-gray-200 rounded-lg px-4 py-3 flex flex-col gap-0.5">
-      <span className="text-xs text-gray-400 font-medium uppercase tracking-wider">{label}</span>
+      <span className="text-xs text-gray-900 font-medium uppercase tracking-wider">{label}</span>
       <span className="text-lg font-bold text-gray-800">{value}</span>
     </div>
   );
@@ -55,7 +55,7 @@ function FilterRow({ children }) {
 function Field({ label, children }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">{label}</label>
+      <label className="text-xs font-medium text-gray-900 uppercase tracking-wider">{label}</label>
       {children}
     </div>
   );
@@ -77,7 +77,7 @@ function RunBtn({ onClick, loading }) {
 function PrintBtn() {
   return (
     <button onClick={() => window.print()}
-      className="h-8 px-4 text-sm rounded border border-gray-200 text-gray-600 hover:bg-gray-50 transition flex items-center gap-1.5 self-end print:hidden">
+      className="h-8 px-4 text-sm rounded border border-gray-200 text-gray-900 hover:bg-gray-50 transition flex items-center gap-1.5 self-end print:hidden">
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
       </svg>
@@ -221,43 +221,43 @@ function SalesReport() {
               <thead className="sticky top-0 z-10 bg-gray-50">
                 <tr className="border-b border-gray-200 bg-gray-50">
                   {['#','Sale Code','Customer','Broker','Project','Unit','Total Area','Facing','Plot Rate','Total Value','Selling Rate','Actual Price','Balance','Status','Reg. Date','Intkaal No.','Vasika','Possession','Entry By'].map(h => (
-                    <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                    <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {result.sales.length === 0 ? (
-                  <tr><td colSpan={19} className="py-10 text-center text-sm text-gray-400">No sales found for the selected criteria</td></tr>
+                  <tr><td colSpan={19} className="py-10 text-center text-sm text-gray-900">No sales found for the selected criteria</td></tr>
                 ) : result.sales.map((s, i) => (
                   <tr key={s.id} className="border-b border-gray-100 hover:bg-gray-50">
-                    <td className="px-3 py-2.5 text-gray-400 text-xs">{i + 1}</td>
+                    <td className="px-3 py-2.5 text-gray-900 text-xs">{i + 1}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap"><span className="font-mono text-xs font-semibold text-[#875A7B] bg-[#875A7B]/8 px-1.5 py-0.5 rounded">{s.sale_code || `SL-${String(s.id).padStart(4,'0')}`}</span></td>
                     <td className="px-3 py-2.5 font-medium text-gray-800 whitespace-nowrap">{s.customer?.name || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{s.broker?.name || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{s.project?.name || '—'}</td>
-                    <td className="px-3 py-2.5 whitespace-nowrap"><span className="font-mono text-xs text-gray-600">{s.inventory_unit || '—'}</span></td>
-                    <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{s.total_area ? fmtN(s.total_area) + (s.total_area_details ? ' ' + s.total_area_details : '') : '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-500 whitespace-nowrap">{s.facing || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{s.plot_rate ? '₹ ' + fmt(s.plot_rate) : '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{s.total_value ? '₹ ' + fmt(s.total_value) : '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{s.selling_rate ? '₹ ' + fmt(s.selling_rate) : '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{s.broker?.name || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{s.project?.name || '—'}</td>
+                    <td className="px-3 py-2.5 whitespace-nowrap"><span className="font-mono text-xs text-gray-900">{s.inventory_unit || '—'}</span></td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{s.total_area ? fmtN(s.total_area) + (s.total_area_details ? ' ' + s.total_area_details : '') : '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{s.facing || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{s.plot_rate ? '₹ ' + fmt(s.plot_rate) : '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{s.total_value ? '₹ ' + fmt(s.total_value) : '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{s.selling_rate ? '₹ ' + fmt(s.selling_rate) : '—'}</td>
                     <td className="px-3 py-2.5 font-medium text-gray-800 whitespace-nowrap">{s.actual_price ? '₹ ' + fmt(s.actual_price) : '—'}</td>
                     <td className="px-3 py-2.5 text-orange-600 whitespace-nowrap">{s.balance_amount ? '₹ ' + fmt(s.balance_amount) : '—'}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${s.full_final_completed ? 'bg-violet-50 text-violet-700' : s.attorney_completed ? 'bg-indigo-50 text-indigo-700' : s.registration_completed ? 'bg-blue-50 text-blue-700' : s.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${s.full_final_completed ? 'bg-violet-50 text-violet-700' : s.attorney_completed ? 'bg-indigo-50 text-indigo-700' : s.registration_completed ? 'bg-blue-50 text-blue-700' : s.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-900'}`}>
                         <span className={`w-1.5 h-1.5 rounded-full ${s.full_final_completed ? 'bg-violet-500' : s.attorney_completed ? 'bg-indigo-500' : s.registration_completed ? 'bg-blue-500' : s.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-gray-400'}`} />
                         {s.full_final_completed ? 'Full and Final' : s.attorney_completed ? 'Attorney' : s.registration_completed ? 'Registered' : s.status === 'ACTIVE' ? 'Active' : 'Inactive'}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5 text-xs text-gray-400 whitespace-nowrap">{fmtDate(s.date_of_registration)}</td>
-                    <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{s.intkaal_number || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{s.vasika || '—'}</td>
+                    <td className="px-3 py-2.5 text-xs text-gray-900 whitespace-nowrap">{fmtDate(s.date_of_registration)}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{s.intkaal_number || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{s.vasika || '—'}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
-                      <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${POSSESSION_STYLE[s.possession] || 'bg-gray-100 text-gray-500'}`}>
+                      <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${POSSESSION_STYLE[s.possession] || 'bg-gray-100 text-gray-900'}`}>
                         {s.possession ? s.possession.charAt(0) + s.possession.slice(1).toLowerCase() : '—'}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5 text-gray-500 text-xs whitespace-nowrap">{s.sold_by_name || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 text-xs whitespace-nowrap">{s.sold_by_name || '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -366,25 +366,25 @@ function InventoryReport() {
               <thead className="sticky top-0 z-10 bg-gray-50">
                 <tr className="border-b border-gray-200 bg-gray-50">
                   {['#','Unit Code','Plot No','Project','Type','Facing','Front Area','Back Area','Total Area','Rate / Unit','Total Value','Status'].map(h => (
-                    <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                    <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {result.units.length === 0 ? (
-                  <tr><td colSpan={12} className="py-10 text-center text-sm text-gray-400">No inventory found</td></tr>
+                  <tr><td colSpan={12} className="py-10 text-center text-sm text-gray-900">No inventory found</td></tr>
                 ) : result.units.map((u, i) => (
                   <tr key={u.id} className="border-b border-gray-100 hover:bg-gray-50">
-                    <td className="px-3 py-2.5 text-gray-400 text-xs">{i + 1}</td>
+                    <td className="px-3 py-2.5 text-gray-900 text-xs">{i + 1}</td>
                     <td className="px-3 py-2.5"><span className="font-mono text-xs font-semibold text-[#875A7B] bg-[#875A7B]/8 px-1.5 py-0.5 rounded">{u.unit_code}</span></td>
-                    <td className="px-3 py-2.5 text-gray-700 font-medium">{u.plot_no || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-700">{u.project?.name || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-500">{u.area_type ? (UNIT_TYPE_LABEL[u.area_type] || u.area_type) : '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-500">{u.facing || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-600">{fmtN(u.front_area)}</td>
-                    <td className="px-3 py-2.5 text-gray-600">{fmtN(u.back_area)}</td>
+                    <td className="px-3 py-2.5 text-gray-900 font-medium">{u.plot_no || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900">{u.project?.name || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900">{u.area_type ? (UNIT_TYPE_LABEL[u.area_type] || u.area_type) : '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900">{u.facing || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900">{fmtN(u.front_area)}</td>
+                    <td className="px-3 py-2.5 text-gray-900">{fmtN(u.back_area)}</td>
                     <td className="px-3 py-2.5 font-medium text-gray-800">{fmtN(u.total_area)}{u.area_unit ? ' ' + u.area_unit : ''}</td>
-                    <td className="px-3 py-2.5 text-gray-700">₹ {fmt(u.rate_per_sqyd)}</td>
+                    <td className="px-3 py-2.5 text-gray-900">₹ {fmt(u.rate_per_sqyd)}</td>
                     <td className="px-3 py-2.5 font-medium text-gray-800">₹ {fmt(u.total_value)}</td>
                     <td className="px-3 py-2.5">
                       {(() => {
@@ -392,7 +392,7 @@ function InventoryReport() {
                         const sd = { AVAILABLE: 'bg-emerald-500', SOLD: 'bg-red-500', RESERVED: 'bg-amber-400', REGISTERED: 'bg-blue-500' };
                         const sl = { AVAILABLE: 'Available', SOLD: 'Sold', RESERVED: 'Reserved', REGISTERED: 'Registered' };
                         return (
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${sc[u.status] || 'bg-gray-50 text-gray-600'}`}>
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${sc[u.status] || 'bg-gray-50 text-gray-900'}`}>
                             <span className={`w-1.5 h-1.5 rounded-full ${sd[u.status] || 'bg-gray-400'}`} />
                             {sl[u.status] || u.status}
                           </span>
@@ -412,7 +412,7 @@ function InventoryReport() {
 
 // ── Purchase Report ───────────────────────────────────────────────────────────
 const STAGE_STYLE = {
-  'Draft':       'bg-gray-100 text-gray-500',
+  'Draft':       'bg-gray-100 text-gray-900',
   'In Progress': 'bg-yellow-100 text-yellow-700',
   'Registered':  'bg-blue-100 text-blue-700',
   'Completed':   'bg-green-100 text-green-700',
@@ -505,33 +505,33 @@ function PurchaseReport() {
               <thead className="sticky top-0 z-10 bg-gray-50">
                 <tr className="border-b border-gray-200 bg-gray-50">
                   {['#','Purchase Code','Category','Type','Status','SL No.','Location','Purchased Area','Total Amount','Advance Paid','Total Cost','Balance to Pay','Stage','Reg. Date'].map(h => (
-                    <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                    <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {result.purchases.length === 0 ? (
-                  <tr><td colSpan={14} className="py-10 text-center text-sm text-gray-400">No purchases found</td></tr>
+                  <tr><td colSpan={14} className="py-10 text-center text-sm text-gray-900">No purchases found</td></tr>
                 ) : result.purchases.map((p, i) => (
                   <tr key={p.id} className="border-b border-gray-100 hover:bg-gray-50">
-                    <td className="px-3 py-2.5 text-gray-400 text-xs">{i + 1}</td>
+                    <td className="px-3 py-2.5 text-gray-900 text-xs">{i + 1}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap"><span className="font-mono text-xs font-semibold text-[#875A7B] bg-[#875A7B]/8 px-1.5 py-0.5 rounded">{p.purchase_code || `PUR-${String(p.id).padStart(4,'0')}`}</span></td>
-                    <td className="px-3 py-2.5 text-gray-600 capitalize">{p.purchase_category ? p.purchase_category.charAt(0) + p.purchase_category.slice(1).toLowerCase() : '—'}</td>
-                    <td className="px-3 py-2.5"><span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${TYPE_BADGE[p.type] || 'bg-gray-100 text-gray-500'}`}>{TYPE_LABEL[p.type] || p.type || '—'}</span></td>
+                    <td className="px-3 py-2.5 text-gray-900 capitalize">{p.purchase_category ? p.purchase_category.charAt(0) + p.purchase_category.slice(1).toLowerCase() : '—'}</td>
+                    <td className="px-3 py-2.5"><span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${TYPE_BADGE[p.type] || 'bg-gray-100 text-gray-900'}`}>{TYPE_LABEL[p.type] || p.type || '—'}</span></td>
                     <td className="px-3 py-2.5">
-                      <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${p.status === 'ACTIVE' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>{p.status ? p.status.charAt(0) + p.status.slice(1).toLowerCase() : '—'}</span>
+                      <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${p.status === 'ACTIVE' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-900'}`}>{p.status ? p.status.charAt(0) + p.status.slice(1).toLowerCase() : '—'}</span>
                     </td>
-                    <td className="px-3 py-2.5 text-gray-600">{p.sl_no || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-600 max-w-[140px] truncate">{p.location || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{p.purchased_area ? fmtN(p.purchased_area) + (p.purchased_area_details ? ' ' + p.purchased_area_details : '') : '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{p.total_amount ? '₹ ' + fmt(p.total_amount) : '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900">{p.sl_no || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 max-w-[140px] truncate">{p.location || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{p.purchased_area ? fmtN(p.purchased_area) + (p.purchased_area_details ? ' ' + p.purchased_area_details : '') : '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{p.total_amount ? '₹ ' + fmt(p.total_amount) : '—'}</td>
                     <td className="px-3 py-2.5 text-emerald-700 whitespace-nowrap">{p.advance_paid ? '₹ ' + fmt(p.advance_paid) : '—'}</td>
                     <td className="px-3 py-2.5 font-medium text-gray-800 whitespace-nowrap">{p.total_cost ? '₹ ' + fmt(p.total_cost) : '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{p.balance_to_pay ? '₹ ' + fmt(p.balance_to_pay) : '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{p.balance_to_pay ? '₹ ' + fmt(p.balance_to_pay) : '—'}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${STAGE_STYLE[p.stage] || ''}`}>{p.stage}</span>
                     </td>
-                    <td className="px-3 py-2.5 text-xs text-gray-400 whitespace-nowrap">{fmtDate(p.registration_date)}</td>
+                    <td className="px-3 py-2.5 text-xs text-gray-900 whitespace-nowrap">{fmtDate(p.registration_date)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -632,7 +632,7 @@ function BrokerReport() {
             className={`px-5 py-2.5 text-sm font-semibold border-b-2 transition ${
               brokerTab === t.key
                 ? t.color === 'violet' ? 'border-violet-600 text-violet-700' : 'border-amber-500 text-amber-700'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                : 'border-transparent text-gray-900 hover:text-black'
             }`}>
             {t.label}
           </button>
@@ -702,13 +702,13 @@ function BrokerReport() {
                 <thead className="sticky top-0 z-10 bg-gray-50">
                   <tr className="border-b border-gray-200">
                     {['','#','Broker','Sales','Type','Per Sq. Y','Sale Brokerage'].map(h => (
-                      <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                      <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {result.brokers.filter(b => b.sales_count > 0).length === 0 ? (
-                    <tr><td colSpan={7} className="py-10 text-center text-sm text-gray-400">No sale brokerage records found</td></tr>
+                    <tr><td colSpan={7} className="py-10 text-center text-sm text-gray-900">No sale brokerage records found</td></tr>
                   ) : result.brokers.filter(b => b.sales_count > 0).map((b, i) => {
                     const totalArea = b.sales.reduce((s, r) => s + Number(r.total_area || 0), 0);
                     const brokerPerSqY = totalArea > 0 ? b.sales_brokerage / totalArea : null;
@@ -722,17 +722,17 @@ function BrokerReport() {
                       <tr className="border-b border-gray-100 cursor-pointer hover:bg-gray-50"
                         onClick={() => toggle(b.id)}>
                         <td className="px-3 py-2.5">
-                          <svg className={`w-4 h-4 text-gray-400 transition-transform ${expanded[b.id] ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className={`w-4 h-4 text-gray-900 transition-transform ${expanded[b.id] ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                           </svg>
                         </td>
-                        <td className="px-3 py-2.5 text-gray-400 text-xs">{i + 1}</td>
+                        <td className="px-3 py-2.5 text-gray-900 text-xs">{i + 1}</td>
                         <td className="px-3 py-2.5 font-medium text-gray-800">{b.name}</td>
                         <td className="px-3 py-2.5">
                           <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-violet-50 text-violet-700 ring-1 ring-violet-200">{b.sales_count}</span>
                         </td>
-                        <td className="px-3 py-2.5 text-xs font-medium text-gray-700" title={typeSummary}>{typeSummary}</td>
-                        <td className="px-3 py-2.5 text-gray-500 whitespace-nowrap">{brokerPerSqY != null ? `₹ ${fmtN(brokerPerSqY)}` : '—'}</td>
+                        <td className="px-3 py-2.5 text-xs font-medium text-gray-900" title={typeSummary}>{typeSummary}</td>
+                        <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{brokerPerSqY != null ? `₹ ${fmtN(brokerPerSqY)}` : '—'}</td>
                         <td className="px-3 py-2.5 font-medium text-violet-700">₹ {fmt(b.sales_brokerage)}</td>
                       </tr>
                       {expanded[b.id] && (
@@ -740,10 +740,10 @@ function BrokerReport() {
                           <tr className="bg-violet-50/40">
                             <td/><td/>
                             <td className="px-3 py-1 text-[10px] font-bold text-violet-500 uppercase tracking-widest">Sale Code · Customer</td>
-                            <td className="px-3 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Project · Plot No · Area</td>
-                            <td className="px-3 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Type</td>
-                            <td className="px-3 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Per Sq. Y</td>
-                            <td className="px-3 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Brokerage</td>
+                            <td className="px-3 py-1 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Project · Plot No · Area</td>
+                            <td className="px-3 py-1 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Type</td>
+                            <td className="px-3 py-1 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Per Sq. Y</td>
+                            <td className="px-3 py-1 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Brokerage</td>
                           </tr>
                           {b.sales.map(s => {
                             const area = Number(s.total_area || 0);
@@ -754,17 +754,17 @@ function BrokerReport() {
                                 <td/><td/>
                                 <td className="px-3 py-2">
                                   <span className="font-mono font-semibold text-violet-700">{s.sale_code || `SL-${String(s.id).padStart(4,'0')}`}</span>
-                                  <span className="text-gray-500 ml-2">{s.customer?.name || '—'}</span>
+                                  <span className="text-gray-900 ml-2">{s.customer?.name || '—'}</span>
                                 </td>
-                                <td className="px-3 py-2 text-gray-500">
+                                <td className="px-3 py-2 text-gray-900">
                                   {s.project?.name || '—'} · {s.plot_no || '—'} · {s.total_area ? `${fmtN(s.total_area)} ${s.area_unit || ''}` : '—'}
                                 </td>
                                 <td className="px-3 py-2">
                                   {s.type
-                                    ? <span className={`inline-flex px-2 py-0.5 rounded text-[11px] font-semibold ${UNIT_TYPE_BADGE[s.type] || 'bg-gray-50 text-gray-700 ring-1 ring-gray-200'}`}>{UNIT_TYPE_LABEL[s.type] || s.type}</span>
-                                    : <span className="text-gray-400">—</span>}
+                                    ? <span className={`inline-flex px-2 py-0.5 rounded text-[11px] font-semibold ${UNIT_TYPE_BADGE[s.type] || 'bg-gray-50 text-gray-900 ring-1 ring-gray-200'}`}>{UNIT_TYPE_LABEL[s.type] || s.type}</span>
+                                    : <span className="text-gray-900">—</span>}
                                 </td>
-                                <td className="px-3 py-2 text-gray-600 whitespace-nowrap">{perSqY != null ? `₹ ${fmtN(perSqY)}` : '—'}</td>
+                                <td className="px-3 py-2 text-gray-900 whitespace-nowrap">{perSqY != null ? `₹ ${fmtN(perSqY)}` : '—'}</td>
                                 <td className="px-3 py-2 font-semibold text-violet-700 whitespace-nowrap">₹ {fmt(s.brokerage)}</td>
                               </tr>
                             );
@@ -794,13 +794,13 @@ function BrokerReport() {
                 <thead className="sticky top-0 z-10 bg-gray-50">
                   <tr className="border-b border-gray-200">
                     {['','#','Broker','Purchases','Per Sq. Y','Purchase Brokerage'].map(h => (
-                      <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                      <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {result.brokers.filter(b => b.purchases_count > 0).length === 0 ? (
-                    <tr><td colSpan={6} className="py-10 text-center text-sm text-gray-400">No purchase brokerage records found</td></tr>
+                    <tr><td colSpan={6} className="py-10 text-center text-sm text-gray-900">No purchase brokerage records found</td></tr>
                   ) : result.brokers.filter(b => b.purchases_count > 0).map((b, i) => {
                     const totalArea = b.purchases.reduce((s, p) => s + Number(p.purchased_area || 0), 0);
                     const brokerPerSqY = totalArea > 0 ? b.purchase_brokerage / totalArea : null;
@@ -809,16 +809,16 @@ function BrokerReport() {
                       <tr className="border-b border-gray-100 cursor-pointer hover:bg-amber-50/20"
                         onClick={() => toggle(b.id)}>
                         <td className="px-3 py-2.5">
-                          <svg className={`w-4 h-4 text-gray-400 transition-transform ${expanded[b.id] ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className={`w-4 h-4 text-gray-900 transition-transform ${expanded[b.id] ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                           </svg>
                         </td>
-                        <td className="px-3 py-2.5 text-gray-400 text-xs">{i + 1}</td>
+                        <td className="px-3 py-2.5 text-gray-900 text-xs">{i + 1}</td>
                         <td className="px-3 py-2.5 font-medium text-gray-800">{b.name}</td>
                         <td className="px-3 py-2.5">
                           <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 ring-1 ring-amber-200">{b.purchases_count}</span>
                         </td>
-                        <td className="px-3 py-2.5 text-gray-500 whitespace-nowrap">{brokerPerSqY != null ? `₹ ${fmtN(brokerPerSqY)}` : '—'}</td>
+                        <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{brokerPerSqY != null ? `₹ ${fmtN(brokerPerSqY)}` : '—'}</td>
                         <td className="px-3 py-2.5 font-medium text-amber-700">₹ {fmt(b.purchase_brokerage)}</td>
                       </tr>
                       {expanded[b.id] && (
@@ -826,9 +826,9 @@ function BrokerReport() {
                           <tr className="bg-amber-50/40">
                             <td/><td/>
                             <td className="px-3 py-1 text-[10px] font-bold text-amber-600 uppercase tracking-widest">Purchase Code · Location</td>
-                            <td className="px-3 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Plot No · Area</td>
-                            <td className="px-3 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Per Sq. Y</td>
-                            <td className="px-3 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Brokerage</td>
+                            <td className="px-3 py-1 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Plot No · Area</td>
+                            <td className="px-3 py-1 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Per Sq. Y</td>
+                            <td className="px-3 py-1 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Brokerage</td>
                           </tr>
                           {b.purchases.map(p => {
                             const area = Number(p.purchased_area || 0);
@@ -839,10 +839,10 @@ function BrokerReport() {
                                 <td/><td/>
                                 <td className="px-3 py-2">
                                   <span className="font-mono font-semibold text-amber-700">{p.purchase_code || `PUR-${String(p.id).padStart(4,'0')}`}</span>
-                                  <span className="text-gray-500 ml-2">{p.location || '—'}</span>
+                                  <span className="text-gray-900 ml-2">{p.location || '—'}</span>
                                 </td>
-                                <td className="px-3 py-2 text-gray-500">{p.plot_no || '—'} · {p.purchased_area ? `${p.purchased_area} ${p.purchased_area_details || ''}` : '—'}</td>
-                                <td className="px-3 py-2 text-gray-600 whitespace-nowrap">{perSqY != null ? `₹ ${fmtN(perSqY)}` : '—'}</td>
+                                <td className="px-3 py-2 text-gray-900">{p.plot_no || '—'} · {p.purchased_area ? `${p.purchased_area} ${p.purchased_area_details || ''}` : '—'}</td>
+                                <td className="px-3 py-2 text-gray-900 whitespace-nowrap">{perSqY != null ? `₹ ${fmtN(perSqY)}` : '—'}</td>
                                 <td className="px-3 py-2 font-semibold text-amber-700 whitespace-nowrap">₹ {fmt(p.brokerage)}</td>
                               </tr>
                             );
@@ -967,9 +967,9 @@ function InstalmentsReport() {
               { id: 'customer', label: 'B · Pending from Customer',   count: result.sale_pending.length },
             ].map(t => (
               <button key={t.id} onClick={() => setInstTab(t.id)}
-                className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 -mb-px transition whitespace-nowrap ${instTab === t.id ? 'border-[#875A7B] text-[#875A7B]' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-200'}`}>
+                className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 -mb-px transition whitespace-nowrap ${instTab === t.id ? 'border-[#875A7B] text-[#875A7B]' : 'border-transparent text-gray-900 hover:text-black hover:border-gray-200'}`}>
                 {t.label}
-                <span className={`text-xs px-1.5 py-0.5 rounded-full font-semibold ${instTab === t.id ? 'bg-[#875A7B]/10 text-[#875A7B]' : 'bg-gray-100 text-gray-500'}`}>{t.count}</span>
+                <span className={`text-xs px-1.5 py-0.5 rounded-full font-semibold ${instTab === t.id ? 'bg-[#875A7B]/10 text-[#875A7B]' : 'bg-gray-100 text-gray-900'}`}>{t.count}</span>
               </button>
             ))}
           </div>
@@ -977,7 +977,7 @@ function InstalmentsReport() {
           {/* ── A: Purchase Pending ── */}
           {instTab === 'seller' && <div>
             <div className="flex items-center gap-3 mb-3 print:hidden">
-              <span className="text-xs text-gray-400">Instalments we still owe the seller (from Purchase)</span>
+              <span className="text-xs text-gray-900">Instalments we still owe the seller (from Purchase)</span>
               <button
                 onClick={() => {
                   const allExpanded = result.purchase_pending.every(r => expandP[r.id]);
@@ -989,7 +989,7 @@ function InstalmentsReport() {
                     setExpandP(all);
                   }
                 }}
-                className="ml-auto flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-orange-50 hover:border-orange-200 hover:text-orange-700 transition-colors"
+                className="ml-auto flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-gray-200 text-gray-900 hover:bg-orange-50 hover:border-orange-200 hover:text-orange-700 transition-colors"
               >
                 {result.purchase_pending.every(r => expandP[r.id])
                   ? <><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7"/></svg>Collapse All</>
@@ -1007,27 +1007,27 @@ function InstalmentsReport() {
                 <thead className="sticky top-0 z-10 bg-orange-50">
                   <tr className="border-b border-gray-200 bg-orange-50/60">
                     {['','#','Purchase','Plot No','Seller','Project','Paid (Inst.)','Pending','Instalments'].map(h => (
-                      <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                      <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {result.purchase_pending.length === 0 ? (
-                    <tr><td colSpan={9} className="py-10 text-center text-sm text-gray-400">No pending purchase instalments</td></tr>
+                    <tr><td colSpan={9} className="py-10 text-center text-sm text-gray-900">No pending purchase instalments</td></tr>
                   ) : result.purchase_pending.map((r, i) => (
                     <>
                       <tr key={r.id} className="border-b border-gray-100 cursor-pointer hover:bg-orange-50/30"
                         onClick={() => setExpandP(e => ({ ...e, [r.id]: !e[r.id] }))}>
                         <td className="px-3 py-2.5 w-8">
-                          <svg className={`w-4 h-4 text-gray-400 transition-transform ${expandP[r.id] ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className={`w-4 h-4 text-gray-900 transition-transform ${expandP[r.id] ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                           </svg>
                         </td>
-                        <td className="px-3 py-2.5 text-gray-400 text-xs">{i + 1}</td>
+                        <td className="px-3 py-2.5 text-gray-900 text-xs">{i + 1}</td>
                         <td className="px-3 py-2.5"><span className="font-mono text-xs font-semibold text-[#875A7B] bg-[#875A7B]/8 px-1.5 py-0.5 rounded">{r.purchase_code}</span></td>
-                        <td className="px-3 py-2.5 text-sm font-semibold text-gray-700">{r.plot_no || '—'}</td>
-                        <td className="px-3 py-2.5 text-gray-600 text-xs max-w-[160px] truncate">{r.seller || '—'}</td>
-                        <td className="px-3 py-2.5 text-gray-600">{r.project?.name || '—'}</td>
+                        <td className="px-3 py-2.5 text-sm font-semibold text-gray-900">{r.plot_no || '—'}</td>
+                        <td className="px-3 py-2.5 text-gray-900 text-xs max-w-[160px] truncate">{r.seller || '—'}</td>
+                        <td className="px-3 py-2.5 text-gray-900">{r.project?.name || '—'}</td>
                         <td className="px-3 py-2.5 text-emerald-700">₹ {fmt(r.paid_amount)}</td>
                         <td className="px-3 py-2.5 font-semibold text-orange-600">₹ {fmt(r.pending_amount)}</td>
                         <td className="px-3 py-2.5">
@@ -1056,7 +1056,7 @@ function InstalmentsReport() {
           {/* ── B: Sale Pending ── */}
           {instTab === 'customer' && <div>
             <div className="flex items-center gap-3 mb-3 print:hidden">
-              <span className="text-xs text-gray-400">Instalments customers still owe us (from Sale)</span>
+              <span className="text-xs text-gray-900">Instalments customers still owe us (from Sale)</span>
               <button
                 onClick={() => {
                   const allExpanded = result.sale_pending.every(r => expandS[r.id]);
@@ -1068,7 +1068,7 @@ function InstalmentsReport() {
                     setExpandS(all);
                   }
                 }}
-                className="ml-auto flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 transition-colors"
+                className="ml-auto flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-gray-200 text-gray-900 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 transition-colors"
               >
                 {result.sale_pending.every(r => expandS[r.id])
                   ? <><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7"/></svg>Collapse All</>
@@ -1087,38 +1087,38 @@ function InstalmentsReport() {
                 <thead className="sticky top-0 z-10 bg-blue-50">
                   <tr className="border-b border-gray-200 bg-blue-50/60">
                     {['','#','Sale','Plot No','Area','Customer','Project','Received (Inst.)','Pending','Instalments'].map(h => (
-                      <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                      <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {result.sale_pending.length === 0 ? (
-                    <tr><td colSpan={10} className="py-10 text-center text-sm text-gray-400">No pending sale instalments</td></tr>
+                    <tr><td colSpan={10} className="py-10 text-center text-sm text-gray-900">No pending sale instalments</td></tr>
                   ) : result.sale_pending.map((r, i) => (
                     <>
                       <tr key={r.id} className="border-b border-gray-100 cursor-pointer hover:bg-blue-50/30"
                         onClick={() => setExpandS(e => ({ ...e, [r.id]: !e[r.id] }))}>
                         <td className="px-3 py-2.5 w-8">
-                          <svg className={`w-4 h-4 text-gray-400 transition-transform ${expandS[r.id] ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className={`w-4 h-4 text-gray-900 transition-transform ${expandS[r.id] ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                           </svg>
                         </td>
-                        <td className="px-3 py-2.5 text-gray-400 text-xs">{i + 1}</td>
+                        <td className="px-3 py-2.5 text-gray-900 text-xs">{i + 1}</td>
                         <td className="px-3 py-2.5"><span className="font-mono text-xs font-semibold text-[#875A7B] bg-[#875A7B]/8 px-1.5 py-0.5 rounded">{r.sale_code}</span></td>
-                        <td className="px-3 py-2.5 text-sm font-semibold text-gray-700">{r.plot_no || '—'}</td>
-                        <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">
+                        <td className="px-3 py-2.5 text-sm font-semibold text-gray-900">{r.plot_no || '—'}</td>
+                        <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">
                           {r.front_area && r.back_area
                             ? `${fmtN(r.front_area)} × ${fmtN(r.back_area)}`
                             : r.total_area ? fmtN(r.total_area) : '—'}
                           {r.total_area && r.front_area && r.back_area
-                            ? <span className="text-xs text-gray-400 ml-1">({fmtN(r.total_area)}{r.area_unit ? ' ' + r.area_unit : ''})</span>
+                            ? <span className="text-xs text-gray-900 ml-1">({fmtN(r.total_area)}{r.area_unit ? ' ' + r.area_unit : ''})</span>
                             : null}
                         </td>
                         <td className="px-3 py-2.5 font-medium text-gray-800">
                           {r.customer?.name || '—'}
                           {r.customer?.phone && <p className="text-sm font-medium text-gray-800">{r.customer.phone}</p>}
                         </td>
-                        <td className="px-3 py-2.5 text-gray-600">{r.project?.name || '—'}</td>
+                        <td className="px-3 py-2.5 text-gray-900">{r.project?.name || '—'}</td>
                         <td className="px-3 py-2.5 text-emerald-700">₹ {fmt(r.paid_amount)}</td>
                         <td className="px-3 py-2.5 font-semibold text-blue-700">₹ {fmt(r.pending_amount)}</td>
                         <td className="px-3 py-2.5">
@@ -1201,7 +1201,7 @@ function AvailabilityReport() {
       ATTORNEY:   { bg: 'bg-purple-50',  text: 'text-purple-700',  dot: 'bg-purple-500',    label: 'Attorney'     },
       FULL_FINAL: { bg: 'bg-green-50',   text: 'text-green-800',   dot: 'bg-green-600',     label: 'Full & Final' },
     };
-    const s = map[status] || { bg: 'bg-gray-50', text: 'text-gray-600', dot: 'bg-gray-400', label: status };
+    const s = map[status] || { bg: 'bg-gray-50', text: 'text-gray-900', dot: 'bg-gray-400', label: status };
     return (
       <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${s.bg} ${s.text}`}>
         <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />
@@ -1280,29 +1280,29 @@ function AvailabilityReport() {
               <thead className="sticky top-0 z-10 bg-gray-50">
                 <tr className="border-b border-gray-200 bg-gray-50">
                   {['#', 'SL No.', 'Plot No.', 'Customer', 'Facing', 'Type', 'Front Area', 'Back Area', 'Total Area', 'Status'].map(h => (
-                    <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                    <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {result.units.length === 0 ? (
-                  <tr><td colSpan={10} className="py-10 text-center text-sm text-gray-400">No inventory found</td></tr>
+                  <tr><td colSpan={10} className="py-10 text-center text-sm text-gray-900">No inventory found</td></tr>
                 ) : result.units.map((u, i) => {
                   const TYPE_LABEL = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', HOUSE: 'House' };
                   return (
                   <tr key={u.id} className="border-b border-gray-100 hover:bg-gray-50">
-                    <td className="px-3 py-2.5 text-gray-400 text-xs">{i + 1}</td>
-                    <td className="px-3 py-2.5 text-gray-700">{u.sl_no   || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-700">{u.plot_no || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 text-xs">{i + 1}</td>
+                    <td className="px-3 py-2.5 text-gray-900">{u.sl_no   || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900">{u.plot_no || '—'}</td>
                     <td className="px-3 py-2.5 text-gray-800 font-medium">
                       {['SOLD','RESERVED','REGISTERED','ATTORNEY','FULL_FINAL'].includes(u.display_status || u.status) && u.customer_name
                         ? u.customer_name : ''}
                     </td>
-                    <td className="px-3 py-2.5 text-gray-500">{u.facing  || '—'}</td>
-                    <td className="px-3 py-2.5 text-sm font-semibold text-gray-700">{TYPE_LABEL[u.type] || u.type || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-600">{u.front_area ? fmtN(u.front_area) : '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-600">{u.back_area  ? fmtN(u.back_area)  : '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-600">{u.total_area ? fmtN(u.total_area) + (u.area_unit ? ' ' + u.area_unit : '') : '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900">{u.facing  || '—'}</td>
+                    <td className="px-3 py-2.5 text-sm font-semibold text-gray-900">{TYPE_LABEL[u.type] || u.type || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900">{u.front_area ? fmtN(u.front_area) : '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900">{u.back_area  ? fmtN(u.back_area)  : '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900">{u.total_area ? fmtN(u.total_area) + (u.area_unit ? ' ' + u.area_unit : '') : '—'}</td>
                     <td className="px-3 py-2.5">{statusBadge(u.display_status || u.status)}</td>
                   </tr>
                   );
@@ -1404,29 +1404,29 @@ function BalanceDueReport() {
               <thead className="sticky top-0 z-10 bg-gray-50">
                 <tr className="border-b border-gray-200 bg-gray-50">
                   {['#','Sale','Project','Plot No','Total Area','Customer','Actual Price','Received','Pending (Inst.)','Balance Due','Payment Due Date'].map(h => (
-                    <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                    <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {result.rows.length === 0 ? (
-                  <tr><td colSpan={11} className="py-10 text-center text-sm text-gray-400">No sales with outstanding balance</td></tr>
+                  <tr><td colSpan={11} className="py-10 text-center text-sm text-gray-900">No sales with outstanding balance</td></tr>
                 ) : result.rows.map((r, i) => (
                   <tr key={r.id} className="border-b border-gray-100 hover:bg-gray-50/50">
-                    <td className="px-3 py-2.5 text-gray-400 text-xs">{i + 1}</td>
+                    <td className="px-3 py-2.5 text-gray-900 text-xs">{i + 1}</td>
                     <td className="px-3 py-2.5"><span className="font-mono text-xs font-semibold text-[#875A7B] bg-[#875A7B]/8 px-1.5 py-0.5 rounded">{r.sale_code}</span></td>
-                    <td className="px-3 py-2.5 text-gray-600">{r.project?.name || '—'}</td>
-                    <td className="px-3 py-2.5 text-sm font-semibold text-gray-700">{r.plot_no || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-600">{r.total_area ? fmtN(r.total_area) + (r.area_unit ? ' ' + r.area_unit : '') : '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900">{r.project?.name || '—'}</td>
+                    <td className="px-3 py-2.5 text-sm font-semibold text-gray-900">{r.plot_no || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900">{r.total_area ? fmtN(r.total_area) + (r.area_unit ? ' ' + r.area_unit : '') : '—'}</td>
                     <td className="px-3 py-2.5">
                       <p className="text-sm font-bold text-gray-900">{r.customer?.name || '—'}</p>
                       {r.customer?.phone && <p className="text-xs font-bold text-gray-900">{r.customer.phone}</p>}
                     </td>
-                    <td className="px-3 py-2.5 text-gray-600">₹ {fmt(r.actual_price)}</td>
+                    <td className="px-3 py-2.5 text-gray-900">₹ {fmt(r.actual_price)}</td>
                     <td className="px-3 py-2.5 text-emerald-700 font-medium">₹ {fmt(r.received)}</td>
                     <td className="px-3 py-2.5 text-blue-700">₹ {fmt(r.pending)}</td>
                     <td className="px-3 py-2.5 font-bold text-red-600">₹ {fmt(r.balance)}</td>
-                    <td className="px-3 py-2.5 text-gray-500 whitespace-nowrap">{r.next_due_date ? fmtDate(r.next_due_date) : '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{r.next_due_date ? fmtDate(r.next_due_date) : '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1484,22 +1484,22 @@ function AdditionalCostsTab() {
     await exportXlsx([{ name: 'Additional Costs', rows }], `additional_costs_${new Date().toISOString().slice(0,10)}.xlsx`);
   };
 
-  const plColor = (v) => v > 0 ? 'text-emerald-600' : v < 0 ? 'text-red-600' : 'text-gray-400';
+  const plColor = (v) => v > 0 ? 'text-emerald-600' : v < 0 ? 'text-red-600' : 'text-gray-900';
 
   const TypeCard = ({ label, data }) => (
     <div className="bg-white border border-gray-200 rounded-lg p-4 flex flex-col gap-2">
-      <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{label}</span>
+      <span className="text-xs font-semibold text-gray-900 uppercase tracking-wider">{label}</span>
       <div className="grid grid-cols-3 gap-2">
         <div className="flex flex-col">
-          <span className="text-[10px] text-gray-400 uppercase tracking-wider">Received</span>
+          <span className="text-[10px] text-gray-900 uppercase tracking-wider">Received</span>
           <span className="text-sm font-bold text-gray-800">₹ {fmt(data.charged)}</span>
         </div>
         <div className="flex flex-col">
-          <span className="text-[10px] text-gray-400 uppercase tracking-wider">Paid</span>
+          <span className="text-[10px] text-gray-900 uppercase tracking-wider">Paid</span>
           <span className="text-sm font-bold text-gray-800">₹ {fmt(data.paid)}</span>
         </div>
         <div className="flex flex-col">
-          <span className="text-[10px] text-gray-400 uppercase tracking-wider">Profit / Loss</span>
+          <span className="text-[10px] text-gray-900 uppercase tracking-wider">Profit / Loss</span>
           <span className={`text-sm font-bold ${plColor(data.pl)}`}>{data.pl >= 0 ? '+' : ''}₹ {fmt(Math.abs(data.pl))}</span>
         </div>
       </div>
@@ -1548,40 +1548,40 @@ function AdditionalCostsTab() {
             <table className="w-full text-sm border-collapse">
               <thead className="sticky top-0 z-10 bg-gray-50">
                 <tr className="border-b border-gray-200">
-                  <th rowSpan={2} className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap border-r border-gray-200">#</th>
-                  <th rowSpan={2} className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap border-r border-gray-200">Sale Code</th>
-                  <th rowSpan={2} className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap border-r border-gray-200">Customer</th>
-                  <th rowSpan={2} className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap border-r border-gray-200">Project</th>
-                  <th rowSpan={2} className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap border-r border-gray-200">Plot</th>
+                  <th rowSpan={2} className="px-3 py-2 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap border-r border-gray-200">#</th>
+                  <th rowSpan={2} className="px-3 py-2 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap border-r border-gray-200">Sale Code</th>
+                  <th rowSpan={2} className="px-3 py-2 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap border-r border-gray-200">Customer</th>
+                  <th rowSpan={2} className="px-3 py-2 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap border-r border-gray-200">Project</th>
+                  <th rowSpan={2} className="px-3 py-2 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap border-r border-gray-200">Plot</th>
                   <th colSpan={3} className="px-3 py-1.5 text-center text-xs font-semibold text-blue-600 uppercase tracking-wider border-r border-gray-200 border-b border-gray-200">Registration</th>
                   <th colSpan={3} className="px-3 py-1.5 text-center text-xs font-semibold text-violet-600 uppercase tracking-wider border-r border-gray-200 border-b border-gray-200">Intkaal</th>
                   <th colSpan={3} className="px-3 py-1.5 text-center text-xs font-semibold text-cyan-600 uppercase tracking-wider border-r border-gray-200 border-b border-gray-200">Water</th>
                   <th colSpan={3} className="px-3 py-1.5 text-center text-xs font-semibold text-amber-600 uppercase tracking-wider border-r border-gray-200 border-b border-gray-200">Electricity</th>
-                  <th rowSpan={2} className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap border-r border-gray-200">Total Rcvd</th>
-                  <th rowSpan={2} className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap border-r border-gray-200">Total Paid</th>
-                  <th rowSpan={2} className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Net P&amp;L</th>
+                  <th rowSpan={2} className="px-3 py-2 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap border-r border-gray-200">Total Rcvd</th>
+                  <th rowSpan={2} className="px-3 py-2 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap border-r border-gray-200">Total Paid</th>
+                  <th rowSpan={2} className="px-3 py-2 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap">Net P&amp;L</th>
                 </tr>
                 <tr className="border-b border-gray-200 bg-gray-50">
                   {['Rcvd','Paid','P&L','Rcvd','Paid','P&L','Rcvd','Paid','P&L','Rcvd','Paid','P&L'].map((h, i) => (
-                    <th key={i} className={`px-3 py-1.5 text-left text-xs font-medium text-gray-400 whitespace-nowrap ${i % 3 === 2 ? 'border-r border-gray-200' : ''}`}>{h}</th>
+                    <th key={i} className={`px-3 py-1.5 text-left text-xs font-medium text-gray-900 whitespace-nowrap ${i % 3 === 2 ? 'border-r border-gray-200' : ''}`}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {result.rows.length === 0 ? (
-                  <tr><td colSpan={21} className="py-10 text-center text-sm text-gray-400">No additional cost records found</td></tr>
+                  <tr><td colSpan={21} className="py-10 text-center text-sm text-gray-900">No additional cost records found</td></tr>
                 ) : result.rows.map((r, i) => {
-                  const CellAmt = ({ v }) => <td className="px-3 py-2.5 whitespace-nowrap text-gray-700">{v ? '₹ ' + fmt(v) : '—'}</td>;
+                  const CellAmt = ({ v }) => <td className="px-3 py-2.5 whitespace-nowrap text-gray-900">{v ? '₹ ' + fmt(v) : '—'}</td>;
                   const CellPL  = ({ v, border }) => <td className={`px-3 py-2.5 whitespace-nowrap font-medium ${plColor(v)} ${border ? 'border-r border-gray-200' : ''}`}>{v !== 0 ? (v > 0 ? '+' : '') + '₹ ' + fmt(Math.abs(v)) : '—'}</td>;
                   return (
                     <tr key={r.id} className="border-b border-gray-100 hover:bg-gray-50">
-                      <td className="px-3 py-2.5 text-gray-400 text-xs border-r border-gray-100">{i + 1}</td>
+                      <td className="px-3 py-2.5 text-gray-900 text-xs border-r border-gray-100">{i + 1}</td>
                       <td className="px-3 py-2.5 whitespace-nowrap border-r border-gray-100">
                         <span className="font-mono text-xs font-semibold text-[#875A7B] bg-[#875A7B]/8 px-1.5 py-0.5 rounded">{r.sale_code}</span>
                       </td>
                       <td className="px-3 py-2.5 font-medium text-gray-800 whitespace-nowrap border-r border-gray-100">{r.customer?.name || '—'}</td>
-                      <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap border-r border-gray-100">{r.project?.name || '—'}</td>
-                      <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap border-r border-gray-100">{r.plot_no || '—'}</td>
+                      <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap border-r border-gray-100">{r.project?.name || '—'}</td>
+                      <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap border-r border-gray-100">{r.plot_no || '—'}</td>
                       <CellAmt v={r.registration.charged} />
                       <CellAmt v={r.registration.paid} />
                       <CellPL  v={r.registration.pl} border />
@@ -1671,21 +1671,21 @@ function BookingIncomeTab() {
         <>
           {/* Grand total summary bar */}
           <div className="bg-white border border-gray-200 rounded-lg px-5 py-3 mb-4 flex items-center gap-8 flex-wrap">
-            <span className="text-sm font-bold text-gray-700">Grand Total</span>
+            <span className="text-sm font-bold text-gray-900">Grand Total</span>
             <div className="flex flex-col">
-              <span className="text-[10px] text-gray-400 uppercase tracking-wider">Booking Amount</span>
+              <span className="text-[10px] text-gray-900 uppercase tracking-wider">Booking Amount</span>
               <span className="text-base font-bold text-gray-800">₹ {fmt(result.summary.total_booking)}</span>
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] text-gray-400 uppercase tracking-wider">Refunded</span>
+              <span className="text-[10px] text-gray-900 uppercase tracking-wider">Refunded</span>
               <span className="text-base font-bold text-red-600">₹ {fmt(result.summary.total_refunded)}</span>
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] text-gray-400 uppercase tracking-wider">Income</span>
+              <span className="text-[10px] text-gray-900 uppercase tracking-wider">Income</span>
               <span className="text-base font-bold text-emerald-700">₹ {fmt(result.summary.total_income)}</span>
             </div>
             <div className="flex flex-col ml-auto">
-              <span className="text-[10px] text-gray-400 uppercase tracking-wider">Records</span>
+              <span className="text-[10px] text-gray-900 uppercase tracking-wider">Records</span>
               <span className="text-base font-bold text-gray-800">{result.summary.count}</span>
             </div>
           </div>
@@ -1695,23 +1695,23 @@ function BookingIncomeTab() {
               <thead className="sticky top-0 z-10 bg-gray-50">
                 <tr className="border-b border-gray-200">
                   {['#','Sale ID','Plot No.','Project','Customer','Booking Date','Booking Amount','Refunded','Income'].map(h => (
-                    <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                    <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {result.rows.length === 0 ? (
-                  <tr><td colSpan={9} className="py-10 text-center text-sm text-gray-400">No refunded booking records found</td></tr>
+                  <tr><td colSpan={9} className="py-10 text-center text-sm text-gray-900">No refunded booking records found</td></tr>
                 ) : result.rows.map((r, i) => (
                   <tr key={r.id} className="border-b border-gray-100 hover:bg-gray-50">
-                    <td className="px-3 py-2.5 text-gray-400 text-xs">{i + 1}</td>
+                    <td className="px-3 py-2.5 text-gray-900 text-xs">{i + 1}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       <span className="font-mono text-xs font-semibold text-[#875A7B] bg-[#875A7B]/8 px-1.5 py-0.5 rounded">{r.sale_code}</span>
                     </td>
-                    <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{r.plot_no || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{r.project?.name || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{r.plot_no || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{r.project?.name || '—'}</td>
                     <td className="px-3 py-2.5 font-medium text-gray-800 whitespace-nowrap">{r.customer?.name || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-500 whitespace-nowrap">{r.booking_date ? fmtDate(r.booking_date) : '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{r.booking_date ? fmtDate(r.booking_date) : '—'}</td>
                     <td className="px-3 py-2.5 font-medium text-gray-800 whitespace-nowrap">₹ {fmt(r.booking_amount)}</td>
                     <td className="px-3 py-2.5 text-red-600 whitespace-nowrap">{r.refund_amount ? '₹ ' + fmt(r.refund_amount) : '0'}</td>
                     <td className="px-3 py-2.5 font-semibold text-emerald-700 whitespace-nowrap">₹ {fmt(r.income_amount)}</td>
@@ -1775,10 +1775,10 @@ function OtherFinancialsSalesTab() {
       {result && (
         <>
           <div className="bg-white border border-gray-200 rounded-lg px-5 py-3 mb-4 flex items-center gap-8 flex-wrap">
-            <span className="text-sm font-bold text-gray-700">Grand Total</span>
+            <span className="text-sm font-bold text-gray-900">Grand Total</span>
             {[['Total Discount', result.summary.total_discount], ['Total Brokerage', result.summary.total_brokerage], ['Total Incentive', result.summary.total_incentive], ['Total Extra Income', result.summary.total_extra_income]].map(([label, value]) => (
               <div key={label} className="flex flex-col">
-                <span className="text-[10px] text-gray-400 uppercase tracking-wider">{label}</span>
+                <span className="text-[10px] text-gray-900 uppercase tracking-wider">{label}</span>
                 <span className="text-base font-bold text-gray-800">₹ {fmt(value)}</span>
               </div>
             ))}
@@ -1788,20 +1788,20 @@ function OtherFinancialsSalesTab() {
               <thead className="sticky top-0 z-10 bg-gray-50">
                 <tr className="border-b border-gray-200">
                   {['#','Sale Code','Customer','Project','Plot No.','Discount','Brokerage','Incentive','Extra Income'].map(h => (
-                    <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                    <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {result.rows.length === 0 ? (
-                  <tr><td colSpan={9} className="py-10 text-center text-sm text-gray-400">No sales financial records found</td></tr>
+                  <tr><td colSpan={9} className="py-10 text-center text-sm text-gray-900">No sales financial records found</td></tr>
                 ) : result.rows.map((r, i) => (
                   <tr key={r.id} className="border-b border-gray-100 hover:bg-gray-50">
-                    <td className="px-3 py-2.5 text-gray-400 text-xs">{i + 1}</td>
+                    <td className="px-3 py-2.5 text-gray-900 text-xs">{i + 1}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap"><span className="font-mono text-xs font-semibold text-[#875A7B] bg-[#875A7B]/8 px-1.5 py-0.5 rounded">{r.sale_code}</span></td>
                     <td className="px-3 py-2.5 font-medium text-gray-800 whitespace-nowrap">{r.customer?.name || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{r.project?.name || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{r.plot_no || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{r.project?.name || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{r.plot_no || '—'}</td>
                     <td className="px-3 py-2.5 text-red-600 whitespace-nowrap">{r.discount     ? '₹ ' + fmt(r.discount)     : '—'}</td>
                     <td className="px-3 py-2.5 text-orange-600 whitespace-nowrap">{r.brokerage   ? '₹ ' + fmt(r.brokerage)   : '—'}</td>
                     <td className="px-3 py-2.5 text-blue-600 whitespace-nowrap">{r.incentive    ? '₹ ' + fmt(r.incentive)    : '—'}</td>
@@ -1856,10 +1856,10 @@ function OtherFinancialsPurchaseTab() {
       {result && (
         <>
           <div className="bg-white border border-gray-200 rounded-lg px-5 py-3 mb-4 flex items-center gap-8 flex-wrap">
-            <span className="text-sm font-bold text-gray-700">Grand Total</span>
+            <span className="text-sm font-bold text-gray-900">Grand Total</span>
             {[['Total Brokerage', result.summary.total_brokerage], ['Total Extra Expenses', result.summary.total_extra_expenses], ['Total Reg. Charges', result.summary.total_registration_charges], ['Total Extra Income', result.summary.total_extra_income]].map(([label, value]) => (
               <div key={label} className="flex flex-col">
-                <span className="text-[10px] text-gray-400 uppercase tracking-wider">{label}</span>
+                <span className="text-[10px] text-gray-900 uppercase tracking-wider">{label}</span>
                 <span className="text-base font-bold text-gray-800">₹ {fmt(value)}</span>
               </div>
             ))}
@@ -1869,19 +1869,19 @@ function OtherFinancialsPurchaseTab() {
               <thead className="sticky top-0 z-10 bg-gray-50">
                 <tr className="border-b border-gray-200">
                   {['#','Purchase Code','Plot No.','Location','Brokerage','Extra Expenses','Reg. Charges','Extra Income'].map(h => (
-                    <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                    <th key={h} className="px-3 py-2.5 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {result.rows.length === 0 ? (
-                  <tr><td colSpan={8} className="py-10 text-center text-sm text-gray-400">No purchase financial records found</td></tr>
+                  <tr><td colSpan={8} className="py-10 text-center text-sm text-gray-900">No purchase financial records found</td></tr>
                 ) : result.rows.map((r, i) => (
                   <tr key={r.id} className="border-b border-gray-100 hover:bg-gray-50">
-                    <td className="px-3 py-2.5 text-gray-400 text-xs">{i + 1}</td>
+                    <td className="px-3 py-2.5 text-gray-900 text-xs">{i + 1}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap"><span className="font-mono text-xs font-semibold text-[#875A7B] bg-[#875A7B]/8 px-1.5 py-0.5 rounded">{r.purchase_code}</span></td>
-                    <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{r.plot_no || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{r.location || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{r.plot_no || '—'}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{r.location || '—'}</td>
                     <td className="px-3 py-2.5 text-orange-600 whitespace-nowrap">{r.brokerage            ? '₹ ' + fmt(r.brokerage)            : '—'}</td>
                     <td className="px-3 py-2.5 text-red-600 whitespace-nowrap">{r.extra_expenses       ? '₹ ' + fmt(r.extra_expenses)       : '—'}</td>
                     <td className="px-3 py-2.5 text-blue-600 whitespace-nowrap">{r.registration_charges ? '₹ ' + fmt(r.registration_charges) : '—'}</td>
@@ -1904,7 +1904,7 @@ function OtherFinancialsTab() {
       <div className="flex gap-1 mb-4 bg-white border border-gray-200 rounded-lg p-1 w-fit print:hidden">
         {[{ id: 'sales', label: 'Sales' }, { id: 'purchase', label: 'Purchase' }].map(t => (
           <button key={t.id} onClick={() => setInnerTab(t.id)}
-            className={`px-4 py-1.5 text-sm font-medium rounded-md transition whitespace-nowrap ${innerTab === t.id ? 'text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
+            className={`px-4 py-1.5 text-sm font-medium rounded-md transition whitespace-nowrap ${innerTab === t.id ? 'text-white shadow-sm' : 'text-gray-900 hover:text-black hover:bg-gray-50'}`}
             style={innerTab === t.id ? { backgroundColor: '#875A7B' } : {}}>
             {t.label}
           </button>
@@ -1930,7 +1930,7 @@ function ExtraIncomeStatement() {
       <div className="flex gap-1 mb-4 bg-white border border-gray-200 rounded-lg p-1 w-fit print:hidden">
         {INNER_TABS.map(t => (
           <button key={t.id} onClick={() => setInnerTab(t.id)}
-            className={`px-4 py-1.5 text-sm font-medium rounded-md transition whitespace-nowrap ${innerTab === t.id ? 'text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
+            className={`px-4 py-1.5 text-sm font-medium rounded-md transition whitespace-nowrap ${innerTab === t.id ? 'text-white shadow-sm' : 'text-gray-900 hover:text-black hover:bg-gray-50'}`}
             style={innerTab === t.id ? { backgroundColor: '#875A7B' } : {}}>
             {t.label}
           </button>
@@ -1962,7 +1962,7 @@ export default function ReportsPage() {
 
   if (!can('REPORTS_VIEW') && !me?.is_system) {
     return (
-      <div className="flex items-center justify-center h-full text-gray-400 text-sm">
+      <div className="flex items-center justify-center h-full text-gray-900 text-sm">
         You don't have permission to view reports.
       </div>
     );
@@ -1973,7 +1973,7 @@ export default function ReportsPage() {
       <div className="bg-white border-b border-gray-200 px-4 py-0 flex items-center gap-0 print:hidden overflow-x-auto" style={{ minHeight: 44 }}>
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${tab === t.id ? 'border-[#875A7B] text-[#875A7B]' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+            className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${tab === t.id ? 'border-[#875A7B] text-[#875A7B]' : 'border-transparent text-gray-900 hover:text-black'}`}>
             {t.label}
           </button>
         ))}

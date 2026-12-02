@@ -59,7 +59,7 @@ export default function NewPurchasePage() {
               className="text-[#875A7B] hover:text-[#6d4a63] font-medium transition shrink-0">
               Purchases
             </Link>
-            <svg className="w-4 h-4 text-gray-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 text-gray-900 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
             </svg>
             <span className="text-gray-800 font-semibold">New</span>
@@ -75,7 +75,7 @@ export default function NewPurchasePage() {
             <button
               onClick={handleDiscard}
               disabled={saving}
-              className="h-8 px-4 text-sm border border-gray-200 rounded text-gray-600 hover:bg-gray-50 transition disabled:opacity-50"
+              className="h-8 px-4 text-sm border border-gray-200 rounded text-gray-900 hover:bg-gray-50 transition disabled:opacity-50"
             >
               Discard
             </button>
@@ -121,7 +121,7 @@ export default function NewPurchasePage() {
             </div>
             <div>
               <h1 className="text-lg font-bold text-gray-900">New Purchase</h1>
-              <p className="text-xs text-gray-400 mt-0.5">Fill in the details and save to create the record</p>
+              <p className="text-xs text-gray-900 mt-0.5">Fill in the details and save to create the record</p>
             </div>
             <div className="ml-auto flex items-center gap-2">
               <span className={`inline-flex items-center px-2.5 py-0.5 rounded text-xs font-semibold ring-1 ${
@@ -149,7 +149,7 @@ export default function NewPurchasePage() {
               <button
                 onClick={handleDiscard}
                 disabled={saving}
-                className="text-sm px-4 h-8 border border-gray-200 rounded text-gray-600 hover:bg-gray-50 transition disabled:opacity-50"
+                className="text-sm px-4 h-8 border border-gray-200 rounded text-gray-900 hover:bg-gray-50 transition disabled:opacity-50"
               >
                 Discard
               </button>

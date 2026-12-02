@@ -36,16 +36,16 @@ export default function NewSalePage() {
       {/* Control bar */}
       <div className="bg-white border-b border-gray-200 shadow-sm shrink-0">
         <div className="flex items-center gap-2 px-5 py-2.5 flex-wrap">
-          <nav className="flex items-center gap-1 text-sm flex-1 min-w-0 text-gray-500">
-            <Link href="/dashboard" className="hover:text-gray-700 transition">Dashboard</Link>
-            <span className="text-gray-300 mx-0.5">›</span>
-            <Link href="/dashboard/sales" className="hover:text-gray-700 transition">Sales</Link>
-            <span className="text-gray-300 mx-0.5">›</span>
-            <span className="text-gray-700 font-medium">New Sale</span>
+          <nav className="flex items-center gap-1 text-sm flex-1 min-w-0 text-gray-900">
+            <Link href="/dashboard" className="hover:text-black transition">Dashboard</Link>
+            <span className="text-gray-900 mx-0.5">›</span>
+            <Link href="/dashboard/sales" className="hover:text-black transition">Sales</Link>
+            <span className="text-gray-900 mx-0.5">›</span>
+            <span className="text-gray-900 font-medium">New Sale</span>
           </nav>
           <div className="flex items-center gap-2 shrink-0">
             <Link href="/dashboard/sales"
-              className="h-8 px-3 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition flex items-center gap-1.5">
+              className="h-8 px-3 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 transition flex items-center gap-1.5">
               Cancel
             </Link>
             <button onClick={handleSave} disabled={saving}
@@ -73,7 +73,7 @@ export default function NewSalePage() {
             <SaleFormBody form={form} set={set} setForm={setForm} showFinancials={false} />
           </div>
           <div className="flex justify-end gap-3 mt-4">
-            <Link href="/dashboard/sales" className="h-9 px-5 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition flex items-center">Cancel</Link>
+            <Link href="/dashboard/sales" className="h-9 px-5 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 transition flex items-center">Cancel</Link>
             <button onClick={handleSave} disabled={saving}
               className="h-9 px-6 text-sm rounded-lg text-white font-semibold transition" style={{ backgroundColor: '#875A7B' }}>
               {saving ? 'Saving…' : 'Save Sale'}

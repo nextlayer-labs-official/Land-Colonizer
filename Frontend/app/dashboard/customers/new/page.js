@@ -38,12 +38,12 @@ export default function NewCustomerPage() {
         <div className="flex items-center gap-3 px-5 py-2.5 flex-wrap">
           <nav className="flex items-center gap-1 text-sm flex-1">
             <Link href="/dashboard/customers" className="text-[#875A7B] hover:text-[#6d4a63] font-medium transition">Customers</Link>
-            <svg className="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+            <svg className="w-4 h-4 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
             <span className="text-gray-800 font-semibold">New</span>
           </nav>
           <div className="flex items-center gap-2 shrink-0">
             <button onClick={() => router.push('/dashboard/customers')} disabled={saving}
-              className="h-8 px-4 text-sm border border-gray-200 rounded text-gray-600 hover:bg-gray-50 transition disabled:opacity-50">Discard</button>
+              className="h-8 px-4 text-sm border border-gray-200 rounded text-gray-900 hover:bg-gray-50 transition disabled:opacity-50">Discard</button>
             <button onClick={() => handleSave(true)} disabled={saving}
               className="h-8 px-4 text-sm border border-[#875A7B] rounded text-[#875A7B] hover:bg-[#875A7B]/5 transition font-medium disabled:opacity-50">Save &amp; New</button>
             <button onClick={() => handleSave(false)} disabled={saving}
@@ -66,10 +66,10 @@ export default function NewCustomerPage() {
             <AvatarCircle name={form.name || 'N'} size="lg" />
             <div>
               <h1 className="text-lg font-bold text-gray-900">{form.name || 'New Customer'}</h1>
-              <p className="text-xs text-gray-400 mt-0.5">Fill in the details and save</p>
+              <p className="text-xs text-gray-900 mt-0.5">Fill in the details and save</p>
             </div>
             <div className="ml-auto">
-              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-medium ring-1 ${form.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-gray-100 text-gray-500 ring-gray-200'}`}>
+              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-medium ring-1 ${form.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-gray-100 text-gray-900 ring-gray-200'}`}>
                 <span className={`w-1.5 h-1.5 rounded-full ${form.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-gray-400'}`} />
                 {form.status === 'ACTIVE' ? 'Active' : 'Inactive'}
               </span>
@@ -80,7 +80,7 @@ export default function NewCustomerPage() {
           </div>
           <div className="mt-4 flex justify-end">
             <div className="bg-white rounded-lg shadow-md border border-gray-200 px-4 py-3 flex items-center gap-3">
-              <button onClick={() => router.push('/dashboard/customers')} className="text-sm px-4 h-8 border border-gray-200 rounded text-gray-600 hover:bg-gray-50 transition">Discard</button>
+              <button onClick={() => router.push('/dashboard/customers')} className="text-sm px-4 h-8 border border-gray-200 rounded text-gray-900 hover:bg-gray-50 transition">Discard</button>
               <button onClick={() => handleSave(true)} disabled={saving}
                 className="text-sm px-4 h-8 border border-[#875A7B] rounded text-[#875A7B] hover:bg-[#875A7B]/5 transition font-medium">Save &amp; New</button>
               <button onClick={() => handleSave(false)} disabled={saving}

@@ -62,6 +62,12 @@ export default function PurchaseFormBody({ form, set, setForm, c, readOnly = fal
         </FSelect>
       </div>
 
+      {/* Comments: shown at the top of the purchase page once saved */}
+      <div className="col-span-full">
+        <FieldLabel>Comments</FieldLabel>
+        <FTextarea value={form.comments} onChange={set('comments')} placeholder="Comments about this purchase — shown at the top of the purchase page…" rows={5} readOnly={readOnly} />
+      </div>
+
       {/* ── SELLER & BROKER ───────────────────────────────────── */}
       <SectionDivider title="Seller &amp; Broker" />
 
@@ -73,8 +79,8 @@ export default function PurchaseFormBody({ form, set, setForm, c, readOnly = fal
       <div>
         <FieldLabel>Purchase Broker Name</FieldLabel>
         {readOnly ? (
-          <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-700">
-            {form.purchase_broker_name || <span className="text-gray-300">—</span>}
+          <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">
+            {form.purchase_broker_name || <span className="text-gray-900">—</span>}
           </div>
         ) : (
           <>
@@ -96,8 +102,8 @@ export default function PurchaseFormBody({ form, set, setForm, c, readOnly = fal
       <div>
         <FieldLabel>Sell Broker Name</FieldLabel>
         {readOnly ? (
-          <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-700">
-            {form.sell_broker_name || <span className="text-gray-300">—</span>}
+          <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">
+            {form.sell_broker_name || <span className="text-gray-900">—</span>}
           </div>
         ) : (
           <>
@@ -186,7 +192,7 @@ export default function PurchaseFormBody({ form, set, setForm, c, readOnly = fal
             disabled={readOnly}
             className="w-4 h-4 rounded border-gray-300 accent-[#875A7B]"
           />
-          <span className="text-sm font-medium text-gray-700">Pay Remaining in Installments</span>
+          <span className="text-sm font-medium text-gray-900">Pay Remaining in Installments</span>
         </label>
       </div>
 
@@ -275,7 +281,7 @@ export default function PurchaseFormBody({ form, set, setForm, c, readOnly = fal
             disabled={readOnly}
             className="w-4 h-4 rounded border-gray-300 accent-emerald-600"
           />
-          <span className={`text-sm font-semibold ${form.registration_completed ? 'text-emerald-700' : 'text-gray-500'}`}>
+          <span className={`text-sm font-semibold ${form.registration_completed ? 'text-emerald-700' : 'text-gray-900'}`}>
             Registration Completed
           </span>
         </label>
@@ -287,7 +293,7 @@ export default function PurchaseFormBody({ form, set, setForm, c, readOnly = fal
             disabled={readOnly}
             className="w-4 h-4 rounded border-gray-300 accent-blue-600"
           />
-          <span className={`text-sm font-semibold ${form.attorney_completed ? 'text-blue-700' : 'text-gray-500'}`}>
+          <span className={`text-sm font-semibold ${form.attorney_completed ? 'text-blue-700' : 'text-gray-900'}`}>
             Attorney Completed
           </span>
         </label>
@@ -299,7 +305,7 @@ export default function PurchaseFormBody({ form, set, setForm, c, readOnly = fal
             disabled={readOnly}
             className="w-4 h-4 rounded border-gray-300 accent-violet-600"
           />
-          <span className={`text-sm font-semibold ${form.full_final_completed ? 'text-violet-700' : 'text-gray-500'}`}>
+          <span className={`text-sm font-semibold ${form.full_final_completed ? 'text-violet-700' : 'text-gray-900'}`}>
             Full and Final Completed
           </span>
         </label>

@@ -8,18 +8,19 @@ import usePermissions from '@/lib/usePermissions';
 import { apiGet, apiPut, apiDelete, apiPost, apiPatch } from '@/lib/api';
 import { EMPTY, computed, getStageIndex, StatusPipeline, TYPE_RING, fmtINR, fmtNum, BrokerPicker } from '../_components/shared';
 import DocumentsPanel from '../../_components/DocumentsPanel';
+import optionLabel from '@/lib/optionLabel';
 
 const TYPE_MAP = { PLOT: 'Plot', LAND: 'Land', SHOP: 'Shop', SCO: 'S.C.O', FLAT: 'Flat', HOUSE: 'House' };
 
 // ── Inline field atoms ─────────────────────────────────────────────────────────
 function Label({ children }) {
-  return <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{children}</p>;
+  return <p className="text-[10px] font-bold text-gray-900 uppercase tracking-widest mb-1">{children}</p>;
 }
 function Val({ children, mono }) {
   const v = (children === 'null' || children === null || children === undefined || children === '') ? null : children;
   return (
     <p className={`text-sm font-medium text-gray-800 ${mono ? 'font-mono' : ''}`}>
-      {v || <span className="text-gray-300 font-normal">—</span>}
+      {v || <span className="text-gray-900 font-normal">—</span>}
     </p>
   );
 }
@@ -44,7 +45,7 @@ function FSelect({ label, value, onChange, readOnly, children }) {
     <div>
       <Label>{label}</Label>
       {readOnly
-        ? <Val>{value}</Val>
+        ? <Val>{optionLabel(children, value)}</Val>
         : <select value={value} onChange={onChange}
             className="w-full border border-gray-200 rounded px-3 py-1.5 text-sm text-gray-800 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition">
             {children}
@@ -57,7 +58,7 @@ function FTextarea({ label, value, onChange, placeholder, rows = 2, readOnly }) 
     <div>
       <Label>{label}</Label>
       {readOnly
-        ? <p className="text-sm text-gray-800 font-medium whitespace-pre-wrap min-h-[1.5rem]">{(value && value !== 'null') ? value : <span className="text-gray-300">—</span>}</p>
+        ? <p className="text-sm text-gray-800 font-medium whitespace-pre-wrap min-h-[1.5rem]">{(value && value !== 'null') ? value : <span className="text-gray-900">—</span>}</p>
         : <textarea value={value ?? ''} onChange={onChange} placeholder={placeholder} rows={rows}
             className="w-full border border-gray-200 rounded px-3 py-1.5 text-sm text-gray-800 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition resize-y placeholder:text-gray-300" />}
     </div>
@@ -68,7 +69,7 @@ function Card({ title, children, action }) {
     <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
       {title && (
         <div className="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
-          <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">{title}</p>
+          <p className="text-xs font-bold text-gray-900 uppercase tracking-widest">{title}</p>
           {action}
         </div>
       )}
@@ -107,10 +108,10 @@ function InstCard({ n, label, form, editing, setF, onViewDetail }) {
     return (
       <div className={`rounded-xl border-2 p-4 space-y-3 transition ${pd ? 'border-emerald-300 bg-emerald-50' : 'border-gray-200 bg-white'}`}>
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-gray-500 uppercase tracking-wide">{label}</span>
+          <span className="text-xs font-bold text-gray-900 uppercase tracking-wide">{label}</span>
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input type="checkbox" checked={pd} onChange={e => setF(`inst_${n}_paid`, e.target.checked)} className="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
-            <span className={`text-xs font-semibold ${pd ? 'text-emerald-700' : 'text-gray-400'}`}>Paid</span>
+            <span className={`text-xs font-semibold ${pd ? 'text-emerald-700' : 'text-gray-900'}`}>Paid</span>
           </label>
         </div>
         <input type="number" value={amt} onChange={e => setF(`inst_${n}_amount`, e.target.value)} placeholder="Amount ₹"
@@ -126,7 +127,7 @@ function InstCard({ n, label, form, editing, setF, onViewDetail }) {
   return (
     <div className={`rounded-xl border-2 p-4 ${cardCls} ${onViewDetail ? 'cursor-pointer hover:shadow-sm transition' : ''}`} onClick={() => onViewDetail?.(n)}>
       <div className="flex items-start justify-between mb-3">
-        <span className={`text-xs font-bold uppercase tracking-wide ${pd ? 'text-emerald-600' : hasData ? 'text-amber-600' : 'text-gray-300'}`}>{label}</span>
+        <span className={`text-xs font-bold uppercase tracking-wide ${pd ? 'text-emerald-600' : hasData ? 'text-amber-600' : 'text-gray-900'}`}>{label}</span>
         {pd ? (
           <span className="flex items-center gap-0.5 text-[10px] font-bold text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-full">
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7"/></svg>Paid
@@ -138,8 +139,8 @@ function InstCard({ n, label, form, editing, setF, onViewDetail }) {
       <p className={`text-base font-bold leading-tight ${pd ? 'text-emerald-700' : hasData ? 'text-gray-800' : 'text-gray-200'}`}>
         {amt ? `₹${Number(amt).toLocaleString('en-IN')}` : <span className="text-sm font-normal text-gray-200">—</span>}
       </p>
-      {dt && <p className={`text-xs mt-1.5 ${pd ? 'text-emerald-500' : 'text-gray-400'}`}>{fmtDate(dt)}</p>}
-      {pay && <p className="text-xs mt-1 text-gray-500 truncate" title={pay}>{pay}</p>}
+      {dt && <p className={`text-xs mt-1.5 ${pd ? 'text-emerald-500' : 'text-gray-900'}`}>{fmtDate(dt)}</p>}
+      {pay && <p className="text-xs mt-1 text-gray-900 truncate" title={pay}>{pay}</p>}
     </div>
   );
 }
@@ -155,7 +156,7 @@ function InstDetailModal({ n, label, form, onClose }) {
     ? <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Paid</span>
     : amt
       ? <span className="text-[10px] font-bold text-amber-600 bg-amber-100 px-2 py-0.5 rounded-full">Due</span>
-      : <span className="text-[10px] font-bold text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">Not Set</span>;
+      : <span className="text-[10px] font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded-full">Not Set</span>;
 
   useEffect(() => {
     const onKey = e => { if (e.key === 'Escape') onClose(); };
@@ -173,22 +174,22 @@ function InstDetailModal({ n, label, form, onClose }) {
             <h3 className="text-sm font-bold text-gray-800">{label}</h3>
             {statusBadge}
           </div>
-          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 text-lg">✕</button>
+          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-900 text-lg">✕</button>
         </div>
 
         <div className="px-5 py-4 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-500">Amount</span>
+            <span className="text-xs text-gray-900">Amount</span>
             <span className="text-sm font-bold text-gray-900">{amt ? `₹${Number(amt).toLocaleString('en-IN')}` : '—'}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-500">Due Date</span>
-            <span className="text-sm text-gray-700">{dt ? fmtDate(dt) : '—'}</span>
+            <span className="text-xs text-gray-900">Due Date</span>
+            <span className="text-sm text-gray-900">{dt ? fmtDate(dt) : '—'}</span>
           </div>
           {pay && (
             <div className="flex items-start justify-between gap-4">
-              <span className="text-xs text-gray-500 shrink-0">Payment Details</span>
-              <span className="text-xs text-gray-700 text-right whitespace-pre-wrap">{pay}</span>
+              <span className="text-xs text-gray-900 shrink-0">Payment Details</span>
+              <span className="text-xs text-gray-900 text-right whitespace-pre-wrap">{pay}</span>
             </div>
           )}
           {pd && (
@@ -200,7 +201,7 @@ function InstDetailModal({ n, label, form, onClose }) {
         </div>
 
         <div className="px-5 pb-4">
-          <button onClick={onClose} className="w-full h-9 text-sm border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 font-medium">Close</button>
+          <button onClick={onClose} className="w-full h-9 text-sm border border-gray-200 rounded-xl text-gray-900 hover:bg-gray-50 font-medium">Close</button>
         </div>
       </div>
     </div>
@@ -270,12 +271,12 @@ function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange }) {
   return (
     <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
       <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-        <p className="text-sm font-bold text-gray-600 uppercase tracking-widest">Installment Schedule</p>
+        <p className="text-sm font-bold text-gray-900 uppercase tracking-widest">Installment Schedule</p>
         {canEdit && (
           editing ? (
             <div className="flex flex-col items-end gap-1.5">
               <div className="flex gap-2">
-                <button onClick={() => { load(); setEditing(false); setSaveError(''); }} className="h-8 px-4 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50">Discard</button>
+                <button onClick={() => { load(); setEditing(false); setSaveError(''); }} className="h-8 px-4 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">Discard</button>
                 <button onClick={handleSave} disabled={saving} className="h-8 px-5 text-sm rounded-lg text-white font-semibold" style={{ backgroundColor: '#875A7B' }}>
                   {saving ? 'Saving…' : 'Save'}
                 </button>
@@ -302,7 +303,7 @@ function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange }) {
               bg: remaining > 0 ? 'bg-red-50' : 'bg-emerald-50', bd: remaining > 0 ? 'border-red-100' : 'border-emerald-100' },
           ].map(({ l, v, c, bg, bd }) => (
             <div key={l} className={`${bg} border ${bd} rounded-xl p-4`}>
-              <p className="text-xs text-gray-400 uppercase tracking-wide mb-1.5">{l}</p>
+              <p className="text-xs text-gray-900 uppercase tracking-wide mb-1.5">{l}</p>
               <p className={`text-lg font-bold ${c}`}>{v}</p>
             </div>
           ))}
@@ -311,14 +312,14 @@ function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange }) {
         <div className="flex justify-end">
           <div className="sm:w-52 bg-gray-50 border border-gray-100 rounded-xl px-5 py-3.5 flex flex-col justify-center">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs text-gray-400 uppercase tracking-wide">Progress</span>
+              <span className="text-xs text-gray-900 uppercase tracking-wide">Progress</span>
               <span className="text-sm font-bold text-[#875A7B]">{paidCount}/{filledCount || 24}</span>
             </div>
             <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
               <div className="h-full bg-emerald-500 rounded-full transition-all duration-500"
                 style={{ width: `${filledCount ? Math.round((paidCount / filledCount) * 100) : 0}%` }} />
             </div>
-            <p className="text-xs text-gray-400 mt-1.5">{paidCount} paid of {filledCount} set</p>
+            <p className="text-xs text-gray-900 mt-1.5">{paidCount} paid of {filledCount} set</p>
           </div>
         </div>
         {/* 24-slot grid — 4 columns max so cards breathe */}
@@ -345,7 +346,7 @@ function ArchiveModal({ open, onClose, onConfirm, archiving }) {
       <div className="fixed inset-0 bg-black/40" onClick={onClose} />
       <div className="relative bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm mx-4">
         <h3 className="text-base font-semibold text-gray-900 mb-1">Archive this purchase?</h3>
-        <p className="text-sm text-gray-500 mb-5">This purchase will be hidden from the list. Only a super admin can restore it.</p>
+        <p className="text-sm text-gray-900 mb-5">This purchase will be hidden from the list. Only a super admin can restore it.</p>
         <div className="flex justify-end gap-2">
           <button onClick={onClose} className="btn-secondary text-sm">Cancel</button>
           <button onClick={onConfirm} disabled={archiving} className="px-4 h-8 text-sm rounded-lg text-white bg-amber-500 hover:bg-amber-600 min-w-[90px]">
@@ -368,10 +369,10 @@ function DeleteModal({ open, onClose, onConfirm, deleting }) {
           <svg className="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
         </div>
         <h3 className="text-base font-semibold text-gray-900 mb-1">Delete this purchase?</h3>
-        <p className="text-sm text-gray-500 mb-2">This purchase record and all linked inventory units will be permanently deleted.</p>
+        <p className="text-sm text-gray-900 mb-2">This purchase record and all linked inventory units will be permanently deleted.</p>
         <p className="text-sm font-medium text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2 mb-5">This action cannot be undone — deleted data cannot be recovered.</p>
         <div className="flex gap-2">
-          <button onClick={onClose} className="flex-1 h-9 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 font-medium">Cancel</button>
+          <button onClick={onClose} className="flex-1 h-9 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 font-medium">Cancel</button>
           <button onClick={onConfirm} disabled={deleting} className="flex-1 h-9 text-sm rounded-lg text-white bg-red-500 hover:bg-red-600 font-semibold transition disabled:opacity-60 min-w-[90px]">
             {deleting ? 'Deleting…' : 'Yes, Delete'}
           </button>
@@ -392,13 +393,13 @@ function DeleteUnitModal({ open, onClose, onConfirm, deleting, unitData }) {
           <svg className="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
         </div>
         <h3 className="text-base font-semibold text-gray-900 mb-1">Delete inventory unit?</h3>
-        <p className="text-sm text-gray-500 mb-2">
+        <p className="text-sm text-gray-900 mb-2">
           <span className="font-mono font-semibold text-[#875A7B]">{unitData?.inventory_code || `INV-${String(unitData?.id || '').padStart(4,'0')}`}</span>
           {unitData?.plot_no ? ` · Plot ${unitData.plot_no}` : ''} will be permanently deleted.
         </p>
         <p className="text-sm font-medium text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2 mb-5">This action cannot be undone — deleted data cannot be recovered.</p>
         <div className="flex gap-2">
-          <button onClick={onClose} className="flex-1 h-9 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 font-medium">Cancel</button>
+          <button onClick={onClose} className="flex-1 h-9 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 font-medium">Cancel</button>
           <button onClick={onConfirm} disabled={deleting} className="flex-1 h-9 text-sm rounded-lg text-white bg-red-500 hover:bg-red-600 font-semibold transition disabled:opacity-60 min-w-[90px]">
             {deleting ? 'Deleting…' : 'Yes, Delete'}
           </button>
@@ -411,6 +412,7 @@ function DeleteUnitModal({ open, onClose, onConfirm, deleting, unitData }) {
 // ── Add Unit modal (inline, no navigation) ────────────────────────────────────
 const AREA_UNITS = ['gaj', 'acres', 'bigha'];
 const UNIT_TYPES = ['PLOT', 'SHOP', 'LAND', 'FLAT', 'PLOT_WIRE', 'SHOP_WIRE', 'HOUSE'];
+const UNIT_TYPE_LABEL = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', HOUSE: 'House' };
 
 function AddUnitModal({ open, onClose, purchase, inventory = [], onCreated, onCreatedAndNext }) {
   const UNIT_EMPTY = { type: 'PLOT', sl_no: '', location: '', plot_no: '', facing: '', front_area: '', front_area_details: '', back_area: '', back_area_details: '', rate: '' };
@@ -492,12 +494,12 @@ function AddUnitModal({ open, onClose, purchase, inventory = [], onCreated, onCr
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
           <div>
             <h2 className="text-base font-bold text-gray-900">Add Inventory Unit</h2>
-            <p className="text-xs text-gray-400 mt-0.5">
+            <p className="text-xs text-gray-900 mt-0.5">
               Linked to <span className="font-semibold text-[#875A7B]">{purchase?.purchase_code}</span>
               {purchase?.location ? ` · ${purchase.location}` : ''}
             </p>
           </div>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 transition">
+          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-900 hover:bg-gray-100 transition">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
@@ -509,10 +511,10 @@ function AddUnitModal({ open, onClose, purchase, inventory = [], onCreated, onCr
           {totalArea > 0 && (
             <div className={`rounded-lg border px-4 py-2.5 ${(remainingArea <= 0 || areaMismatch) ? 'bg-red-50 border-red-200' : 'bg-[#875A7B]/5 border-[#875A7B]/20'}`}>
               <div className="flex items-center gap-6">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Area</span>
-                <span className="text-xs text-gray-500">Total <span className="font-bold text-gray-700">{totalArea} {areaUnit}</span></span>
-                {!isSingle && <span className="text-xs text-gray-500">Used <span className="font-bold text-amber-600">{usedArea} {areaUnit}</span></span>}
-                {!isSingle && <span className="text-xs text-gray-500">Remaining <span className={`font-bold ${remainingArea <= 0 ? 'text-red-600' : 'text-emerald-600'}`}>{remainingArea} {areaUnit}</span></span>}
+                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-900">Area</span>
+                <span className="text-xs text-gray-900">Total <span className="font-bold text-gray-900">{totalArea} {areaUnit}</span></span>
+                {!isSingle && <span className="text-xs text-gray-900">Used <span className="font-bold text-amber-600">{usedArea} {areaUnit}</span></span>}
+                {!isSingle && <span className="text-xs text-gray-900">Remaining <span className={`font-bold ${remainingArea <= 0 ? 'text-red-600' : 'text-emerald-600'}`}>{remainingArea} {areaUnit}</span></span>}
                 {isSingle && enteredArea > 0 && (
                   <span className={`text-xs font-semibold ${areaMismatch ? 'text-red-600' : 'text-emerald-600'}`}>
                     Entered: {enteredArea} {areaUnit} {areaMismatch ? '— must equal total' : '✓'}
@@ -540,36 +542,36 @@ function AddUnitModal({ open, onClose, purchase, inventory = [], onCreated, onCr
           <div className="grid grid-cols-6 gap-5">
             {/* Row 1: identifiers */}
             <div className="col-span-1">
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5">Type</label>
+              <label className="block text-xs font-semibold text-gray-900 mb-1.5">Type</label>
               <select value={unit.type} onChange={set('type')}
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition">
-                {UNIT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                {UNIT_TYPES.map(t => <option key={t} value={t}>{UNIT_TYPE_LABEL[t] || t}</option>)}
               </select>
             </div>
             <div className="col-span-2">
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5">Plot No</label>
+              <label className="block text-xs font-semibold text-gray-900 mb-1.5">Plot No</label>
               <input type="text" value={unit.plot_no} onChange={set('plot_no')} placeholder="e.g. P-01"
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition placeholder:text-gray-300" />
             </div>
             <div className="col-span-1">
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5">SL No</label>
+              <label className="block text-xs font-semibold text-gray-900 mb-1.5">SL No</label>
               <input type="text" value={unit.sl_no} onChange={set('sl_no')} placeholder="Survey / Serial no"
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition placeholder:text-gray-300" />
             </div>
             <div className="col-span-2">
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5">Location</label>
+              <label className="block text-xs font-semibold text-gray-900 mb-1.5">Location</label>
               <input type="text" value={unit.location} onChange={set('location')} placeholder="Location / area"
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition placeholder:text-gray-300" />
             </div>
 
             {/* Row 2: area measurement */}
             <div className="col-span-3">
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5">Front Area</label>
+              <label className="block text-xs font-semibold text-gray-900 mb-1.5">Front Area</label>
               <input type="number" value={unit.front_area} onChange={set('front_area')} placeholder="0"
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition placeholder:text-gray-300" />
             </div>
             <div className="col-span-3">
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5">Back Area</label>
+              <label className="block text-xs font-semibold text-gray-900 mb-1.5">Back Area</label>
               <input type="number" value={unit.back_area} onChange={set('back_area')} placeholder="0"
                 className={`w-full border rounded-lg px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none transition placeholder:text-gray-300 ${areaExceeds ? 'border-red-400 focus:border-red-400 ring-1 ring-red-200' : 'border-gray-200 focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30'}`} />
             </div>
@@ -577,31 +579,31 @@ function AddUnitModal({ open, onClose, purchase, inventory = [], onCreated, onCr
             {/* Row 3: rate + computed total + facing + date — 4 equal columns */}
             <div className="col-span-full grid grid-cols-4 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-1.5">
+                <label className="block text-xs font-semibold text-gray-900 mb-1.5">
                   Plot Rate (₹ per {unit.front_area_details || 'unit'}) <span className="text-red-500">*</span>
-                  {purchase?.rate && <span className="ml-1 text-gray-400 font-normal">— purchase: ₹{Number(purchase.rate).toLocaleString('en-IN')}</span>}
+                  {purchase?.rate && <span className="ml-1 text-gray-900 font-normal">— purchase: ₹{Number(purchase.rate).toLocaleString('en-IN')}</span>}
                 </label>
                 <input type="number" value={unit.rate} onChange={set('rate')} placeholder={purchase?.rate ? String(purchase.rate) : '0'}
                   className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition placeholder:text-gray-300" />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-1.5">
+                <label className="block text-xs font-semibold text-gray-900 mb-1.5">
                   Total Area
-                  {remainingArea > 0 && <span className="ml-1 text-gray-400 font-normal">(rem: {remainingArea} {areaUnit})</span>}
+                  {remainingArea > 0 && <span className="ml-1 text-gray-900 font-normal">(rem: {remainingArea} {areaUnit})</span>}
                 </label>
-                <div className={`w-full border rounded-lg px-3 py-2 text-sm font-semibold ${areaExceeds ? 'border-red-300 bg-red-50 text-red-600' : 'border-gray-100 bg-gray-50 text-gray-600'}`}>
-                  {enteredArea > 0 ? `${enteredArea} ${unit.front_area_details || ''}` : <span className="font-normal text-gray-300">Front × Back ÷ 9</span>}
+                <div className={`w-full border rounded-lg px-3 py-2 text-sm font-semibold ${areaExceeds ? 'border-red-300 bg-red-50 text-red-600' : 'border-gray-100 bg-gray-50 text-gray-900'}`}>
+                  {enteredArea > 0 ? `${enteredArea} ${unit.front_area_details || ''}` : <span className="font-normal text-gray-900">Front × Back ÷ 9</span>}
                 </div>
                 {areaExceeds && <p className="text-xs text-red-500 mt-1">Exceeds by {(enteredArea - remainingArea).toFixed(4)}</p>}
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-1.5">Facing</label>
+                <label className="block text-xs font-semibold text-gray-900 mb-1.5">Facing</label>
                 <input type="text" value={unit.facing} onChange={set('facing')} placeholder="e.g. North Facing"
                   className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition placeholder:text-gray-300" />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-1.5">Created Date</label>
-                <div className="w-full border border-gray-100 rounded-lg px-3 py-2 text-sm text-gray-500 bg-gray-50">
+                <label className="block text-xs font-semibold text-gray-900 mb-1.5">Created Date</label>
+                <div className="w-full border border-gray-100 rounded-lg px-3 py-2 text-sm text-gray-900 bg-gray-50">
                   {new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                 </div>
               </div>
@@ -612,7 +614,7 @@ function AddUnitModal({ open, onClose, purchase, inventory = [], onCreated, onCr
         {/* Footer */}
         <div className="px-6 py-4 border-t border-gray-100 flex items-center justify-end gap-3 bg-gray-50/60">
           <button onClick={onClose} disabled={saving}
-            className="text-sm px-4 h-8 border border-gray-200 rounded-lg text-gray-600 hover:bg-white transition disabled:opacity-50">Cancel</button>
+            className="text-sm px-4 h-8 border border-gray-200 rounded-lg text-gray-900 hover:bg-white transition disabled:opacity-50">Cancel</button>
           {!isSingle && (
             <button onClick={handleSaveAndNext} disabled={saving || areaExceeds || remainingArea <= 0}
               className="text-sm px-5 h-8 rounded-lg font-semibold border-2 transition disabled:opacity-50 hover:bg-[#875A7B]/5"
@@ -692,12 +694,12 @@ function EditUnitModal({ open, onClose, purchase, inventory = [], unitData, onSa
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
           <div>
             <h2 className="text-base font-bold text-gray-900">Edit Inventory Unit</h2>
-            <p className="text-xs text-gray-400 mt-0.5">
+            <p className="text-xs text-gray-900 mt-0.5">
               <span className="font-semibold text-[#875A7B]">{unitData?.inventory_code || `INV-${String(unitData?.id || '').padStart(4,'0')}`}</span>
               {unitData?.plot_no ? ` · Plot ${unitData.plot_no}` : ''}
             </p>
           </div>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 transition">
+          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-900 hover:bg-gray-100 transition">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
@@ -709,10 +711,10 @@ function EditUnitModal({ open, onClose, purchase, inventory = [], unitData, onSa
           {totalArea > 0 && (
             <div className={`rounded-lg border px-4 py-2.5 ${remainingArea <= 0 ? 'bg-red-50 border-red-200' : 'bg-[#875A7B]/5 border-[#875A7B]/20'}`}>
               <div className="flex items-center gap-6">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Area</span>
-                <span className="text-xs text-gray-500">Total <span className="font-bold text-gray-700">{totalArea} {areaUnit}</span></span>
-                <span className="text-xs text-gray-500">Used <span className="font-bold text-amber-600">{usedArea} {areaUnit}</span></span>
-                <span className="text-xs text-gray-500">Remaining <span className={`font-bold ${remainingArea <= 0 ? 'text-red-600' : 'text-emerald-600'}`}>{remainingArea} {areaUnit}</span></span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-900">Area</span>
+                <span className="text-xs text-gray-900">Total <span className="font-bold text-gray-900">{totalArea} {areaUnit}</span></span>
+                <span className="text-xs text-gray-900">Used <span className="font-bold text-amber-600">{usedArea} {areaUnit}</span></span>
+                <span className="text-xs text-gray-900">Remaining <span className={`font-bold ${remainingArea <= 0 ? 'text-red-600' : 'text-emerald-600'}`}>{remainingArea} {areaUnit}</span></span>
                 {remainingArea > 0 && enteredArea > 0 && (
                   <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
                     <div className={`h-full rounded-full transition-all ${areaExceeds ? 'bg-red-500' : 'bg-emerald-500'}`}
@@ -733,31 +735,31 @@ function EditUnitModal({ open, onClose, purchase, inventory = [], unitData, onSa
           <div className="grid grid-cols-6 gap-5">
             {/* Row 1 */}
             <div className="col-span-1">
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5">Type</label>
+              <label className="block text-xs font-semibold text-gray-900 mb-1.5">Type</label>
               <select value={unit.type} onChange={set('type')} className={inputCls}>
-                {UNIT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                {UNIT_TYPES.map(t => <option key={t} value={t}>{UNIT_TYPE_LABEL[t] || t}</option>)}
               </select>
             </div>
             <div className="col-span-2">
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5">Plot No</label>
+              <label className="block text-xs font-semibold text-gray-900 mb-1.5">Plot No</label>
               <input type="text" value={unit.plot_no} onChange={set('plot_no')} placeholder="e.g. P-01" className={inputCls} />
             </div>
             <div className="col-span-1">
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5">SL No</label>
+              <label className="block text-xs font-semibold text-gray-900 mb-1.5">SL No</label>
               <input type="text" value={unit.sl_no} onChange={set('sl_no')} placeholder="Survey / Serial no" className={inputCls} />
             </div>
             <div className="col-span-2">
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5">Location</label>
+              <label className="block text-xs font-semibold text-gray-900 mb-1.5">Location</label>
               <input type="text" value={unit.location} onChange={set('location')} placeholder="Location / area" className={inputCls} />
             </div>
 
             {/* Row 2 */}
             <div className="col-span-3">
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5">Front Area</label>
+              <label className="block text-xs font-semibold text-gray-900 mb-1.5">Front Area</label>
               <input type="number" value={unit.front_area} onChange={set('front_area')} placeholder="0" className={inputCls} />
             </div>
             <div className="col-span-3">
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5">Back Area</label>
+              <label className="block text-xs font-semibold text-gray-900 mb-1.5">Back Area</label>
               <input type="number" value={unit.back_area} onChange={set('back_area')} placeholder="0"
                 className={`w-full border rounded-lg px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none transition placeholder:text-gray-300 ${areaExceeds ? 'border-red-400 focus:border-red-400 ring-1 ring-red-200' : 'border-gray-200 focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30'}`} />
             </div>
@@ -765,28 +767,28 @@ function EditUnitModal({ open, onClose, purchase, inventory = [], unitData, onSa
             {/* Row 3 — 4 equal columns */}
             <div className="col-span-full grid grid-cols-4 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-1.5">
+                <label className="block text-xs font-semibold text-gray-900 mb-1.5">
                   Plot Rate (₹ per {unit.front_area_details || 'unit'})
-                  {purchase?.rate && <span className="ml-1 text-gray-400 font-normal">— purchase: ₹{Number(purchase.rate).toLocaleString('en-IN')}</span>}
+                  {purchase?.rate && <span className="ml-1 text-gray-900 font-normal">— purchase: ₹{Number(purchase.rate).toLocaleString('en-IN')}</span>}
                 </label>
                 <input type="number" value={unit.rate} onChange={set('rate')} placeholder={purchase?.rate ? String(purchase.rate) : '0'} className={inputCls} />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-1.5">
+                <label className="block text-xs font-semibold text-gray-900 mb-1.5">
                   Total Area
-                  {remainingArea > 0 && <span className="ml-1 text-gray-400 font-normal">(rem: {remainingArea} {areaUnit})</span>}
+                  {remainingArea > 0 && <span className="ml-1 text-gray-900 font-normal">(rem: {remainingArea} {areaUnit})</span>}
                 </label>
-                <div className={`w-full border rounded-lg px-3 py-2 text-sm font-semibold ${areaExceeds ? 'border-red-300 bg-red-50 text-red-600' : 'border-gray-100 bg-gray-50 text-gray-600'}`}>
-                  {enteredArea > 0 ? `${enteredArea} ${unit.front_area_details || ''}` : <span className="font-normal text-gray-300">Front × Back ÷ 9</span>}
+                <div className={`w-full border rounded-lg px-3 py-2 text-sm font-semibold ${areaExceeds ? 'border-red-300 bg-red-50 text-red-600' : 'border-gray-100 bg-gray-50 text-gray-900'}`}>
+                  {enteredArea > 0 ? `${enteredArea} ${unit.front_area_details || ''}` : <span className="font-normal text-gray-900">Front × Back ÷ 9</span>}
                 </div>
                 {areaExceeds && <p className="text-xs text-red-500 mt-1">Exceeds by {(enteredArea - remainingArea).toFixed(4)}</p>}
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-1.5">Facing</label>
+                <label className="block text-xs font-semibold text-gray-900 mb-1.5">Facing</label>
                 <input type="text" value={unit.facing} onChange={set('facing')} placeholder="e.g. North Facing" className={inputCls} />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-1.5">Inventory Code</label>
+                <label className="block text-xs font-semibold text-gray-900 mb-1.5">Inventory Code</label>
                 <div className="w-full border border-gray-100 rounded-lg px-3 py-2 text-sm text-[#875A7B] font-mono font-semibold bg-gray-50">
                   {unitData?.inventory_code || '—'}
                 </div>
@@ -798,7 +800,7 @@ function EditUnitModal({ open, onClose, purchase, inventory = [], unitData, onSa
         {/* Footer */}
         <div className="px-6 py-4 border-t border-gray-100 flex items-center justify-end gap-3 bg-gray-50/60">
           <button onClick={onClose} disabled={saving}
-            className="text-sm px-4 h-8 border border-gray-200 rounded-lg text-gray-600 hover:bg-white transition disabled:opacity-50">Cancel</button>
+            className="text-sm px-4 h-8 border border-gray-200 rounded-lg text-gray-900 hover:bg-white transition disabled:opacity-50">Cancel</button>
           <button onClick={handleSave} disabled={saving || areaExceeds}
             className="text-sm px-6 h-8 rounded-lg text-white font-semibold transition disabled:opacity-50" style={{ backgroundColor: '#875A7B' }}>
             {saving ? 'Saving…' : 'Save Changes'}
@@ -917,12 +919,13 @@ ${inventory&&inventory.length>0?`
     ${inventory.map(u=>{const fa=parseFloat(u.front_area)||0,ba=parseFloat(u.back_area)||0;const area=fa&&ba?`${parseFloat((fa*(ba/9)).toFixed(4))} ${u.front_area_details||''}`.trim():(u.area?`${u.area} ${u.area_unit||''}`.trim():'—');return`<tr><td style="padding:5px 10px;border-bottom:1px solid #f3f4f6;font-family:monospace;font-weight:600;color:${purple};">${u.inventory_code||`INV-${String(u.id).padStart(4,'0')}`}</td><td style="padding:5px 10px;border-bottom:1px solid #f3f4f6;">${sv(u.plot_no)}</td><td style="padding:5px 10px;border-bottom:1px solid #f3f4f6;">${u.type||'—'}</td><td style="padding:5px 10px;border-bottom:1px solid #f3f4f6;text-align:right;">${area}</td><td style="padding:5px 10px;border-bottom:1px solid #f3f4f6;text-align:right;font-family:monospace;">${u.rate?`&#8377;${Number(u.rate).toLocaleString('en-IN')}`:'—'}</td><td style="padding:5px 10px;border-bottom:1px solid #f3f4f6;">${u.status||'—'}</td></tr>`;}).join('')}
   </table>
 </div>`:''}
-${(form.other_details||form.advance_payment_details||form.instalment_details||form.registration_details)?`
+${(form.comments||form.other_details||form.advance_payment_details||form.instalment_details||form.registration_details)?`
 <div style="margin-bottom:14px;">${secTitle('Notes & Details')}
   <div style="border:1px solid #e5e7eb;border-top:none;padding:10px;font-size:11px;color:#374151;line-height:1.7;">
     ${form.advance_payment_details?`<p><strong>Advance Details:</strong> ${sv(form.advance_payment_details)}</p>`:''}
     ${form.instalment_details?`<p><strong>Instalment Details:</strong> ${sv(form.instalment_details)}</p>`:''}
     ${form.registration_details?`<p><strong>Registration Details:</strong> ${sv(form.registration_details)}</p>`:''}
+    ${form.comments?`<p><strong>Comments:</strong> ${sv(form.comments)}</p>`:''}
     ${form.other_details?`<p><strong>Other:</strong> ${sv(form.other_details)}</p>`:''}
   </div>
 </div>`:''}
@@ -1099,18 +1102,18 @@ export default function PurchaseRecordPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm mx-4 p-6">
             <h2 className="text-base font-semibold text-gray-800 mb-1">PDF Options</h2>
-            <p className="text-xs text-gray-500 mb-4">Choose which sections to include in the PDF.</p>
+            <p className="text-xs text-gray-900 mb-4">Choose which sections to include in the PDF.</p>
             <div className="space-y-3 mb-6">
               <label className="flex items-center gap-3 cursor-pointer select-none">
                 <input type="checkbox" className="w-4 h-4 rounded accent-[#875A7B]"
                   checked={pdfOpts.costBreakdown}
                   onChange={e => setPdfOpts(p => ({ ...p, costBreakdown: e.target.checked }))} />
-                <span className="text-sm text-gray-700">Cost Breakdown <span className="text-gray-400 text-xs">(Brokerage, Extra Expenses, Registration Charges, Extra Income)</span></span>
+                <span className="text-sm text-gray-900">Cost Breakdown <span className="text-gray-900 text-xs">(Brokerage, Extra Expenses, Registration Charges, Extra Income)</span></span>
               </label>
             </div>
             <div className="flex gap-2 justify-end">
               <button onClick={() => setShowPdfModal(false)}
-                className="px-4 py-2 text-sm rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition">
+                className="px-4 py-2 text-sm rounded-lg border border-gray-200 text-gray-900 hover:bg-gray-50 transition">
                 Cancel
               </button>
               <button onClick={() => doExportPDF(pdfOpts)}
@@ -1127,7 +1130,7 @@ export default function PurchaseRecordPage() {
         <div className="flex items-center gap-3 px-5 py-2.5 flex-wrap">
           <nav className="flex items-center gap-1 text-sm flex-1 min-w-0">
             <Link href="/dashboard/purchases" className="text-[#875A7B] hover:text-[#6d4a63] font-medium transition shrink-0">Purchases</Link>
-            <svg className="w-4 h-4 text-gray-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+            <svg className="w-4 h-4 text-gray-900 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
             {form.purchase_code && (
               <span className="font-mono text-xs font-bold text-[#875A7B] bg-[#875A7B]/10 px-2 py-0.5 rounded shrink-0 mr-1">{form.purchase_code}</span>
             )}
@@ -1146,7 +1149,7 @@ export default function PurchaseRecordPage() {
             {editing ? (
               <>
                 <button onClick={handleDiscard} disabled={saving}
-                  className="h-8 px-4 text-sm border border-gray-200 rounded text-gray-600 hover:bg-gray-50 transition disabled:opacity-50">Discard</button>
+                  className="h-8 px-4 text-sm border border-gray-200 rounded text-gray-900 hover:bg-gray-50 transition disabled:opacity-50">Discard</button>
                 <button onClick={handleSave} disabled={saving}
                   className="h-8 px-5 text-sm rounded text-white font-medium transition disabled:opacity-60" style={{ backgroundColor: '#875A7B' }}>
                   {saving ? 'Saving…' : 'Save'}
@@ -1159,18 +1162,18 @@ export default function PurchaseRecordPage() {
                     className="h-8 px-4 text-sm border border-[#875A7B] rounded text-[#875A7B] hover:bg-[#875A7B]/5 transition font-medium">Edit</button>
                 )}
                 <button onClick={handleExportPDF}
-                  className="h-8 px-3 text-sm border border-gray-200 rounded text-gray-600 hover:bg-gray-50 transition flex items-center gap-1.5">
+                  className="h-8 px-3 text-sm border border-gray-200 rounded text-gray-900 hover:bg-gray-50 transition flex items-center gap-1.5">
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                   PDF
                 </button>
                 <div className="relative">
                   <button onClick={() => setActMenu(v => !v)}
-                    className="h-8 px-3 text-sm border border-gray-200 rounded text-gray-600 hover:bg-gray-50 transition flex items-center gap-1">
+                    className="h-8 px-3 text-sm border border-gray-200 rounded text-gray-900 hover:bg-gray-50 transition flex items-center gap-1">
                     Action <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
                   </button>
                   {actMenu && (
                     <div className="absolute right-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded-lg shadow-lg z-30 py-1">
-                      <Link href="/dashboard/purchases/new" onClick={() => setActMenu(false)} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">New Purchase</Link>
+                      <Link href="/dashboard/purchases/new" onClick={() => setActMenu(false)} className="block px-4 py-2 text-sm text-gray-900 hover:bg-gray-50">New Purchase</Link>
                       {canDelete && !isArchived && <>
                         <div className="border-t border-gray-100 my-1" />
                         <button onClick={() => { setActMenu(false); setShowArch(true); }} className="w-full text-left px-4 py-2 text-sm text-amber-600 hover:bg-amber-50">Archive</button>
@@ -1210,14 +1213,14 @@ export default function PurchaseRecordPage() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-xl font-bold text-gray-900">{title}</h1>
-                {form.location && <span className="text-sm text-gray-400 flex items-center gap-1"><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>{form.location}</span>}
+                {form.location && <span className="text-sm text-gray-900 flex items-center gap-1"><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>{form.location}</span>}
               </div>
               <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                 <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ring-1 ${TYPE_RING[form.type] || TYPE_RING.PLOT}`}>{TYPE_MAP[form.type] || form.type}</span>
-                <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ring-1 ${form.purchase_category === 'DIVIDED' ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-gray-50 text-gray-500 ring-gray-200'}`}>
+                <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ring-1 ${form.purchase_category === 'DIVIDED' ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-gray-50 text-gray-900 ring-gray-200'}`}>
                   {form.purchase_category === 'DIVIDED' ? 'Divided' : 'Single'}
                 </span>
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ring-1 ${form.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-gray-100 text-gray-500 ring-gray-200'}`}>
+                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ring-1 ${form.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-gray-100 text-gray-900 ring-gray-200'}`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${form.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-gray-400'}`} />
                   {form.status === 'ACTIVE' ? 'Active' : 'Inactive'}
                 </span>
@@ -1249,23 +1252,31 @@ export default function PurchaseRecordPage() {
               { label: 'Total Cost',    value: fmtINR(effectiveTotalCost), sub: 'Adv+Inst+Brok+Exp−Inc', color: 'text-slate-700', bg: 'bg-white' },
             ].map(({ label, value, sub, color, bg }) => (
               <div key={label} className={`${bg} rounded-xl border border-gray-200 shadow-sm px-4 py-3`}>
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{label}</p>
+                <p className="text-[10px] font-bold text-gray-900 uppercase tracking-widest mb-1">{label}</p>
                 <p className={`text-lg font-bold ${color} leading-tight`}>{value}</p>
-                <p className="text-[11px] text-gray-400 mt-0.5">{sub}</p>
+                <p className="text-[11px] text-gray-900 mt-0.5">{sub}</p>
               </div>
             ))}
           </div>
 
+          {/* ── Comments (entered under Status on the purchase form) ── */}
+          {form.comments && form.comments !== 'null' && (
+            <div className="bg-amber-50 rounded-xl border border-amber-200 shadow-sm px-5 py-3">
+              <p className="text-[10px] font-bold text-amber-800 uppercase tracking-widest mb-1">Comments</p>
+              <p className="text-sm font-medium text-gray-900 whitespace-pre-wrap leading-relaxed">{form.comments}</p>
+            </div>
+          )}
+
           {/* ── Payment progress bar ── */}
           <div className="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-3">
             <div className="flex items-center justify-between text-xs mb-2">
-              <span className="font-semibold text-gray-500 uppercase tracking-wider">Payment Progress</span>
+              <span className="font-semibold text-gray-900 uppercase tracking-wider">Payment Progress</span>
               <span className="font-bold" style={{ color: barColor }}>{pct.toFixed(1)}% paid</span>
             </div>
             <div className="bg-gray-100 rounded-full h-2.5">
               <div className="h-2.5 rounded-full transition-all duration-500" style={{ width: `${pct}%`, backgroundColor: barColor }} />
             </div>
-            <div className="flex justify-between text-[11px] text-gray-400 mt-1.5">
+            <div className="flex justify-between text-[11px] text-gray-900 mt-1.5">
               <span>₹0</span>
               <span className="text-amber-600 font-medium">{fmtINR(effectiveBalance)} remaining</span>
               <span>{fmtINR(c.total_amount)}</span>
@@ -1302,6 +1313,11 @@ export default function PurchaseRecordPage() {
                   <option value="ACTIVE">Active</option>
                   <option value="INACTIVE">Inactive</option>
                 </FSelect>
+                {editing && (
+                  <div className="col-span-full">
+                    <FTextarea label="Comments" value={form.comments} onChange={set('comments')} placeholder="Comments about this purchase — shown at the top of this page…" rows={5} readOnly={false} />
+                  </div>
+                )}
                 <FInput label="SL No" value={form.sl_no} onChange={set('sl_no')} placeholder="e.g. SL-001" readOnly={!editing} />
                 <div className="col-span-full">
                   <FInput label="Location" value={form.location} onChange={set('location')} placeholder="City / Area / Survey No" readOnly={!editing} />
@@ -1324,16 +1340,16 @@ export default function PurchaseRecordPage() {
                 <div>
                   <Label>Rate (per unit) = Purchase Price ÷ Global Rate</Label>
                   <div className="min-h-[32px] px-3 py-1.5 bg-amber-50 border border-amber-200 rounded text-sm font-semibold text-amber-700 tabular-nums">
-                    {c.rate ? fmtINR(c.rate) : <span className="font-normal text-gray-300">—</span>}
+                    {c.rate ? fmtINR(c.rate) : <span className="font-normal text-gray-900">—</span>}
                   </div>
                 </div>
                 <div className="col-span-full">
                   <FInput label="Rate Details" value={form.rate_details} onChange={set('rate_details')} placeholder="Per sq.ft / sq.yd" readOnly={!editing} />
                 </div>
                 <div className="col-span-full rounded-lg border px-4 py-3" style={{ backgroundColor: '#875A7B12', borderColor: '#875A7B30' }}>
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Total Amount</p>
+                  <p className="text-[10px] font-bold text-gray-900 uppercase tracking-widest">Total Amount</p>
                   <p className="text-xl font-bold mt-0.5" style={{ color: '#875A7B' }}>{fmtINR(c.total_amount)}</p>
-                  {!editing && form.total_amount_details && form.total_amount_details !== 'null' && <p className="text-xs text-gray-400 mt-0.5">{form.total_amount_details}</p>}
+                  {!editing && form.total_amount_details && form.total_amount_details !== 'null' && <p className="text-xs text-gray-900 mt-0.5">{form.total_amount_details}</p>}
                 </div>
                 {editing && (
                   <div className="col-span-full">
@@ -1353,19 +1369,19 @@ export default function PurchaseRecordPage() {
                     <input type="checkbox" checked={!!form.remaining_paid}
                       onChange={(e) => setForm(p => ({ ...p, remaining_paid: e.target.checked }))}
                       disabled={!editing} className="w-4 h-4 rounded border-gray-300 accent-[#875A7B]" />
-                    <span className="text-sm font-medium text-gray-700">Pay Remaining in Installments</span>
+                    <span className="text-sm font-medium text-gray-900">Pay Remaining in Installments</span>
                   </label>
                 </div>
 
                 <FTextarea label="Instalment Details" value={form.instalment_details} onChange={set('instalment_details')} placeholder="EMI schedule, dates, amounts..." rows={2} readOnly={!editing} />
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-lg border border-amber-100 bg-amber-50/60 px-3 py-2.5 text-center">
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">Balance</p>
+                    <p className="text-[10px] font-bold text-gray-900 uppercase tracking-widest mb-0.5">Balance</p>
                     <p className="text-sm font-bold text-amber-700">{fmtINR(effectiveBalance)}</p>
                   </div>
                   <div className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5 text-center">
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">% To Pay</p>
-                    <p className="text-sm font-bold text-gray-700">{(100 - pct).toFixed(1)}%</p>
+                    <p className="text-[10px] font-bold text-gray-900 uppercase tracking-widest mb-0.5">% To Pay</p>
+                    <p className="text-sm font-bold text-gray-900">{(100 - pct).toFixed(1)}%</p>
                   </div>
                 </div>
               </div>
@@ -1423,8 +1439,8 @@ export default function PurchaseRecordPage() {
               </div>
               <div className="mt-4 rounded-lg border border-amber-100 bg-amber-50/60 px-4 py-3 flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Total Cost</p>
-                  <p className="text-[11px] text-gray-400 mt-0.5">Adv + Inst + Brok + Exp + Reg − Income</p>
+                  <p className="text-[10px] font-bold text-gray-900 uppercase tracking-widest">Total Cost</p>
+                  <p className="text-[11px] text-gray-900 mt-0.5">Adv + Inst + Brok + Exp + Reg − Income</p>
                 </div>
                 <p className="text-xl font-bold text-amber-700">{fmtINR(effectiveTotalCost)}</p>
               </div>
@@ -1445,7 +1461,7 @@ export default function PurchaseRecordPage() {
                         disabled={!editing}
                         className="w-4 h-4 rounded border-gray-300 accent-emerald-600"
                       />
-                      <span className={`text-sm font-semibold ${form.registration_completed ? 'text-emerald-700' : 'text-gray-500'}`}>
+                      <span className={`text-sm font-semibold ${form.registration_completed ? 'text-emerald-700' : 'text-gray-900'}`}>
                         Registration Completed
                       </span>
                     </label>
@@ -1457,7 +1473,7 @@ export default function PurchaseRecordPage() {
                         disabled={!editing}
                         className="w-4 h-4 rounded border-gray-300 accent-blue-600"
                       />
-                      <span className={`text-sm font-semibold ${form.attorney_completed ? 'text-blue-700' : 'text-gray-500'}`}>
+                      <span className={`text-sm font-semibold ${form.attorney_completed ? 'text-blue-700' : 'text-gray-900'}`}>
                         Attorney Completed
                       </span>
                     </label>
@@ -1469,7 +1485,7 @@ export default function PurchaseRecordPage() {
                         disabled={!editing}
                         className="w-4 h-4 rounded border-gray-300 accent-violet-600"
                       />
-                      <span className={`text-sm font-semibold ${form.full_final_completed ? 'text-violet-700' : 'text-gray-500'}`}>
+                      <span className={`text-sm font-semibold ${form.full_final_completed ? 'text-violet-700' : 'text-gray-900'}`}>
                         Full and Final Completed
                       </span>
                     </label>
@@ -1496,7 +1512,7 @@ export default function PurchaseRecordPage() {
           <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
             <div className="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">Inventory Units</p>
+                <p className="text-xs font-bold text-gray-900 uppercase tracking-widest">Inventory Units</p>
                 {inventory.length > 0 && (
                   <span className="bg-[#875A7B]/10 text-[#875A7B] text-xs font-bold px-2 py-0.5 rounded-full">{inventory.length}</span>
                 )}
@@ -1513,13 +1529,13 @@ export default function PurchaseRecordPage() {
             {inventory.length === 0 ? (
               <div className="px-5 py-10 text-center">
                 <div className="w-12 h-12 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-center mx-auto mb-3">
-                  <svg className="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-6 h-6 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                   </svg>
                 </div>
-                <p className="text-sm text-gray-500 font-medium">No inventory units linked</p>
+                <p className="text-sm text-gray-900 font-medium">No inventory units linked</p>
                 <>
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-gray-900 mt-1">
                     {form.purchase_category === 'DIVIDED' ? 'Add sub-units for this divided purchase.' : 'Add the inventory unit for this purchase.'}
                   </p>
                   {canCreateInventory && (
@@ -1534,7 +1550,7 @@ export default function PurchaseRecordPage() {
                   <thead>
                     <tr className="bg-gray-50/60 border-b border-gray-100">
                       {['Unit', 'Plot No', 'Facing', 'SL No', 'Location', 'Front Area', 'Area', 'Plot Rate', 'Status', ''].map(h => (
-                        <th key={h} className="px-4 py-2 text-left text-[10px] font-bold text-gray-400 uppercase tracking-widest whitespace-nowrap">{h}</th>
+                        <th key={h} className="px-4 py-2 text-left text-[10px] font-bold text-gray-900 uppercase tracking-widest whitespace-nowrap">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -1546,28 +1562,28 @@ export default function PurchaseRecordPage() {
                           <span className="block font-mono text-xs font-bold text-[#875A7B] bg-[#875A7B]/10 px-1.5 py-0.5 rounded w-fit mb-1">
                             {inv.inventory_code || `INV-${String(inv.id).padStart(4,'0')}`}
                           </span>
-                          <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${INV_TYPE[inv.type] || 'bg-gray-100 text-gray-600'}`}>
-                            {inv.type}
+                          <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${INV_TYPE[inv.type] || 'bg-gray-100 text-gray-900'}`}>
+                            {UNIT_TYPE_LABEL[inv.type] || inv.type}
                           </span>
                         </td>
                         <td className="px-4 py-3 font-semibold text-gray-900">{inv.plot_no || '—'}</td>
-                        <td className="px-4 py-3 text-gray-500 text-xs">{inv.facing || '—'}</td>
-                        <td className="px-4 py-3 text-gray-500 text-xs">{inv.sl_no || '—'}</td>
-                        <td className="px-4 py-3 text-gray-500 text-xs max-w-[120px]">
+                        <td className="px-4 py-3 text-gray-900 text-xs">{inv.facing || '—'}</td>
+                        <td className="px-4 py-3 text-gray-900 text-xs">{inv.sl_no || '—'}</td>
+                        <td className="px-4 py-3 text-gray-900 text-xs max-w-[120px]">
                           <span className="truncate block">{inv.location || '—'}</span>
                         </td>
-                        <td className="px-4 py-3 text-gray-700 text-xs whitespace-nowrap">
+                        <td className="px-4 py-3 text-gray-900 text-xs whitespace-nowrap">
                           {inv.front_area
                             ? `${fmtNum(inv.front_area)}${inv.front_area_details ? ` ${inv.front_area_details}` : ''}`
                             : '—'}
                         </td>
-                        <td className="px-4 py-3 text-gray-700">
+                        <td className="px-4 py-3 text-gray-900">
                           {inv.area
                             ? `${fmtNum(inv.area)}${inv.area_unit ? ` ${inv.area_unit}` : ''}`
                             : '—'}
                         </td>
-                        <td className="px-4 py-3 text-gray-700 whitespace-nowrap">
-                          {inv.rate != null ? <span className="font-semibold text-[#875A7B]">₹{fmtNum(inv.rate)}</span> : <span className="text-gray-300">—</span>}
+                        <td className="px-4 py-3 text-gray-900 whitespace-nowrap">
+                          {inv.rate != null ? <span className="font-semibold text-[#875A7B]">₹{fmtNum(inv.rate)}</span> : <span className="text-gray-900">—</span>}
                         </td>
                         <td className="px-4 py-3">
                           <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${INV_STATUS[inv.status] || INV_STATUS.AVAILABLE}`}>
@@ -1584,14 +1600,14 @@ export default function PurchaseRecordPage() {
                             <div className="flex items-center gap-1.5">
                               {canEditInventory && (
                                 <button onClick={() => setEditingUnit(inv)}
-                                  className="h-7 px-2.5 text-xs border border-gray-200 rounded text-gray-500 hover:border-[#875A7B] hover:text-[#875A7B] transition flex items-center gap-1">
+                                  className="h-7 px-2.5 text-xs border border-gray-200 rounded text-gray-900 hover:border-[#875A7B] hover:text-[#875A7B] transition flex items-center gap-1">
                                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                                   Edit
                                 </button>
                               )}
                               {canDeleteInventory && (
                                 <button onClick={() => setDeletingUnit(inv)}
-                                  className="h-7 px-2.5 text-xs border border-gray-200 rounded text-gray-500 hover:border-red-400 hover:text-red-500 transition flex items-center gap-1">
+                                  className="h-7 px-2.5 text-xs border border-gray-200 rounded text-gray-900 hover:border-red-400 hover:text-red-500 transition flex items-center gap-1">
                                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                                   Delete
                                 </button>
@@ -1612,12 +1628,12 @@ export default function PurchaseRecordPage() {
           {editing && (
             <div className="sticky bottom-4 flex justify-center">
               <div className="bg-white rounded-xl shadow-xl border border-gray-200 px-5 py-3 flex items-center gap-4">
-                <span className="text-xs text-gray-400 flex items-center gap-1.5">
+                <span className="text-xs text-gray-900 flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
                   Unsaved changes
                 </span>
                 <button onClick={handleDiscard} disabled={saving}
-                  className="text-sm px-4 h-8 border border-gray-200 rounded text-gray-600 hover:bg-gray-50 transition disabled:opacity-50">Discard</button>
+                  className="text-sm px-4 h-8 border border-gray-200 rounded text-gray-900 hover:bg-gray-50 transition disabled:opacity-50">Discard</button>
                 <button onClick={handleSave} disabled={saving}
                   className="text-sm px-6 h-8 rounded text-white font-semibold transition disabled:opacity-60" style={{ backgroundColor: '#875A7B' }}>
                   {saving ? 'Saving…' : 'Save Changes'}

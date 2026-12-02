@@ -29,8 +29,8 @@ const PdfIcon    = () => <div className="w-8 h-8 rounded-lg bg-red-50   flex ite
 const WordIcon   = () => <div className="w-8 h-8 rounded-lg bg-blue-50  flex items-center justify-center shrink-0"><span className="text-[9px] font-bold text-blue-600">DOC</span></div>;
 const ExcelIcon  = () => <div className="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center shrink-0"><span className="text-[9px] font-bold text-green-600">XLS</span></div>;
 const ImageIcon  = () => <div className="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center shrink-0"><span className="text-[9px] font-bold text-purple-600">IMG</span></div>;
-const ZipIcon    = () => <div className="w-8 h-8 rounded-lg bg-gray-100  flex items-center justify-center shrink-0"><span className="text-[9px] font-bold text-gray-500">ZIP</span></div>;
-const GenericIcon = () => <div className="w-8 h-8 rounded-lg bg-gray-100  flex items-center justify-center shrink-0"><svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></div>;
+const ZipIcon    = () => <div className="w-8 h-8 rounded-lg bg-gray-100  flex items-center justify-center shrink-0"><span className="text-[9px] font-bold text-gray-900">ZIP</span></div>;
+const GenericIcon = () => <div className="w-8 h-8 rounded-lg bg-gray-100  flex items-center justify-center shrink-0"><svg className="w-4 h-4 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></div>;
 
 function DeleteDocModal({ doc, onClose, onConfirm, deleting }) {
   if (!doc) return null;
@@ -42,10 +42,10 @@ function DeleteDocModal({ doc, onClose, onConfirm, deleting }) {
           <svg className="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
         </div>
         <h3 className="text-base font-semibold text-gray-900 mb-1">Delete document?</h3>
-        <p className="text-sm text-gray-500 mb-2"><strong className="font-medium text-gray-700">{doc.name}</strong> will be permanently removed from Google Drive.</p>
+        <p className="text-sm text-gray-900 mb-2"><strong className="font-medium text-gray-900">{doc.name}</strong> will be permanently removed from Google Drive.</p>
         <p className="text-sm font-medium text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2 mb-5">This action cannot be undone — deleted data cannot be recovered.</p>
         <div className="flex gap-2">
-          <button onClick={onClose} className="flex-1 h-9 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 font-medium">Cancel</button>
+          <button onClick={onClose} className="flex-1 h-9 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 font-medium">Cancel</button>
           <button onClick={onConfirm} disabled={deleting} className="flex-1 h-9 text-sm rounded-lg text-white bg-red-500 hover:bg-red-600 font-semibold transition disabled:opacity-60">
             {deleting ? 'Deleting…' : 'Yes, Delete'}
           </button>
@@ -108,7 +108,7 @@ export default function DocumentsPanel({ entityType, entityId, canUpload, canDel
       <div className="flex items-center justify-between mb-4">
         <div>
           <h3 className="text-sm font-semibold text-gray-800">Documents</h3>
-          <p className="text-xs text-gray-400 mt-0.5">Stored in Google Drive</p>
+          <p className="text-xs text-gray-900 mt-0.5">Stored in Google Drive</p>
         </div>
         {canUpload && (
           <>
@@ -159,21 +159,21 @@ export default function DocumentsPanel({ entityType, entityId, canUpload, canDel
       ) : docs.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-14 text-center">
           <div className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center mb-3">
-            <svg className="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <svg className="w-6 h-6 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           </div>
-          <p className="text-sm font-medium text-gray-400">No documents uploaded yet</p>
-          {canUpload && <p className="text-xs text-gray-300 mt-1">Click Upload to add files</p>}
+          <p className="text-sm font-medium text-gray-900">No documents uploaded yet</p>
+          {canUpload && <p className="text-xs text-gray-900 mt-1">Click Upload to add files</p>}
         </div>
       ) : (
         <div className="border border-gray-200 rounded-lg overflow-hidden">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="px-4 py-2.5 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider">File</th>
-                <th className="px-4 py-2.5 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider hidden sm:table-cell">Size</th>
-                <th className="px-4 py-2.5 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider hidden md:table-cell">Uploaded</th>
-                <th className="px-4 py-2.5 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider hidden md:table-cell">By</th>
-                <th className="px-4 py-2.5 text-right text-[10px] font-bold text-gray-400 uppercase tracking-wider">Actions</th>
+                <th className="px-4 py-2.5 text-left text-[10px] font-bold text-gray-900 uppercase tracking-wider">File</th>
+                <th className="px-4 py-2.5 text-left text-[10px] font-bold text-gray-900 uppercase tracking-wider hidden sm:table-cell">Size</th>
+                <th className="px-4 py-2.5 text-left text-[10px] font-bold text-gray-900 uppercase tracking-wider hidden md:table-cell">Uploaded</th>
+                <th className="px-4 py-2.5 text-left text-[10px] font-bold text-gray-900 uppercase tracking-wider hidden md:table-cell">By</th>
+                <th className="px-4 py-2.5 text-right text-[10px] font-bold text-gray-900 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -185,16 +185,16 @@ export default function DocumentsPanel({ entityType, entityId, canUpload, canDel
                       <span className="font-medium text-gray-800 truncate max-w-[200px]" title={doc.name}>{doc.name}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-gray-500 hidden sm:table-cell">{fmtSize(doc.size)}</td>
-                  <td className="px-4 py-3 text-gray-500 hidden md:table-cell">{fmtDate(doc.created_at)}</td>
-                  <td className="px-4 py-3 text-gray-500 hidden md:table-cell">{doc.uploader?.name || '—'}</td>
+                  <td className="px-4 py-3 text-gray-900 hidden sm:table-cell">{fmtSize(doc.size)}</td>
+                  <td className="px-4 py-3 text-gray-900 hidden md:table-cell">{fmtDate(doc.created_at)}</td>
+                  <td className="px-4 py-3 text-gray-900 hidden md:table-cell">{doc.uploader?.name || '—'}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-2">
                       <a
                         href={doc.drive_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="h-7 px-2.5 text-xs border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition flex items-center gap-1"
+                        className="h-7 px-2.5 text-xs border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 transition flex items-center gap-1"
                       >
                         <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                         Open

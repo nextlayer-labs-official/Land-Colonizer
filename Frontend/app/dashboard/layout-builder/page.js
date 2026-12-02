@@ -11,7 +11,7 @@ export default function GlobalLayoutBuilderPage() {
   if (loading) return null;
   if (!can('LAYOUT_VIEW')) {
     return (
-      <div className="flex items-center justify-center h-full text-gray-400 text-sm">
+      <div className="flex items-center justify-center h-full text-gray-900 text-sm">
         You don&apos;t have permission to view the Layout Builder.
       </div>
     );

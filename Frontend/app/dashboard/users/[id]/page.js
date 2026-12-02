@@ -18,7 +18,7 @@ const initials  = (name) => {
 function DetailRow({ label, children }) {
   return (
     <div className="flex items-start py-3 border-b border-gray-100 last:border-0">
-      <span className="w-40 shrink-0 text-xs font-semibold text-gray-400 uppercase tracking-wider pt-0.5">
+      <span className="w-40 shrink-0 text-xs font-semibold text-gray-900 uppercase tracking-wider pt-0.5">
         {label}
       </span>
       <span className="text-sm text-gray-800 font-medium">{children}</span>
@@ -66,7 +66,7 @@ export default function UserProfilePage() {
 
   if (error || !user) return (
     <div className="py-20 text-center">
-      <p className="text-sm text-gray-500 mb-3">{error || 'User not found'}</p>
+      <p className="text-sm text-gray-900 mb-3">{error || 'User not found'}</p>
       <button onClick={() => router.back()} className="btn-secondary text-xs">← Go back</button>
     </div>
   );
@@ -77,9 +77,9 @@ export default function UserProfilePage() {
     <div className="space-y-4 p-4 pb-8 max-w-2xl">
 
       {/* Breadcrumb */}
-      <div className="flex items-center gap-1.5 text-sm text-gray-500">
-        <Link href="/dashboard/users" className="hover:text-gray-800 transition">Users</Link>
-        <svg className="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="flex items-center gap-1.5 text-sm text-gray-900">
+        <Link href="/dashboard/users" className="hover:text-black transition">Users</Link>
+        <svg className="w-3.5 h-3.5 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/>
         </svg>
         <span className="text-gray-800 font-medium">{user.name}</span>
@@ -135,14 +135,14 @@ export default function UserProfilePage() {
       {/* Account details */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="px-5 py-3 border-b border-gray-200">
-          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Account Details</h3>
+          <h3 className="text-xs font-semibold text-gray-900 uppercase tracking-wider">Account Details</h3>
         </div>
         <div className="px-5">
           <DetailRow label="Full Name">{user.name}</DetailRow>
           <DetailRow label="Email">{user.email}</DetailRow>
-          <DetailRow label="Phone">{user.phone || <span className="text-gray-300">—</span>}</DetailRow>
+          <DetailRow label="Phone">{user.phone || <span className="text-gray-900">—</span>}</DetailRow>
           <DetailRow label="Role">
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-900">
               {user.role?.name}
             </span>
           </DetailRow>
@@ -157,7 +157,7 @@ export default function UserProfilePage() {
           <DetailRow label="Verified">
             {user.is_verified
               ? <span className="text-xs font-medium" style={{ color: 'var(--ams-primary)' }}>Yes</span>
-              : <span className="text-xs text-gray-400">No</span>}
+              : <span className="text-xs text-gray-900">No</span>}
           </DetailRow>
           <DetailRow label="Member Since">
             {new Date(user.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}

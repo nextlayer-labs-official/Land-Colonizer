@@ -59,7 +59,7 @@ function getStage(row) {
 }
 
 const STAGE_COLOR = {
-  Draft:           'text-gray-500',
+  Draft:           'text-gray-900',
   'In Progress':   'text-amber-600',
   Registered:      'text-blue-600',
   Attorney:        'text-indigo-600',
@@ -75,7 +75,7 @@ function ArchiveModal({ item, onClose, onConfirm, archiving }) {
       <div className="fixed inset-0 bg-black/40" onClick={onClose} />
       <div className="relative bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm mx-4">
         <h3 className="text-base font-semibold text-gray-900 mb-2">Archive {count === 1 ? 'purchase' : `${count} purchases`}?</h3>
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-gray-900 mb-4">
           {count === 1 ? 'This purchase' : `These ${count} purchases`} will be hidden from the list.
         </p>
         <div className="flex justify-end gap-2 mt-4">
@@ -97,7 +97,7 @@ function UnarchiveModal({ item, onClose, onConfirm, unarchiving }) {
       <div className="fixed inset-0 bg-black/40" onClick={onClose} />
       <div className="relative bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm mx-4">
         <h3 className="text-base font-semibold text-gray-900 mb-2">Unarchive {count === 1 ? 'purchase' : `${count} purchases`}?</h3>
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-gray-900 mb-4">
           {count === 1 ? 'This purchase' : `These ${count} purchases`} will be restored to the active list.
         </p>
         <div className="flex justify-end gap-2 mt-4">
@@ -124,7 +124,7 @@ function DeleteModal({ item, onClose, onConfirm, deleting, error }) {
           <svg className="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
         </div>
         <h3 className="text-base font-semibold text-gray-900 mb-1">Delete {count === 1 ? 'purchase' : `${count} purchases`}?</h3>
-        <p className="text-sm text-gray-500 mb-2">
+        <p className="text-sm text-gray-900 mb-2">
           {count === 1 ? 'This purchase' : `These ${count} purchases`} will be permanently deleted.
         </p>
         {hasLinked && (
@@ -139,7 +139,7 @@ function DeleteModal({ item, onClose, onConfirm, deleting, error }) {
           </div>
         )}
         <div className="flex gap-2 mt-1">
-          <button onClick={onClose} className="flex-1 h-9 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 font-medium">Cancel</button>
+          <button onClick={onClose} className="flex-1 h-9 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 font-medium">Cancel</button>
           {!error && (
             <button onClick={onConfirm} disabled={deleting} className="flex-1 h-9 text-sm rounded-lg text-white bg-red-500 hover:bg-red-600 font-semibold transition disabled:opacity-60 min-w-[90px]">
               {deleting ? 'Deleting…' : 'Yes, Delete'}
@@ -224,13 +224,13 @@ function ImportModal({ open, onClose, onImported }) {
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
           <div>
             <p className="text-base font-black text-gray-900">Import Purchases</p>
-            <p className="text-xs text-gray-400 mt-0.5">
+            <p className="text-xs text-gray-900 mt-0.5">
               {step === 'upload' ? 'Upload a CSV file to bulk import purchases' :
                step === 'preview' ? `${rows.length} row${rows.length !== 1 ? 's' : ''} ready to import` :
                'Import complete'}
             </p>
           </div>
-          <button onClick={close} className="w-8 h-8 rounded-lg hover:bg-gray-100 flex items-center justify-center text-gray-400">
+          <button onClick={close} className="w-8 h-8 rounded-lg hover:bg-gray-100 flex items-center justify-center text-gray-900">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
@@ -245,16 +245,16 @@ function ImportModal({ open, onClose, onImported }) {
                 Download the template first, fill in your data, then upload the file below.
               </div>
               <button onClick={downloadTemplate}
-                className="flex items-center gap-2 h-9 px-4 text-sm border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 font-medium transition">
+                className="flex items-center gap-2 h-9 px-4 text-sm border border-gray-200 rounded-xl text-gray-900 hover:bg-gray-50 font-medium transition">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                 Download Template CSV
               </button>
               <div
                 onClick={() => fileRef.current?.click()}
                 className="border-2 border-dashed border-gray-200 rounded-xl p-10 text-center cursor-pointer hover:border-[#875A7B] hover:bg-[#875A7B]/5 transition-colors">
-                <svg className="w-10 h-10 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                <p className="text-sm font-semibold text-gray-500">Click to upload CSV</p>
-                <p className="text-xs text-gray-400 mt-1">Only .csv files are supported</p>
+                <svg className="w-10 h-10 text-gray-900 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                <p className="text-sm font-semibold text-gray-900">Click to upload CSV</p>
+                <p className="text-xs text-gray-900 mt-1">Only .csv files are supported</p>
                 <input ref={fileRef} type="file" accept=".csv" className="hidden" onChange={handleFile} />
               </div>
               {error && <p className="text-sm text-red-500 bg-red-50 border border-red-100 rounded-xl px-4 py-2">{error}</p>}
@@ -267,26 +267,26 @@ function ImportModal({ open, onClose, onImported }) {
               <table className="w-full text-xs">
                 <thead className="bg-gray-50 sticky top-0">
                   <tr>
-                    <th className="text-left px-3 py-2.5 text-gray-400 font-bold uppercase tracking-wider">#</th>
+                    <th className="text-left px-3 py-2.5 text-gray-900 font-bold uppercase tracking-wider">#</th>
                     {['Type','Category','SL No','Plot No','Location','Area','Unit','Rate','Advance','Seller'].map(h => (
-                      <th key={h} className="text-left px-3 py-2.5 text-gray-400 font-bold uppercase tracking-wider whitespace-nowrap">{h}</th>
+                      <th key={h} className="text-left px-3 py-2.5 text-gray-900 font-bold uppercase tracking-wider whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
                   {rows.map((r, i) => (
                     <tr key={i} className="hover:bg-gray-50">
-                      <td className="px-3 py-2.5 text-gray-400">{i + 1}</td>
+                      <td className="px-3 py-2.5 text-gray-900">{i + 1}</td>
                       <td className="px-3 py-2.5 font-bold text-[#875A7B]">{r.type || '—'}</td>
-                      <td className="px-3 py-2.5 text-gray-600">{r.purchase_category || '—'}</td>
-                      <td className="px-3 py-2.5 text-gray-600">{r.sl_no || '—'}</td>
-                      <td className="px-3 py-2.5 text-gray-600">{r.plot_no || '—'}</td>
-                      <td className="px-3 py-2.5 text-gray-600 max-w-[120px] truncate">{r.location || '—'}</td>
-                      <td className="px-3 py-2.5 text-gray-600">{r.purchased_area || '—'}</td>
-                      <td className="px-3 py-2.5 text-gray-400">{r.purchased_area_details || '—'}</td>
-                      <td className="px-3 py-2.5 text-gray-600">{r.rate ? `₹${Number(r.rate).toLocaleString('en-IN')}` : '—'}</td>
-                      <td className="px-3 py-2.5 text-gray-600">{r.advance_paid ? `₹${Number(r.advance_paid).toLocaleString('en-IN')}` : '—'}</td>
-                      <td className="px-3 py-2.5 text-gray-600 max-w-[120px] truncate">{r.seller_details || '—'}</td>
+                      <td className="px-3 py-2.5 text-gray-900">{r.purchase_category || '—'}</td>
+                      <td className="px-3 py-2.5 text-gray-900">{r.sl_no || '—'}</td>
+                      <td className="px-3 py-2.5 text-gray-900">{r.plot_no || '—'}</td>
+                      <td className="px-3 py-2.5 text-gray-900 max-w-[120px] truncate">{r.location || '—'}</td>
+                      <td className="px-3 py-2.5 text-gray-900">{r.purchased_area || '—'}</td>
+                      <td className="px-3 py-2.5 text-gray-900">{r.purchased_area_details || '—'}</td>
+                      <td className="px-3 py-2.5 text-gray-900">{r.rate ? `₹${Number(r.rate).toLocaleString('en-IN')}` : '—'}</td>
+                      <td className="px-3 py-2.5 text-gray-900">{r.advance_paid ? `₹${Number(r.advance_paid).toLocaleString('en-IN')}` : '—'}</td>
+                      <td className="px-3 py-2.5 text-gray-900 max-w-[120px] truncate">{r.seller_details || '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -327,14 +327,14 @@ function ImportModal({ open, onClose, onImported }) {
         <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50">
           {step === 'preview' && (
             <button onClick={() => { setStep('upload'); if (fileRef.current) fileRef.current.value = ''; }}
-              className="h-9 px-4 text-sm border border-gray-200 rounded-xl text-gray-600 hover:bg-white font-medium transition">
+              className="h-9 px-4 text-sm border border-gray-200 rounded-xl text-gray-900 hover:bg-white font-medium transition">
               ← Back
             </button>
           )}
           {step !== 'preview' && <div />}
           <div className="flex items-center gap-2">
             {error && <p className="text-xs text-red-500">{error}</p>}
-            <button onClick={close} className="h-9 px-4 text-sm border border-gray-200 rounded-xl text-gray-600 hover:bg-white font-medium transition">
+            <button onClick={close} className="h-9 px-4 text-sm border border-gray-200 rounded-xl text-gray-900 hover:bg-white font-medium transition">
               {step === 'result' ? 'Close' : 'Cancel'}
             </button>
             {step === 'preview' && (
@@ -503,7 +503,7 @@ export default function PurchasesPage() {
         )}
         {canCreate && !showArchived && (
           <button onClick={() => setShowImport(true)}
-            className="flex items-center gap-1.5 h-8 px-3 text-sm border border-gray-200 rounded text-gray-600 hover:bg-gray-50 transition font-medium">
+            className="flex items-center gap-1.5 h-8 px-3 text-sm border border-gray-200 rounded text-gray-900 hover:bg-gray-50 transition font-medium">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
             Import
           </button>
@@ -512,7 +512,7 @@ export default function PurchasesPage() {
         {/* Archived toggle */}
         <button
           onClick={() => { setShowArchived(v => !v); setSearch(''); setTypeFilter(''); setSelected([]); }}
-          className={`flex items-center gap-1.5 h-8 px-3 text-sm border rounded transition-colors font-medium ${showArchived ? 'bg-amber-50 border-amber-200 text-amber-700' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
+          className={`flex items-center gap-1.5 h-8 px-3 text-sm border rounded transition-colors font-medium ${showArchived ? 'bg-amber-50 border-amber-200 text-amber-700' : 'border-gray-200 text-gray-900 hover:bg-gray-50'}`}>
           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12"/>
           </svg>
@@ -547,17 +547,17 @@ export default function PurchasesPage() {
         {/* Export */}
         <div className="relative" ref={exportRef}>
           <button onClick={() => setExportOpen(v => !v)}
-            className="flex items-center gap-1.5 h-8 px-3 text-sm border border-gray-200 rounded text-gray-600 hover:bg-gray-50 transition font-medium">
+            className="flex items-center gap-1.5 h-8 px-3 text-sm border border-gray-200 rounded text-gray-900 hover:bg-gray-50 transition font-medium">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             Export
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/></svg>
           </button>
           {exportOpen && (
             <div className="absolute left-0 top-full mt-1 w-36 bg-white border border-gray-200 rounded-lg shadow-lg z-30 py-1">
-              <button onClick={() => handleExport('csv')} className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+              <button onClick={() => handleExport('csv')} className="w-full text-left px-3 py-2 text-sm text-gray-900 hover:bg-gray-50 flex items-center gap-2">
                 <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1 rounded">CSV</span>Export CSV
               </button>
-              <button onClick={() => handleExport('excel')} className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+              <button onClick={() => handleExport('excel')} className="w-full text-left px-3 py-2 text-sm text-gray-900 hover:bg-gray-50 flex items-center gap-2">
                 <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1 rounded">XLS</span>Export Excel
               </button>
             </div>
@@ -571,7 +571,7 @@ export default function PurchasesPage() {
           <button
             onClick={() => setShowFilter(v => !v)}
             className={`flex items-center gap-1 text-sm h-8 px-3 rounded border transition-colors ${
-              typeFilter ? 'bg-[#875A7B]/10 border-[#875A7B]/30 text-[#875A7B] font-medium' : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+              typeFilter ? 'bg-[#875A7B]/10 border-[#875A7B]/30 text-[#875A7B] font-medium' : 'border-gray-200 text-gray-900 hover:bg-gray-50'
             }`}
           >
             Filters
@@ -581,10 +581,10 @@ export default function PurchasesPage() {
           </button>
           {showFilter && (
             <div className="absolute left-0 top-full mt-1 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-30 py-1">
-              <p className="px-3 py-1.5 text-xs font-semibold text-gray-400 uppercase tracking-wider">Type</p>
+              <p className="px-3 py-1.5 text-xs font-semibold text-gray-900 uppercase tracking-wider">Type</p>
               {[['', 'All Types'], ['PLOT', 'Plot'], ['LAND', 'Land'], ['SHOP', 'Shop'], ['SCO', 'S.C.O'], ['FLAT', 'Flat'], ['HOUSE', 'House']].map(([v, label]) => (
                 <button key={v} onClick={() => { setTypeFilter(v); setShowFilter(false); }}
-                  className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-50 flex items-center justify-between ${typeFilter === v ? 'text-[#875A7B] font-medium' : 'text-gray-700'}`}>
+                  className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-50 flex items-center justify-between ${typeFilter === v ? 'text-[#875A7B] font-medium' : 'text-gray-900'}`}>
                   {label}
                   {typeFilter === v && <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>}
                 </button>
@@ -620,7 +620,7 @@ export default function PurchasesPage() {
             placeholder="Search…"
             className="text-sm border border-gray-200 rounded h-8 pl-8 pr-3 w-52 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition"
           />
-          <svg className="w-4 h-4 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4 text-gray-900 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </div>
@@ -628,7 +628,7 @@ export default function PurchasesPage() {
         <select
           value={limit}
           onChange={e => setLimit(Number(e.target.value))}
-          className="text-sm border border-gray-200 rounded h-8 px-2 text-gray-600 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition bg-white"
+          className="text-sm border border-gray-200 rounded h-8 px-2 text-gray-900 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition bg-white"
         >
           {[15, 25, 50, 75, 100].map(n => <option key={n} value={n}>{n} / page</option>)}
         </select>
@@ -662,7 +662,7 @@ export default function PurchasesPage() {
                 ['Reg. Date', ''],
                 ['Stage', ''],
               ].map(([h, align]) => (
-                <th key={h} className={`px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap ${align} text-left`}>
+                <th key={h} className={`px-3 py-2.5 text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap ${align} text-left`}>
                   {h}
                 </th>
               ))}
@@ -684,11 +684,11 @@ export default function PurchasesPage() {
             ) : rows.length === 0 ? (
               <tr>
                 <td colSpan={16} className="px-4 py-20 text-center">
-                  <div className="flex flex-col items-center gap-3 text-gray-400">
+                  <div className="flex flex-col items-center gap-3 text-gray-900">
                     <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
-                    <p className="text-sm font-medium text-gray-500">{showArchived ? 'No archived purchases' : 'No records found'}</p>
+                    <p className="text-sm font-medium text-gray-900">{showArchived ? 'No archived purchases' : 'No records found'}</p>
                     {canCreate && !showArchived && (
                       <button onClick={() => router.push('/dashboard/purchases/new')} className="btn-primary text-sm mt-1">
                         New Purchase
@@ -717,10 +717,10 @@ export default function PurchasesPage() {
                     <td className="px-3 py-2.5">
                       {row.purchase_code
                         ? <span className="font-mono text-xs font-semibold text-[#875A7B] bg-[#875A7B]/8 px-1.5 py-0.5 rounded">{row.purchase_code}</span>
-                        : <span className="text-gray-300">—</span>}
+                        : <span className="text-gray-900">—</span>}
                     </td>
                     <td className="px-3 py-2.5">
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${row.purchase_category === 'DIVIDED' ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200' : 'bg-gray-50 text-gray-500 ring-1 ring-gray-200'}`}>
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${row.purchase_category === 'DIVIDED' ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200' : 'bg-gray-50 text-gray-900 ring-1 ring-gray-200'}`}>
                         {row.purchase_category === 'DIVIDED' ? 'Divided' : 'Single'}
                       </span>
                     </td>
@@ -732,23 +732,23 @@ export default function PurchasesPage() {
                       )}
                     </td>
                     <td className="px-3 py-2.5 font-medium text-gray-900">{nn(row.plot_no) || nn(row.sl_no) || '—'}</td>
-                    <td className="px-3 py-2.5 text-gray-600 max-w-[140px] truncate">{nn(row.location) || '—'}</td>
-                    <td className="px-3 py-2.5 text-right text-gray-700">
+                    <td className="px-3 py-2.5 text-gray-900 max-w-[140px] truncate">{nn(row.location) || '—'}</td>
+                    <td className="px-3 py-2.5 text-right text-gray-900">
                       {nn(row.purchased_area) ? `${fmtNum(row.purchased_area)}${nn(row.purchased_area_details) ? ` ${row.purchased_area_details}` : ''}` : '—'}
                     </td>
-                    <td className="px-3 py-2.5 text-right text-gray-700">{nn(row.rate) ? fmtINR(row.rate) : '—'}</td>
+                    <td className="px-3 py-2.5 text-right text-gray-900">{nn(row.rate) ? fmtINR(row.rate) : '—'}</td>
                     <td className="px-3 py-2.5 text-right font-semibold text-gray-900">{fmtINR(row.total_amount)}</td>
-                    <td className="px-3 py-2.5 text-right text-gray-700">{Number(row.total_paid) > 0 ? fmtINR(row.total_paid) : '—'}</td>
-                    <td className="px-3 py-2.5 text-right text-gray-700">{fmtINR(row.effective_balance ?? row.balance_to_pay)}</td>
+                    <td className="px-3 py-2.5 text-right text-gray-900">{Number(row.total_paid) > 0 ? fmtINR(row.total_paid) : '—'}</td>
+                    <td className="px-3 py-2.5 text-right text-gray-900">{fmtINR(row.effective_balance ?? row.balance_to_pay)}</td>
                     <td className="px-3 py-2.5 min-w-[120px]">
                       <div className="flex items-center gap-2">
                         <div className="flex-1 bg-gray-100 rounded-full h-1.5">
                           <div className={`${barColor} h-1.5 rounded-full`} style={{ width: `${pct}%` }} />
                         </div>
-                        <span className="text-xs text-gray-500 w-10 text-right">{pct.toFixed(1)}%</span>
+                        <span className="text-xs text-gray-900 w-10 text-right">{pct.toFixed(1)}%</span>
                       </div>
                     </td>
-                    <td className="px-3 py-2.5 text-gray-500 whitespace-nowrap">{fmtDate(row.registration_date)}</td>
+                    <td className="px-3 py-2.5 text-gray-900 whitespace-nowrap">{fmtDate(row.registration_date)}</td>
                     <td className="px-3 py-2.5 text-right">
                       {navigatingId === row.id ? (
                         <svg className="w-4 h-4 animate-spin text-[#875A7B] inline-block" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 100 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z"/></svg>

@@ -52,7 +52,7 @@ function LoginForm() {
       )}
 
       <div>
-        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Email</label>
+        <label className="block text-xs font-semibold text-gray-900 uppercase tracking-wider mb-1.5">Email</label>
         <input
           type="email"
           name="email"
@@ -67,7 +67,7 @@ function LoginForm() {
 
       <div>
         <div className="mb-1.5 flex items-center justify-between">
-          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider">Password</label>
+          <label className="block text-xs font-semibold text-gray-900 uppercase tracking-wider">Password</label>
           <Link href="/forgot-password" className="text-xs font-medium hover:underline" style={{ color: 'var(--ams-primary)' }}>
             Forgot password?
           </Link>
@@ -105,7 +105,7 @@ export default function LoginPage() {
               A
             </div>
             <h1 className="text-xl font-bold text-gray-800">Welcome back</h1>
-            <p className="text-xs text-gray-400 mt-0.5">Sign in to your account</p>
+            <p className="text-xs text-gray-900 mt-0.5">Sign in to your account</p>
           </div>
 
           <div className="px-8 py-6">

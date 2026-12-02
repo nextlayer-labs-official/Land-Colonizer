@@ -31,15 +31,15 @@ export default function NewBrokerPage() {
     <div className="flex flex-col h-full bg-[#F4F5F7]">
       <div className="bg-white border-b border-gray-200 shadow-sm shrink-0">
         <div className="flex items-center gap-2 px-5 py-2.5 flex-wrap">
-          <nav className="flex items-center gap-1 text-sm flex-1 min-w-0 text-gray-500">
-            <Link href="/dashboard" className="hover:text-gray-700">Dashboard</Link>
-            <span className="text-gray-300 mx-0.5">›</span>
-            <Link href="/dashboard/brokers" className="hover:text-gray-700">Brokers</Link>
-            <span className="text-gray-300 mx-0.5">›</span>
-            <span className="text-gray-700 font-medium">New Broker</span>
+          <nav className="flex items-center gap-1 text-sm flex-1 min-w-0 text-gray-900">
+            <Link href="/dashboard" className="hover:text-black">Dashboard</Link>
+            <span className="text-gray-900 mx-0.5">›</span>
+            <Link href="/dashboard/brokers" className="hover:text-black">Brokers</Link>
+            <span className="text-gray-900 mx-0.5">›</span>
+            <span className="text-gray-900 font-medium">New Broker</span>
           </nav>
           <div className="flex gap-2 shrink-0">
-            <Link href="/dashboard/brokers" className="h-8 px-3 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 flex items-center">Cancel</Link>
+            <Link href="/dashboard/brokers" className="h-8 px-3 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 flex items-center">Cancel</Link>
             <button onClick={handleSave} disabled={saving} className="h-8 px-5 text-sm rounded-lg text-white font-semibold" style={{ backgroundColor: '#875A7B' }}>
               {saving ? 'Saving…' : 'Save Broker'}
             </button>
@@ -57,7 +57,7 @@ export default function NewBrokerPage() {
             <BrokerFormBody form={form} set={set} />
           </div>
           <div className="flex justify-end gap-3 mt-4">
-            <Link href="/dashboard/brokers" className="h-9 px-5 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 flex items-center">Cancel</Link>
+            <Link href="/dashboard/brokers" className="h-9 px-5 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 flex items-center">Cancel</Link>
             <button onClick={handleSave} disabled={saving} className="h-9 px-6 text-sm rounded-lg text-white font-semibold" style={{ backgroundColor: '#875A7B' }}>
               {saving ? 'Saving…' : 'Save Broker'}
             </button>

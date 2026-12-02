@@ -127,24 +127,24 @@ export default function GlobalSearch({ canSales, canPurchases }) {
         <span className="flex items-center gap-2 min-w-0">
           <span className="font-mono text-xs font-semibold text-[#875A7B] shrink-0"><Highlight text={item.code} q={term} /></span>
           <span className="text-sm font-semibold text-gray-900 truncate"><Highlight text={item.title} q={term} /></span>
-          {item.type && <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">{TYPE_LABEL[item.type] || item.type}</span>}
+          {item.type && <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-gray-100 text-gray-900">{TYPE_LABEL[item.type] || item.type}</span>}
           {item.archived && <span className="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 ring-1 ring-amber-200">Archived</span>}
         </span>
         {item.meta.length > 0 && (
-          <span className="block text-xs text-gray-500 truncate mt-0.5">
+          <span className="block text-xs text-gray-900 truncate mt-0.5">
             {item.meta.map((m, i) => <span key={i}>{i > 0 && ' · '}<Highlight text={m} q={term} /></span>)}
           </span>
         )}
       </span>
-      {item.right.length > 0 && <span className="shrink-0 text-right text-xs text-gray-500 tabular-nums leading-tight">{item.right.map((r, i) => <span key={i} className={i === 0 ? 'block font-semibold text-gray-700' : 'block'}>{r}</span>)}</span>}
+      {item.right.length > 0 && <span className="shrink-0 text-right text-xs text-gray-900 tabular-nums leading-tight">{item.right.map((r, i) => <span key={i} className={i === 0 ? 'block font-semibold text-gray-900' : 'block'}>{r}</span>)}</span>}
     </button>
   );
 
   const renderSection = (title, items, offset) => (
     <div key={title}>
-      <div className="px-4 pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-gray-400">{title}</div>
+      <div className="px-4 pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-gray-900">{title}</div>
       {items.length === 0
-        ? <div className="px-4 pb-2 text-xs text-gray-400">No matching {title.toLowerCase()}</div>
+        ? <div className="px-4 pb-2 text-xs text-gray-900">No matching {title.toLowerCase()}</div>
         : items.map((it, i) => renderRow(it, offset + i))}
     </div>
   );
@@ -164,26 +164,26 @@ export default function GlobalSearch({ canSales, canPurchases }) {
           <div className="absolute inset-0 bg-gray-900/40" onMouseDown={close} />
           <div className="relative w-full max-w-2xl bg-white rounded-xl shadow-2xl ring-1 ring-black/5 overflow-hidden">
             <div className="flex items-center gap-3 px-4 border-b border-gray-100">
-              <svg className="w-5 h-5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" strokeWidth="2" /><path strokeLinecap="round" strokeWidth="2" d="m20 20-3.5-3.5" /></svg>
+              <svg className="w-5 h-5 text-gray-900 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" strokeWidth="2" /><path strokeLinecap="round" strokeWidth="2" d="m20 20-3.5-3.5" /></svg>
               <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)} onKeyDown={onInputKey}
                 placeholder={`Search ${what} by code, customer, phone, plot no, location…`}
                 className="flex-1 h-14 text-base text-gray-900 placeholder:text-gray-400 outline-none bg-transparent" />
               {loading && <span className="w-4 h-4 border-2 border-gray-200 border-t-[#875A7B] rounded-full animate-spin shrink-0" aria-label="Searching" />}
-              <kbd className="text-[10px] font-semibold px-1.5 py-0.5 rounded border border-gray-200 text-gray-400 shrink-0">Esc</kbd>
+              <kbd className="text-[10px] font-semibold px-1.5 py-0.5 rounded border border-gray-200 text-gray-900 shrink-0">Esc</kbd>
             </div>
 
             <div ref={listRef} className="max-h-[60vh] overflow-y-auto">
               {term.length < 2 ? (
-                <div className="px-4 py-8 text-center text-sm text-gray-400">
+                <div className="px-4 py-8 text-center text-sm text-gray-900">
                   Type at least 2 characters to search {what}.
                   <div className="mt-1 text-xs">Sale or purchase code, customer name or phone, plot no., SL no., location, seller or broker.</div>
                 </div>
               ) : error ? (
                 <div className="px-4 py-8 text-center text-sm text-red-600">{error}</div>
               ) : !data ? (
-                <div className="px-4 py-8 text-center text-sm text-gray-400">Searching…</div>
+                <div className="px-4 py-8 text-center text-sm text-gray-900">Searching…</div>
               ) : all.length === 0 ? (
-                <div className="px-4 py-8 text-center text-sm text-gray-500">No {what} match “{term}”.</div>
+                <div className="px-4 py-8 text-center text-sm text-gray-900">No {what} match “{term}”.</div>
               ) : (
                 <div className="pb-2">
                   {showSales && renderSection('Sales', sales, 0)}
@@ -192,10 +192,10 @@ export default function GlobalSearch({ canSales, canPurchases }) {
               )}
             </div>
 
-            <div className="flex items-center gap-4 px-4 py-2 border-t border-gray-100 bg-gray-50 text-[11px] text-gray-400">
-              <span><kbd className="font-semibold text-gray-500">↑ ↓</kbd> move</span>
-              <span><kbd className="font-semibold text-gray-500">Enter</kbd> open</span>
-              <span><kbd className="font-semibold text-gray-500">Esc</kbd> close</span>
+            <div className="flex items-center gap-4 px-4 py-2 border-t border-gray-100 bg-gray-50 text-[11px] text-gray-900">
+              <span><kbd className="font-semibold text-gray-900">↑ ↓</kbd> move</span>
+              <span><kbd className="font-semibold text-gray-900">Enter</kbd> open</span>
+              <span><kbd className="font-semibold text-gray-900">Esc</kbd> close</span>
               <span className="ml-auto">Shows up to 8 of each</span>
             </div>
           </div>

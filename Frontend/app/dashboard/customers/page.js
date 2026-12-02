@@ -41,7 +41,7 @@ function DeleteModal({ item, onClose, onConfirm, deleting, error }) {
         <h3 className="text-base font-semibold text-gray-900 mb-1">
           {isBulk ? `Delete ${item.count} customers?` : 'Delete customer?'}
         </h3>
-        <p className="text-sm text-gray-500 mb-2">
+        <p className="text-sm text-gray-900 mb-2">
           {isBulk
             ? `${item.count} customers will be permanently deleted.`
             : <><strong>{item.name}</strong> will be permanently deleted.</>}
@@ -51,7 +51,7 @@ function DeleteModal({ item, onClose, onConfirm, deleting, error }) {
           : <p className="text-sm font-medium text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2 mb-5">This action cannot be undone — deleted data cannot be recovered.</p>
         }
         <div className="flex gap-2">
-          <button onClick={onClose} className="flex-1 h-9 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 font-medium">Cancel</button>
+          <button onClick={onClose} className="flex-1 h-9 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 font-medium">Cancel</button>
           {!error && <button onClick={onConfirm} disabled={deleting} className="flex-1 h-9 text-sm rounded-lg text-white bg-red-500 hover:bg-red-600 font-semibold transition disabled:opacity-60 min-w-[90px]">
             {deleting ? 'Deleting…' : 'Yes, Delete'}
           </button>}
@@ -187,17 +187,17 @@ export default function CustomersPage() {
         {/* Export */}
         <div className="relative" ref={exportRef}>
           <button onClick={() => setExportOpen(v => !v)}
-            className="flex items-center gap-1.5 h-8 px-3 text-sm border border-gray-200 rounded text-gray-600 hover:bg-gray-50 transition font-medium">
+            className="flex items-center gap-1.5 h-8 px-3 text-sm border border-gray-200 rounded text-gray-900 hover:bg-gray-50 transition font-medium">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             Export
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/></svg>
           </button>
           {exportOpen && (
             <div className="absolute left-0 top-full mt-1 w-36 bg-white border border-gray-200 rounded-lg shadow-lg z-30 py-1">
-              <button onClick={() => handleExport('csv')} className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+              <button onClick={() => handleExport('csv')} className="w-full text-left px-3 py-2 text-sm text-gray-900 hover:bg-gray-50 flex items-center gap-2">
                 <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1 rounded">CSV</span>Export CSV
               </button>
-              <button onClick={() => handleExport('excel')} className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+              <button onClick={() => handleExport('excel')} className="w-full text-left px-3 py-2 text-sm text-gray-900 hover:bg-gray-50 flex items-center gap-2">
                 <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1 rounded">XLS</span>Export Excel
               </button>
             </div>
@@ -209,16 +209,16 @@ export default function CustomersPage() {
         {/* Filters */}
         <div className="relative" ref={filterRef}>
           <button onClick={() => setShowF(v => !v)}
-            className={`flex items-center gap-1 text-sm h-8 px-3 rounded border transition-colors ${statusF ? 'bg-[#875A7B]/10 border-[#875A7B]/30 text-[#875A7B] font-medium' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
+            className={`flex items-center gap-1 text-sm h-8 px-3 rounded border transition-colors ${statusF ? 'bg-[#875A7B]/10 border-[#875A7B]/30 text-[#875A7B] font-medium' : 'border-gray-200 text-gray-900 hover:bg-gray-50'}`}>
             Filters
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
           </button>
           {showF && (
             <div className="absolute left-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded-lg shadow-lg z-30 py-1">
-              <p className="px-3 py-1.5 text-xs font-semibold text-gray-400 uppercase tracking-wider">Status</p>
+              <p className="px-3 py-1.5 text-xs font-semibold text-gray-900 uppercase tracking-wider">Status</p>
               {[['', 'All'], ['ACTIVE', 'Active'], ['INACTIVE', 'Inactive']].map(([v, label]) => (
                 <button key={v} onClick={() => { setStatusF(v); setShowF(false); }}
-                  className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-50 flex items-center justify-between ${statusF === v ? 'text-[#875A7B] font-medium' : 'text-gray-700'}`}>
+                  className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-50 flex items-center justify-between ${statusF === v ? 'text-[#875A7B] font-medium' : 'text-gray-900'}`}>
                   {label}
                   {statusF === v && <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>}
                 </button>
@@ -238,7 +238,7 @@ export default function CustomersPage() {
           <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
             placeholder="Search customers…"
             className="text-sm border border-gray-200 rounded h-8 pl-8 pr-3 w-56 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition" />
-          <svg className="w-4 h-4 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4 text-gray-900 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </div>
@@ -246,7 +246,7 @@ export default function CustomersPage() {
         <select
           value={limit}
           onChange={e => setLimit(Number(e.target.value))}
-          className="text-sm border border-gray-200 rounded h-8 px-2 text-gray-600 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition bg-white"
+          className="text-sm border border-gray-200 rounded h-8 px-2 text-gray-900 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition bg-white"
         >
           {[15, 25, 50, 75, 100].map(n => <option key={n} value={n}>{n} / page</option>)}
         </select>
@@ -264,7 +264,7 @@ export default function CustomersPage() {
                   className="rounded border-gray-300 text-[#875A7B] focus:ring-[#875A7B]" />
               </th>
               {['Code', 'Customer', 'Phone', 'Email', 'Address', 'Type', 'Sales', 'Status', 'Created'].map(h => (
-                <th key={h} className="text-left px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                <th key={h} className="text-left px-3 py-2.5 text-xs font-semibold text-gray-900 uppercase tracking-wider whitespace-nowrap">{h}</th>
               ))}
             </tr>
           </thead>
@@ -279,11 +279,11 @@ export default function CustomersPage() {
               ))
             ) : rows.length === 0 ? (
               <tr><td colSpan={10} className="py-20 text-center">
-                <div className="flex flex-col items-center gap-3 text-gray-400">
+                <div className="flex flex-col items-center gap-3 text-gray-900">
                   <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
-                  <p className="text-sm font-medium text-gray-500">No customers yet</p>
+                  <p className="text-sm font-medium text-gray-900">No customers yet</p>
                   {canCreate && <button onClick={() => router.push('/dashboard/customers/new')} className="btn-primary text-sm">New Customer</button>}
                 </div>
               </td></tr>
@@ -307,17 +307,17 @@ export default function CustomersPage() {
                       <span className="font-medium text-gray-900">{row.name}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2.5 text-gray-600">{row.phone || '—'}</td>
-                  <td className="px-3 py-2.5 text-gray-600">{row.email || '—'}</td>
-                  <td className="px-3 py-2.5 text-gray-500 max-w-[160px] truncate">{row.address || '—'}</td>
-                  <td className="px-3 py-2.5 text-gray-500">{row.type === 'COMPANY' ? 'Company' : 'Individual'}</td>
+                  <td className="px-3 py-2.5 text-gray-900">{row.phone || '—'}</td>
+                  <td className="px-3 py-2.5 text-gray-900">{row.email || '—'}</td>
+                  <td className="px-3 py-2.5 text-gray-900 max-w-[160px] truncate">{row.address || '—'}</td>
+                  <td className="px-3 py-2.5 text-gray-900">{row.type === 'COMPANY' ? 'Company' : 'Individual'}</td>
                   <td className="px-3 py-2.5">
                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-violet-50 text-violet-700 ring-1 ring-violet-200">
                       {row._count?.sales ?? 0} sale{(row._count?.sales ?? 0) !== 1 ? 's' : ''}
                     </span>
                   </td>
                   <td className="px-3 py-2.5">
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${row.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${row.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-900'}`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${row.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-gray-400'}`} />
                       {row.status === 'ACTIVE' ? 'Active' : 'Inactive'}
                     </span>
@@ -326,7 +326,7 @@ export default function CustomersPage() {
                     {navigatingId === row.id && (
                       <svg className="w-4 h-4 animate-spin text-[#875A7B] inline-block" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 100 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z"/></svg>
                     )}
-                    {!navigatingId && <span className="text-gray-400 text-xs whitespace-nowrap">{fmtDate(row.created_at)}</span>}
+                    {!navigatingId && <span className="text-gray-900 text-xs whitespace-nowrap">{fmtDate(row.created_at)}</span>}
                   </td>
                 </tr>
               ))

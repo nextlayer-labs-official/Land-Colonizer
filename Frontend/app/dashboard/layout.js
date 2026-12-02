@@ -61,7 +61,7 @@ function NavDropdown({ label, items, pathname, isVisible, isActive }) {
                 className="block px-4 py-2.5 text-sm transition-colors whitespace-nowrap"
                 style={active
                   ? { backgroundColor: '#f3eef6', color: '#714B67', fontWeight: 500 }
-                  : { color: '#374151' }}
+                  : { color: '#111827' }}
               >
                 {item.label}
               </Link>
@@ -191,9 +191,9 @@ export default function DashboardLayout({ children }) {
               <div className="absolute right-0 top-full mt-1.5 w-52 bg-white border border-gray-200 rounded-lg shadow-xl z-50 overflow-hidden">
                 <div className="px-4 py-3 border-b border-gray-100 bg-gray-50">
                   <p className="text-sm font-semibold text-gray-800 truncate">{me?.name}</p>
-                  <p className="text-xs text-gray-400 truncate">{me?.email}</p>
+                  <p className="text-xs text-gray-900 truncate">{me?.email}</p>
                 </div>
-                <button onClick={handleLogout} className="w-full px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 transition text-left">Logout</button>
+                <button onClick={handleLogout} className="w-full px-4 py-2.5 text-sm text-gray-900 hover:bg-gray-50 transition text-left">Logout</button>
               </div>
             )}
           </div>

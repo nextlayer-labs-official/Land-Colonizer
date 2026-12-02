@@ -67,20 +67,20 @@ export default function SearchableSelect({ options = [], value, onChange, placeh
         onClick={handleOpen}
         disabled={disabled}
         className={`w-full flex items-center justify-between gap-2 px-3 py-2 border rounded-lg text-sm text-left transition focus:outline-none focus:ring-2 focus:ring-blue-500
-          ${disabled ? 'bg-gray-50 text-gray-400 cursor-not-allowed border-gray-200' : 'bg-white text-gray-900 border-gray-300 hover:border-gray-400 cursor-pointer'}
+          ${disabled ? 'bg-gray-50 text-gray-900 cursor-not-allowed border-gray-200' : 'bg-white text-gray-900 border-gray-300 hover:border-gray-400 cursor-pointer'}
           ${open ? 'border-blue-500 ring-2 ring-blue-200' : ''}`}
       >
-        <span className={selected ? 'text-gray-900' : 'text-gray-400'}>
+        <span className={selected ? 'text-gray-900' : 'text-gray-900'}>
           {selected ? selected.label : placeholder}
         </span>
         <div className="flex items-center gap-1 shrink-0">
           {value && !disabled && (
             <span onClick={handleClear}
-              className="w-4 h-4 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition text-xs leading-none">
+              className="w-4 h-4 flex items-center justify-center rounded-full text-gray-900 hover:text-black hover:bg-gray-100 transition text-xs leading-none">
               ✕
             </span>
           )}
-          <svg className={`w-4 h-4 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}
+          <svg className={`w-4 h-4 text-gray-900 transition-transform ${open ? 'rotate-180' : ''}`}
             fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
           </svg>
@@ -105,7 +105,7 @@ export default function SearchableSelect({ options = [], value, onChange, placeh
           {/* Options list */}
           <ul className="max-h-52 overflow-y-auto py-1">
             {filtered.length === 0 ? (
-              <li className="px-4 py-3 text-sm text-gray-400 text-center">No results</li>
+              <li className="px-4 py-3 text-sm text-gray-900 text-center">No results</li>
             ) : (
               filtered.map((opt) => (
                 <li key={opt.value}
@@ -113,7 +113,7 @@ export default function SearchableSelect({ options = [], value, onChange, placeh
                   className={`flex flex-col px-4 py-2 cursor-pointer hover:bg-blue-50 transition
                     ${opt.value === value ? 'bg-blue-50 text-blue-700' : 'text-gray-800'}`}>
                   <span className="text-sm font-medium">{opt.label}</span>
-                  {opt.sub && <span className="text-xs text-gray-400 mt-0.5">{opt.sub}</span>}
+                  {opt.sub && <span className="text-xs text-gray-900 mt-0.5">{opt.sub}</span>}
                 </li>
               ))
             )}

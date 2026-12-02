@@ -27,14 +27,14 @@ function Avatar({ name, size = 80 }) {
 function Field({ label, value, editing, type = 'text', onChange, children, fullWidth }) {
   return (
     <div className={`flex flex-col gap-0.5 ${fullWidth ? 'col-span-2' : ''}`}>
-      <span className="text-[11px] text-gray-400 font-medium">{label}</span>
+      <span className="text-[11px] text-gray-900 font-medium">{label}</span>
       {editing ? (
         children ?? (
           <input type={type} value={value ?? ''} onChange={onChange} placeholder="—"
             className="border border-gray-200 rounded px-2 py-1 text-sm text-gray-800 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30 transition w-full" />
         )
       ) : (
-        <span className="text-sm font-medium text-gray-800">{value || <span className="text-gray-300">—</span>}</span>
+        <span className="text-sm font-medium text-gray-800">{value || <span className="text-gray-900">—</span>}</span>
       )}
     </div>
   );
@@ -48,7 +48,7 @@ function KPICard({ label, value, iconBg, icon }) {
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] text-gray-400 font-medium leading-tight">{label}</p>
+        <p className="text-[10px] text-gray-900 font-medium leading-tight">{label}</p>
         <p className="text-sm font-bold text-gray-800 truncate">{value}</p>
       </div>
     </div>
@@ -59,7 +59,7 @@ function KPICard({ label, value, iconBg, icon }) {
 function ActionBtn({ label, icon, onClick, href, variant = 'default' }) {
   const base = 'flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition w-full text-left';
   const variants = {
-    default: 'bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200',
+    default: 'bg-gray-50 text-gray-900 hover:bg-gray-100 border border-gray-200',
     primary: 'bg-[#875A7B]/10 text-[#875A7B] hover:bg-[#875A7B]/20 border border-[#875A7B]/20',
     danger:  'bg-red-50 text-red-600 hover:bg-red-100 border border-red-100',
   };
@@ -85,10 +85,10 @@ function DeleteModal({ open, onClose, onConfirm, deleting }) {
           <svg className="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
         </div>
         <h3 className="text-base font-semibold text-gray-900 mb-1">Delete this customer?</h3>
-        <p className="text-sm text-gray-500 mb-2">This customer record will be permanently deleted.</p>
+        <p className="text-sm text-gray-900 mb-2">This customer record will be permanently deleted.</p>
         <p className="text-sm font-medium text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2 mb-5">This action cannot be undone — deleted data cannot be recovered.</p>
         <div className="flex gap-2">
-          <button onClick={onClose} className="flex-1 h-9 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 font-medium">Cancel</button>
+          <button onClick={onClose} className="flex-1 h-9 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 font-medium">Cancel</button>
           <button onClick={onConfirm} disabled={deleting} className="flex-1 h-9 text-sm rounded-lg text-white bg-red-500 hover:bg-red-600 font-semibold transition disabled:opacity-60 min-w-[90px]">{deleting ? 'Deleting…' : 'Yes, Delete'}</button>
         </div>
       </div>
@@ -185,12 +185,12 @@ export default function CustomerRecordPage() {
       <div className="bg-white border-b border-gray-200 shadow-sm shrink-0">
         <div className="flex items-center gap-2 px-5 py-2.5 flex-wrap">
           {/* Breadcrumb */}
-          <nav className="flex items-center gap-1 text-sm flex-1 min-w-0 text-gray-500">
-            <Link href="/dashboard" className="hover:text-gray-700 transition">Dashboard</Link>
-            <span className="text-gray-300 mx-0.5">›</span>
-            <Link href="/dashboard/customers" className="hover:text-gray-700 transition">Customers</Link>
-            <span className="text-gray-300 mx-0.5">›</span>
-            <span className="text-gray-700 font-medium">Customer Details</span>
+          <nav className="flex items-center gap-1 text-sm flex-1 min-w-0 text-gray-900">
+            <Link href="/dashboard" className="hover:text-black transition">Dashboard</Link>
+            <span className="text-gray-900 mx-0.5">›</span>
+            <Link href="/dashboard/customers" className="hover:text-black transition">Customers</Link>
+            <span className="text-gray-900 mx-0.5">›</span>
+            <span className="text-gray-900 font-medium">Customer Details</span>
           </nav>
 
           {saved && !editing && (
@@ -202,7 +202,7 @@ export default function CustomerRecordPage() {
           {editing ? (
             <div className="flex items-center gap-2 shrink-0">
               <button onClick={handleDiscard} disabled={saving}
-                className="h-8 px-4 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition">Discard</button>
+                className="h-8 px-4 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 transition">Discard</button>
               <button onClick={handleSave} disabled={saving}
                 className="h-8 px-5 text-sm rounded-lg text-white font-semibold transition" style={{ backgroundColor: '#875A7B' }}>
                 {saving ? 'Saving…' : 'Save'}
@@ -211,7 +211,7 @@ export default function CustomerRecordPage() {
           ) : (
             <div className="flex items-center gap-2 shrink-0">
               <Link href="/dashboard/customers"
-                className="h-8 px-3 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition flex items-center gap-1.5">
+                className="h-8 px-3 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 transition flex items-center gap-1.5">
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
                 Back to Customers
               </Link>
@@ -225,19 +225,19 @@ export default function CustomerRecordPage() {
               )}
               <div className="relative">
                 <button onClick={() => setActMenu(v => !v)}
-                  className="h-8 px-3 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition flex items-center gap-1">
+                  className="h-8 px-3 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50 transition flex items-center gap-1">
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 16 16"><circle cx="4" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="12" cy="8" r="1.5"/></svg>
                   More
                 </button>
                 {actMenu && (
                   <div className="absolute right-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded-xl shadow-xl z-30 py-1.5 overflow-hidden">
                     <Link href="/dashboard/sales/new" onClick={() => setActMenu(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                      className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-900 hover:bg-gray-50">
                       <svg className="w-4 h-4 text-[#875A7B]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v16m8-8H4" /></svg>New Sale
                     </Link>
                     <Link href="/dashboard/customers/new" onClick={() => setActMenu(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
-                      <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>New Customer
+                      className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-900 hover:bg-gray-50">
+                      <svg className="w-4 h-4 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>New Customer
                     </Link>
                     {canDelete && (
                       <>
@@ -278,7 +278,7 @@ export default function CustomerRecordPage() {
             <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
               form.status === 'ACTIVE'
                 ? 'bg-emerald-100 text-emerald-700'
-                : 'bg-gray-100 text-gray-500'
+                : 'bg-gray-100 text-gray-900'
             }`}>
               <span className={`w-1.5 h-1.5 rounded-full ${form.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-gray-400'}`} />
               {form.status === 'ACTIVE' ? 'Active' : 'Inactive'}
@@ -320,7 +320,7 @@ export default function CustomerRecordPage() {
                         <input type="tel" value={form.phone ?? ''} onChange={set('phone')} placeholder="+91 XXXXX XXXXX"
                           className="text-xs border border-gray-200 rounded px-1.5 py-0.5 w-full focus:outline-none focus:border-[#875A7B]" />
                       ) : (
-                        <p className="text-xs text-gray-700 truncate">{form.phone || <span className="text-gray-300">—</span>}</p>
+                        <p className="text-xs text-gray-900 truncate">{form.phone || <span className="text-gray-900">—</span>}</p>
                       )}
                     </div>
                   </div>
@@ -334,7 +334,7 @@ export default function CustomerRecordPage() {
                         <input type="email" value={form.email ?? ''} onChange={set('email')} placeholder="email@example.com"
                           className="text-xs border border-gray-200 rounded px-1.5 py-0.5 w-full focus:outline-none focus:border-[#875A7B]" />
                       ) : (
-                        <p className="text-xs text-gray-700 break-all">{form.email || <span className="text-gray-300">—</span>}</p>
+                        <p className="text-xs text-gray-900 break-all">{form.email || <span className="text-gray-900">—</span>}</p>
                       )}
                     </div>
                   </div>
@@ -348,7 +348,7 @@ export default function CustomerRecordPage() {
                         <textarea value={form.address ?? ''} onChange={set('address')} placeholder="Address" rows={2}
                           className="text-xs border border-gray-200 rounded px-1.5 py-0.5 w-full focus:outline-none focus:border-[#875A7B] resize-none" />
                       ) : (
-                        <p className="text-xs text-gray-500 whitespace-pre-wrap">{form.address || <span className="text-gray-300">—</span>}</p>
+                        <p className="text-xs text-gray-900 whitespace-pre-wrap">{form.address || <span className="text-gray-900">—</span>}</p>
                       )}
                     </div>
                   </div>
@@ -414,7 +414,7 @@ export default function CustomerRecordPage() {
 
                 {/* Quick Summary */}
                 <div>
-                  <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3">Quick Summary</h4>
+                  <h4 className="text-[11px] font-bold text-gray-900 uppercase tracking-widest mb-3">Quick Summary</h4>
                   <div className="grid grid-cols-2 gap-2">
                     <KPICard label="Total Sales" value={totalSales}
                       iconBg="bg-violet-100"
@@ -426,7 +426,7 @@ export default function CustomerRecordPage() {
                     />
                     <KPICard label="Inactive" value={totalSales - activeSales}
                       iconBg="bg-gray-100"
-                      icon={<svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
+                      icon={<svg className="w-4 h-4 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
                     />
                     <KPICard label="Last Sale" value={lastSale ? fmtDate(lastSale.created_at).split(' ').slice(0,2).join(' ') : '—'}
                       iconBg="bg-blue-100"
@@ -437,7 +437,7 @@ export default function CustomerRecordPage() {
 
                 {/* Quick Actions */}
                 <div>
-                  <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">Quick Actions</h4>
+                  <h4 className="text-[11px] font-bold text-gray-900 uppercase tracking-widest mb-2">Quick Actions</h4>
                   <div className="space-y-1.5">
                     <ActionBtn variant="primary" href="/dashboard/sales/new" label="New Sale"
                       icon={<svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v16m8-8H4" /></svg>}
@@ -463,13 +463,13 @@ export default function CustomerRecordPage() {
             {/* Edit save bar inside card */}
             {editing && (
               <div className="border-t border-gray-100 bg-gray-50 px-5 py-3 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm text-gray-500">
+                <div className="flex items-center gap-2 text-sm text-gray-900">
                   <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
                   Unsaved changes
                 </div>
                 <div className="flex gap-2">
                   <button onClick={handleDiscard} disabled={saving}
-                    className="h-8 px-4 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-white transition">Discard</button>
+                    className="h-8 px-4 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-white transition">Discard</button>
                   <button onClick={handleSave} disabled={saving}
                     className="h-8 px-5 text-sm rounded-lg text-white font-semibold transition" style={{ backgroundColor: '#875A7B' }}>
                     {saving ? 'Saving…' : 'Save Changes'}
@@ -494,12 +494,12 @@ export default function CustomerRecordPage() {
                   className={`flex items-center gap-1.5 px-4 py-3 text-sm font-medium border-b-2 transition whitespace-nowrap -mb-px ${
                     tab === t.key
                       ? 'border-[#875A7B] text-[#875A7B]'
-                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                      : 'border-transparent text-gray-900 hover:text-black hover:border-gray-300'
                   }`}>
                   {t.icon}
                   {t.label}
                   {t.count != null && (
-                    <span className={`ml-0.5 px-1.5 py-px rounded-full text-[10px] font-bold ${tab === t.key ? 'bg-[#875A7B]/15 text-[#875A7B]' : 'bg-gray-100 text-gray-500'}`}>
+                    <span className={`ml-0.5 px-1.5 py-px rounded-full text-[10px] font-bold ${tab === t.key ? 'bg-[#875A7B]/15 text-[#875A7B]' : 'bg-gray-100 text-gray-900'}`}>
                       {t.count}
                     </span>
                   )}
@@ -515,8 +515,8 @@ export default function CustomerRecordPage() {
                     <div className="w-14 h-14 rounded-xl bg-violet-50 flex items-center justify-center mx-auto mb-3">
                       <svg className="w-7 h-7 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" /></svg>
                     </div>
-                    <p className="text-sm font-semibold text-gray-600 mb-1">No Sales Yet</p>
-                    <p className="text-xs text-gray-400 mb-4">Sales linked to this customer will appear here.</p>
+                    <p className="text-sm font-semibold text-gray-900 mb-1">No Sales Yet</p>
+                    <p className="text-xs text-gray-900 mb-4">Sales linked to this customer will appear here.</p>
                     <Link href="/dashboard/sales/new"
                       className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg text-white"
                       style={{ backgroundColor: '#875A7B' }}>
@@ -538,12 +538,12 @@ export default function CustomerRecordPage() {
                         <table className="w-full text-sm">
                           <thead>
                             <tr className="bg-gray-50 border-b border-gray-100 text-left">
-                              <th className="px-4 py-2.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Sale ID</th>
-                              <th className="px-4 py-2.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Plot</th>
-                              <th className="px-4 py-2.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Location</th>
-                              <th className="px-4 py-2.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Status</th>
-                              <th className="px-4 py-2.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Date</th>
-                              <th className="px-3 py-2.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Action</th>
+                              <th className="px-4 py-2.5 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Sale ID</th>
+                              <th className="px-4 py-2.5 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Plot</th>
+                              <th className="px-4 py-2.5 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Location</th>
+                              <th className="px-4 py-2.5 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Status</th>
+                              <th className="px-4 py-2.5 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Date</th>
+                              <th className="px-3 py-2.5 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Action</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-gray-50">
@@ -557,21 +557,21 @@ export default function CustomerRecordPage() {
                                 <td className="px-4 py-3 font-medium text-gray-800">
                                   {s.purchase ? `Plot ${s.purchase.plot_no || s.purchase.sl_no || `#${s.purchase.id}`}` : `Sale #${s.id}`}
                                 </td>
-                                <td className="px-4 py-3 text-gray-500 text-xs">{s.purchase?.location || '—'}</td>
+                                <td className="px-4 py-3 text-gray-900 text-xs">{s.purchase?.location || '—'}</td>
                                 <td className="px-4 py-3">
                                   <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
                                     s.status === 'ACTIVE'
                                       ? 'bg-emerald-100 text-emerald-700'
-                                      : 'bg-gray-100 text-gray-500'
+                                      : 'bg-gray-100 text-gray-900'
                                   }`}>
                                     <span className={`w-1 h-1 rounded-full ${s.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-gray-400'}`} />
                                     {s.status === 'ACTIVE' ? 'Active' : 'Inactive'}
                                   </span>
                                 </td>
-                                <td className="px-4 py-3 text-xs text-gray-400 whitespace-nowrap">{fmtDate(s.created_at)}</td>
+                                <td className="px-4 py-3 text-xs text-gray-900 whitespace-nowrap">{fmtDate(s.created_at)}</td>
                                 <td className="px-3 py-3">
                                   <button onClick={() => router.push(`/dashboard/sales/${s.id}`)}
-                                    className="text-gray-300 hover:text-[#875A7B] transition">
+                                    className="text-gray-900 hover:text-[#875A7B] transition">
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                                   </button>
                                 </td>
@@ -594,16 +594,16 @@ export default function CustomerRecordPage() {
                         <h3 className="text-sm font-bold text-gray-800 mb-3">Sales Summary</h3>
                         <div className="rounded-xl border border-gray-100 overflow-hidden">
                           <div className="px-4 py-3 flex justify-between items-center border-b border-gray-50">
-                            <span className="text-sm text-gray-500">Total Sales</span>
+                            <span className="text-sm text-gray-900">Total Sales</span>
                             <span className="text-sm font-bold text-gray-800">{totalSales}</span>
                           </div>
                           <div className="px-4 py-3 flex justify-between items-center border-b border-gray-50">
-                            <span className="text-sm text-gray-500">Active</span>
+                            <span className="text-sm text-gray-900">Active</span>
                             <span className="text-sm font-bold text-emerald-600">{activeSales}</span>
                           </div>
                           <div className="px-4 py-3 flex justify-between items-center">
-                            <span className="text-sm text-gray-500">Inactive</span>
-                            <span className="text-sm font-bold text-gray-400">{totalSales - activeSales}</span>
+                            <span className="text-sm text-gray-900">Inactive</span>
+                            <span className="text-sm font-bold text-gray-900">{totalSales - activeSales}</span>
                           </div>
                         </div>
                       </div>
@@ -618,7 +618,7 @@ export default function CustomerRecordPage() {
                             </div>
                             <div>
                               <p className="text-sm font-bold text-gray-800">{fmtDate(form.created_at)}</p>
-                              <p className="text-xs text-gray-400">Joined date</p>
+                              <p className="text-xs text-gray-900">Joined date</p>
                             </div>
                           </div>
                         </div>
@@ -633,25 +633,25 @@ export default function CustomerRecordPage() {
             {tab === 'sales' && (
               <div className="p-5">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-sm font-bold text-gray-800">All Sales &amp; Plots <span className="text-gray-400 font-normal">({totalSales})</span></h3>
+                  <h3 className="text-sm font-bold text-gray-800">All Sales &amp; Plots <span className="text-gray-900 font-normal">({totalSales})</span></h3>
                   <Link href="/dashboard/sales/new"
                     className="flex items-center gap-1.5 px-3 h-8 text-xs font-semibold rounded-lg text-white transition" style={{ backgroundColor: '#875A7B' }}>
                     <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>New Sale
                   </Link>
                 </div>
                 {sales.length === 0 ? (
-                  <p className="text-sm text-gray-400 text-center py-10">No sales for this customer.</p>
+                  <p className="text-sm text-gray-900 text-center py-10">No sales for this customer.</p>
                 ) : (
                   <div className="rounded-xl border border-gray-100 overflow-hidden">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="bg-gray-50 border-b border-gray-100 text-left">
-                          <th className="px-4 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Sale ID</th>
-                          <th className="px-4 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Plot No.</th>
-                          <th className="px-4 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Location</th>
-                          <th className="px-4 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Booking Date</th>
-                          <th className="px-4 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Status</th>
-                          <th className="px-4 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Action</th>
+                          <th className="px-4 py-3 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Sale ID</th>
+                          <th className="px-4 py-3 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Plot No.</th>
+                          <th className="px-4 py-3 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Location</th>
+                          <th className="px-4 py-3 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Booking Date</th>
+                          <th className="px-4 py-3 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Status</th>
+                          <th className="px-4 py-3 text-[10px] font-bold text-gray-900 uppercase tracking-wider">Action</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-50">
@@ -665,11 +665,11 @@ export default function CustomerRecordPage() {
                             <td className="px-4 py-3 font-medium text-gray-800">
                               {s.purchase ? `${s.purchase.plot_no || s.purchase.sl_no || `#${s.purchase.id}`}` : `#${s.id}`}
                             </td>
-                            <td className="px-4 py-3 text-gray-500">{s.purchase?.location || '—'}</td>
-                            <td className="px-4 py-3 text-xs text-gray-500 whitespace-nowrap">{fmtDate(s.created_at)}</td>
+                            <td className="px-4 py-3 text-gray-900">{s.purchase?.location || '—'}</td>
+                            <td className="px-4 py-3 text-xs text-gray-900 whitespace-nowrap">{fmtDate(s.created_at)}</td>
                             <td className="px-4 py-3">
                               <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
-                                s.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'
+                                s.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-900'
                               }`}>
                                 <span className={`w-1 h-1 rounded-full ${s.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-gray-400'}`} />
                                 {s.status === 'ACTIVE' ? 'Active' : 'Inactive'}
