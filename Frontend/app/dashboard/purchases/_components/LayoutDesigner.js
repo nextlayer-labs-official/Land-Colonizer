@@ -201,8 +201,12 @@ function DimEdge({ p, q, ip, iq, inward, label }) {
   );
 }
 
+// Colour choices for custom / triangle plots (null = default grey)
+const CUSTOM_COLORS = [null, '#22c55e', '#eab308', '#f97316', '#ef4444', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#64748b'];
+const customPalette = (item) => (item.color ? mkPalette(item.color, '') : DC);
+
 function CustomPlotContent({ item, isSel, hideFlags = {} }) {
-  const c = DC;
+  const c = customPalette(item);
   const geo = customPlotGeometry(item), pts = geo.pts, k = pts.length;
   const cx = pts.reduce((s, p) => s + p[0], 0) / k, cy = pts.reduce((s, p) => s + p[1], 0) / k;
   const name = String(item.label || 'Plot');
@@ -2409,10 +2413,26 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                   const u = unitFor(selItem.inventory_id);
                   if (!u) return null;
                   const st = effectiveSC[u.status] || DC;
+                  // Latest active sale of this plot (the inventory list sends its sales, newest first)
+                  const sale = (u.sales || []).find(s => s.status !== 'INACTIVE');
+                  const inr = n => (n != null && n !== '' && Number(n) ? `₹${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}` : '—');
+                  const soldLike = ['SOLD', 'REGISTERED', 'ATTORNEY', 'FULL_FINAL'].includes(u.status);
+                  const POSS = { PENDING: 'Pending', SYMBOLIC: 'Symbolic', PHYSICAL: 'Physical' };
+                  const regStatus = !sale ? '—'
+                    : sale.full_final_completed ? 'Full & Final'
+                    : sale.attorney_completed   ? 'Attorney'
+                    : sale.registration_completed ? 'Registered' : 'Not registered';
                   const rows = [
                     ['Front', fmtFt(u.front_area) || '—'],
                     ['Back',  fmtFt(u.back_area)  || '—'],
                     ['Area',  u.area ? `${Number(u.area).toFixed(2)} ${u.area_unit || ''}`.trim() : '—'],
+                    // Sold-type plots: the sale's actual price; Available / Reserved: area × rate
+                    soldLike
+                      ? ['Actual Price', inr(sale?.actual_price)]
+                      : ['Total Value', u.area && u.rate ? inr(Number(u.area) * Number(u.rate)) : '—'],
+                    ['Facing',       u.facing || '—'],
+                    ['Possession',   sale ? (POSS[sale.possession] || sale.possession || '—') : '—'],
+                    ['Registration', regStatus],
                   ];
                   return (
                     <div style={{ marginBottom: 12, border: '1px solid #f3f4f6', borderRadius: 7, overflow: 'hidden' }}>
@@ -2550,6 +2570,33 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                           onChange={e => setTextFont(selItem.id, e.target.value)}
                           style={{ width: '100%', accentColor: PRI }}/>
                       )}
+                    </div>
+                  );
+                })()}
+                {/* Colour of a custom / triangle plot */}
+                {selItem.type === 'custom' && !locked && canEdit && !selItem.item_locked && (() => {
+                  const cur = selItem.color || null;
+                  const setColor = (hex) => { pushHistory(); setItems(prev => prev.map(i => i.id === selItem.id ? { ...i, color: hex || undefined } : i)); };
+                  return (
+                    <div style={{ marginBottom: 12 }}>
+                      <PLabel>Colour</PLabel>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+                        {CUSTOM_COLORS.map(hex => {
+                          const p = hex ? mkPalette(hex, '') : DC, on = cur === hex;
+                          return (
+                            <button key={hex || 'default'} type="button" onClick={() => setColor(hex)} title={hex ? hex : 'Default grey'}
+                              style={{ width: 24, height: 24, borderRadius: 6, cursor: 'pointer', background: p.bg2, border: `2px solid ${p.bd}`,
+                                boxShadow: on ? `0 0 0 2px #fff, 0 0 0 4px ${PRI}` : 'none', padding: 0 }}/>
+                          );
+                        })}
+                        <label title="Pick any colour" style={{ position: 'relative', width: 24, height: 24, borderRadius: 6, cursor: 'pointer', overflow: 'hidden',
+                          border: '1px dashed #9ca3af', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, color: '#111827',
+                          boxShadow: cur && !CUSTOM_COLORS.includes(cur) ? `0 0 0 2px #fff, 0 0 0 4px ${PRI}` : 'none', background: cur && !CUSTOM_COLORS.includes(cur) ? cur : '#fff' }}>
+                          {!(cur && !CUSTOM_COLORS.includes(cur)) && '+'}
+                          <input type="color" value={cur || '#9ca3af'} onChange={e => setColor(e.target.value)}
+                            style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer' }}/>
+                        </label>
+                      </div>
                     </div>
                   );
                 })()}
@@ -2793,7 +2840,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                         </svg>
                         {/* Type dot / icon */}
                         {item.type === 'plot' || item.type === 'custom' ? (
-                          <div style={{ width: 10, height: 10, borderRadius: 2, background: sc.bd, flexShrink: 0, border: `1px solid ${sc.bd}` }}/>
+                          <div style={{ width: 10, height: 10, borderRadius: 2, background: (item.type === 'custom' ? customPalette(item) : sc).bd, flexShrink: 0, border: `1px solid ${(item.type === 'custom' ? customPalette(item) : sc).bd}` }}/>
                         ) : item.type === 'road' ? (
                           <div style={{ width: 10, height: 5, borderRadius: 1, background: '#7dd3fc', flexShrink: 0 }}/>
                         ) : item.type === 'open' ? (
