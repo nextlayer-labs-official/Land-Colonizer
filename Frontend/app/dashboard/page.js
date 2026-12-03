@@ -25,7 +25,7 @@ function Pulse({ className }) {
 }
 function DashboardSkeleton() {
   return (
-    <div className="space-y-5 p-4 pb-10 max-w-7xl">
+    <div className="space-y-5 p-4 pb-10">
       <Pulse className="h-24 rounded-2xl" />
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[1,2,3,4].map(i => <Pulse key={i} className="h-32" />)}
@@ -86,7 +86,7 @@ function InventoryTypeCard({ group }) {
           <span className={`w-2 h-2 rounded-full shrink-0 ${st.dot}`} />
           <p className={`text-sm font-bold truncate ${st.head}`}>{group.label}</p>
         </div>
-        <span className="text-[11px] font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded-full shrink-0">{fmt(group.total.count)} units</span>
+        <span className="text-[11px] font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded-full shrink-0">{fmt(group.total.count)} {group.total.count === 1 ? 'unit' : 'units'}</span>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-xs tabular-nums">
@@ -306,7 +306,7 @@ export default function DashboardPage() {
   const purchases = reStats.purchases || {};
 
   return (
-    <div className="p-4 pb-10 space-y-5 max-w-7xl">
+    <div className="p-4 pb-10 space-y-5">
 
       {/* ── Welcome banner ── */}
       <div className="rounded-2xl overflow-hidden relative"
@@ -393,7 +393,7 @@ export default function DashboardPage() {
             </div>
             <Link href="/dashboard/inventory" className="text-[11px] font-semibold text-[#875A7B] hover:underline shrink-0">View inventory →</Link>
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-4">
             {inventoryByType.map(g => <InventoryTypeCard key={g.key} group={g} />)}
           </div>
         </div>

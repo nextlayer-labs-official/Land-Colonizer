@@ -152,11 +152,12 @@ export default function GlobalSearch({ canSales, canPurchases }) {
   return (
     <>
       {/* Header button */}
-      <button type="button" onClick={() => setOpen(true)} title={`Search ${what} (${isMac ? '⌘' : 'Ctrl'}+K)`}
-        className="flex items-center gap-2 h-8 px-2.5 rounded-md text-xs text-white/70 hover:text-white bg-white/10 hover:bg-white/15 transition shrink-0">
-        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" strokeWidth="2" /><path strokeLinecap="round" strokeWidth="2" d="m20 20-3.5-3.5" /></svg>
-        <span className="hidden xl:inline">Search</span>
-        <kbd className="hidden sm:inline text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/15 text-white/80">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+      {/* Just the magnifier below 1536px so it never crowds the menu; full "Search Ctrl K" on wide screens */}
+      <button type="button" onClick={() => setOpen(true)} title={`Search ${what} (${isMac ? '⌘' : 'Ctrl'}+K)`} aria-label={`Search ${what}`}
+        className="flex items-center justify-center gap-2 h-8 w-8 2xl:w-auto 2xl:px-2.5 rounded-md text-xs text-white/70 hover:text-white bg-white/10 hover:bg-white/15 transition shrink-0">
+        <svg className="w-4 h-4 2xl:w-3.5 2xl:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" strokeWidth="2" /><path strokeLinecap="round" strokeWidth="2" d="m20 20-3.5-3.5" /></svg>
+        <span className="hidden 2xl:inline">Search</span>
+        <kbd className="hidden 2xl:inline text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/15 text-white/80">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
       </button>
 
       {open && (
