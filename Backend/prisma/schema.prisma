@@ -264,6 +264,7 @@ model Sale {
   installmentPartials       InstallmentPartial[]
   bookings                  SaleBooking[]
   instalmentModes           InstalmentMode[]
+  charges                   SaleCharge[]
 }
 
 enum SaleType {
@@ -591,6 +592,8 @@ model Purchase {
   purchaseInstallment          PurchaseInstallment?
   layout                       PurchaseLayout?
   instalmentModes              InstalmentMode[]
+  charges                      PurchaseCharge[]
+  instalmentPartials           PurchaseInstallmentPartial[]
 }
 
 model PurchaseLayout {
@@ -756,4 +759,59 @@ model InstalmentMode {
   @@unique([sale_id, installment_no, mode])
   @@unique([purchase_id, installment_no, mode])
   @@map("instalment_modes")
+}
+
+// One payment line of an additional cost / other financial field of a sale.
+// The matching Sale column (e.g. registration_charges) is kept as the sum of its lines.
+model SaleCharge {
+  id              Int      @id @default(autoincrement())
+  sale_id         Int
+  field           String   @db.VarChar(40)
+  amount          Decimal  @db.Decimal(12, 2)
+  date            DateTime
+  payment_mode    String?
+  details         String?  @db.Text
+  created_by_name String?
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+  sale            Sale     @relation(fields: [sale_id], references: [id], onDelete: Cascade)
+
+  @@index([sale_id, field])
+  @@map("sale_charges")
+}
+
+// One payment line of a purchase's additional cost (brokerage, extra expenses, reg charges, extra income).
+// The matching Purchase column is kept as the sum of its lines.
+model PurchaseCharge {
+  id              Int      @id @default(autoincrement())
+  purchase_id     Int
+  field           String   @db.VarChar(40)
+  amount          Decimal  @db.Decimal(12, 2)
+  date            DateTime
+  payment_mode    String?
+  details         String?  @db.Text
+  created_by_name String?
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+  purchase        Purchase @relation(fields: [purchase_id], references: [id], onDelete: Cascade)
+
+  @@index([purchase_id, field])
+  @@map("purchase_charges")
+}
+
+// Part payment of a purchase instalment (same as InstallmentPartial for sales).
+// When the parts reach the instalment amount the instalment is marked paid.
+model PurchaseInstallmentPartial {
+  id             Int      @id @default(autoincrement())
+  purchase_id    Int
+  installment_no Int
+  amount         Decimal  @db.Decimal(12, 2)
+  date           DateTime
+  payment_mode   String?
+  details        String?  @db.Text
+  created_at     DateTime @default(now())
+  purchase       Purchase @relation(fields: [purchase_id], references: [id], onDelete: Cascade)
+
+  @@index([purchase_id, installment_no])
+  @@map("purchase_installment_partials")
 }

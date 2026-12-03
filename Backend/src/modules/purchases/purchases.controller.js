@@ -1,5 +1,6 @@
 const prisma = require('../../lib/prisma');
 const { auditLog, diff } = require('../../lib/audit');
+const { purchasePartialMap, purchaseInstPaid } = require('../../lib/purchasePaid');
 
 // Compute formula fields from stored values
 function withComputed(p) {
@@ -120,16 +121,12 @@ async function getPurchases(req, res) {
     prisma.purchase.count({ where }),
   ]);
 
+  const partialMap = await purchasePartialMap(purchases.map(p => p.id));
   res.json({
     purchases: purchases.map(p => {
       const comp = withComputed(p);
-      let instPaid = 0;
-      if (p.purchaseInstallment) {
-        for (let n = 1; n <= 24; n++) {
-          if (p.purchaseInstallment[`inst_${n}_paid`])
-            instPaid += Number(p.purchaseInstallment[`inst_${n}_amount`] || 0);
-        }
-      }
+      // paid instalments in full + part payments of the others
+      const instPaid = purchaseInstPaid(p.purchaseInstallment, partialMap[p.id]);
       return {
         ...comp,
         effective_balance: parseFloat(Math.max(0, comp.balance_to_pay - instPaid).toFixed(2)),
@@ -170,7 +167,10 @@ async function createPurchase(req, res) {
 async function updatePurchase(req, res) {
   const id   = Number(req.params.id);
   const prev = await prisma.purchase.findUnique({ where: { id } });
-  const p    = await prisma.purchase.update({ where: { id }, data: sanitize(req.body) });
+  const data = sanitize(req.body);
+  // Costs recorded as payment lines always come from their lines, not the form
+  Object.assign(data, await require('../charges/charges.controller').makeCharges('purchase').chargeTotals(id));
+  const p    = await prisma.purchase.update({ where: { id }, data });
   auditLog({ req, action: 'UPDATE', entity: 'purchase', entityId: p.id, entityCode: p.purchase_code, changes: diff(prev, p) });
   res.json(withComputed(p));
 }

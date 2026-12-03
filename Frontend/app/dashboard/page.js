@@ -63,58 +63,60 @@ function KpiCard({ label, value, sub, icon, bg, iconBg, valueColor = 'text-gray-
   return href ? <Link href={href}>{inner}</Link> : inner;
 }
 
-// ── Inventory Health Card ─────────────────────────────────────────────────────
-const INV_STATUS = [
-  { key: 'available',  label: 'Available',  bar: 'bg-emerald-400', dot: 'bg-emerald-400', text: 'text-emerald-700', pill: 'bg-emerald-50 text-emerald-700' },
-  { key: 'reserved',   label: 'Reserved',   bar: 'bg-amber-400',   dot: 'bg-amber-400',   text: 'text-amber-700',   pill: 'bg-amber-50 text-amber-700'   },
-  { key: 'sold',       label: 'Sold',       bar: 'bg-blue-400',    dot: 'bg-blue-400',    text: 'text-blue-700',    pill: 'bg-blue-50 text-blue-700'    },
-  { key: 'registered', label: 'Registered', bar: 'bg-[#875A7B]',   dot: 'bg-[#875A7B]',  text: 'text-[#875A7B]',  pill: 'bg-[#875A7B]/10 text-[#875A7B]' },
-];
+// ── Inventory by Type (NLL-105) ───────────────────────────────────────────────
+// One table per status: unit count, total area and value for each of the 8 inventory types.
+const GROUP_STYLE = {
+  all:          { dot: 'bg-gray-700',    head: 'text-gray-900' },
+  available:    { dot: 'bg-emerald-500', head: 'text-emerald-700' },
+  sold:         { dot: 'bg-blue-500',    head: 'text-blue-700' },
+  reserved:     { dot: 'bg-amber-500',   head: 'text-amber-700' },
+  full_final:   { dot: 'bg-teal-500',    head: 'text-teal-700' },
+  registered:   { dot: 'bg-[#875A7B]',   head: 'text-[#875A7B]' },
+  attorney:     { dot: 'bg-indigo-500',  head: 'text-indigo-700' },
+  reg_attorney: { dot: 'bg-violet-500',  head: 'text-violet-700' },
+};
+const fmtArea = (n) => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 
-function InventoryHealthCard({ inventory }) {
-  const total = inventory.total || 0;
+function InventoryTypeCard({ group }) {
+  const st = GROUP_STYLE[group.key] || GROUP_STYLE.all;
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-bold text-gray-800">Inventory Health</p>
-        <Link href="/dashboard/inventory" className="text-[11px] font-semibold text-[#875A7B] hover:underline">View all →</Link>
-      </div>
-
-      {/* Stacked bar */}
-      {total > 0 ? (
-        <div className="flex h-2.5 rounded-full overflow-hidden gap-px">
-          {INV_STATUS.map(({ key, bar }) => {
-            const count = inventory[key] || 0;
-            if (!count) return null;
-            return (
-              <div key={key} className={`${bar} transition-all`}
-                style={{ width: `${(count / total) * 100}%` }} />
-            );
-          })}
+    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+      <div className="px-5 py-3 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className={`w-2 h-2 rounded-full shrink-0 ${st.dot}`} />
+          <p className={`text-sm font-bold truncate ${st.head}`}>{group.label}</p>
         </div>
-      ) : (
-        <div className="h-2.5 rounded-full bg-gray-100" />
-      )}
-
-      {/* Legend */}
-      <div className="grid grid-cols-2 gap-2">
-        {INV_STATUS.map(({ key, label, dot, pill }) => {
-          const count = inventory[key] || 0;
-          return (
-            <div key={key} className="flex items-center justify-between px-3 py-2 rounded-xl bg-gray-50">
-              <div className="flex items-center gap-2">
-                <span className={`w-2 h-2 rounded-full shrink-0 ${dot}`} />
-                <span className="text-xs text-gray-900">{label}</span>
-              </div>
-              <span className={`text-xs font-bold px-1.5 py-0.5 rounded-md ${pill}`}>{count}</span>
-            </div>
-          );
-        })}
+        <span className="text-[11px] font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded-full shrink-0">{fmt(group.total.count)} units</span>
       </div>
-
-      <div className="flex items-center justify-between pt-1 border-t border-gray-50">
-        <span className="text-xs text-gray-900">Total units</span>
-        <span className="text-sm font-black text-gray-800">{fmt(total)}</span>
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs tabular-nums">
+          <thead>
+            <tr className="text-[10px] uppercase tracking-wider text-gray-900 bg-gray-50">
+              <th className="text-left font-bold px-5 py-2">Type</th>
+              <th className="text-right font-bold px-3 py-2">Unit Count</th>
+              <th className="text-right font-bold px-3 py-2">Total Area</th>
+              <th className="text-right font-bold px-5 py-2">{group.value_label}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {group.rows.map(r => (
+              <tr key={r.type} className={`border-t border-gray-50 ${r.count ? 'text-gray-900' : 'text-gray-400'}`}>
+                <td className="px-5 py-1.5 font-medium">{r.label}</td>
+                <td className="px-3 py-1.5 text-right">{r.count || '—'}</td>
+                <td className="px-3 py-1.5 text-right">{r.count ? fmtArea(r.area) : '—'}</td>
+                <td className="px-5 py-1.5 text-right font-semibold">{r.count ? fmtINR(r.value) : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr className="border-t-2 border-gray-200 bg-gray-50 font-black text-gray-900">
+              <td className="px-5 py-2">Total</td>
+              <td className="px-3 py-2 text-right">{fmt(group.total.count)}</td>
+              <td className="px-3 py-2 text-right">{fmtArea(group.total.area)}</td>
+              <td className="px-5 py-2 text-right">{fmtINR(group.total.value)}</td>
+            </tr>
+          </tfoot>
+        </table>
       </div>
     </div>
   );
@@ -296,7 +298,7 @@ export default function DashboardPage() {
   }
   if (permLoading || !allowed || loading) return <DashboardSkeleton />;
 
-  const { user, reStats = {}, recentSales = [], orgStats } = data || {};
+  const { user, reStats = {}, recentSales = [], orgStats, inventoryByType = [] } = data || {};
   const today    = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const inv      = reStats.inventory || {};
   const sales    = reStats.sales     || {};
@@ -375,12 +377,27 @@ export default function DashboardPage() {
         />
       </div>
 
-      {/* ── Inventory Health + Financial Overview + Purchase Overview ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <InventoryHealthCard inventory={inv} />
+      {/* ── Financial Overview + Purchase Overview ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <FinancialCard sales={sales} />
         <PurchaseCard purchases={purchases} />
       </div>
+
+      {/* ── Inventory by type and status ── */}
+      {inventoryByType.length > 0 && (
+        <div>
+          <div className="flex items-end justify-between mb-3">
+            <div>
+              <p className="text-[10px] font-bold text-gray-900 uppercase tracking-widest">Inventory by Type</p>
+              <p className="text-[11px] text-gray-900 mt-0.5">Total Value = area × plot rate of the sale (the unit&apos;s own rate when not sold). Actual Price is from the sale.</p>
+            </div>
+            <Link href="/dashboard/inventory" className="text-[11px] font-semibold text-[#875A7B] hover:underline shrink-0">View inventory →</Link>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {inventoryByType.map(g => <InventoryTypeCard key={g.key} group={g} />)}
+          </div>
+        </div>
+      )}
 
       {/* ── Recent Sales ── */}
       <RecentSalesCard rows={recentSales} />

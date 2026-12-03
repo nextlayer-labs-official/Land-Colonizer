@@ -188,6 +188,9 @@ async function updateSale(req, res) {
   const id   = Number(req.params.id);
   const prev = await prisma.sale.findUnique({ where: { id } });
   const data = sanitize(req.body);
+  // Charges recorded as payment lines always come from their lines, not the form
+  const lineTotals = await require('../charges/charges.controller').makeCharges('sale').chargeTotals(id);
+  if (Object.keys(lineTotals).length) Object.assign(data, lineTotals, { net_amount: computeFields({ ...data, ...lineTotals }).net_amount });
   const s = await prisma.sale.update({ where: { id }, data, include: INCLUDE });
   if (s.inventory_id) syncInventoryStatus(s.inventory_id);
   auditLog({ req, action: 'UPDATE', entity: 'sale', entityId: s.id, entityCode: s.sale_code, changes: diff(prev, s) });
@@ -246,4 +249,4 @@ async function updateAdvancePayment(req, res) {
   res.json(s);
 }
 
-module.exports = { getSales, getSaleById, createSale, updateSale, archiveSale, unarchiveSale, deleteSale, updateAdvancePayment };
+module.exports = { getSales, getSaleById, createSale, updateSale, archiveSale, unarchiveSale, deleteSale, updateAdvancePayment, computeFields };

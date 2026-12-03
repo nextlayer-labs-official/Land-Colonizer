@@ -1,4 +1,5 @@
 const prisma = require('../../lib/prisma');
+const { purchasePartialMap, purchaseInstPaid } = require('../../lib/purchasePaid');
 
 const num = (v) => (v !== undefined && v !== '' && v !== null ? parseFloat(v) : null);
 
@@ -162,6 +163,7 @@ const purchaseReport = async (req, res) => {
     orderBy: { created_at: 'desc' },
   });
 
+  const purPartials = await purchasePartialMap(purchases.map(p => p.id));
   const rows = purchases.map(p => {
     const area       = Number(p.purchased_area || 0);
     const pp         = Number(p.purchase_price || 0);
@@ -173,12 +175,7 @@ const purchaseReport = async (req, res) => {
     const extra_exp  = Number(p.extra_expenses || 0);
     const reg_charges = Number(p.registration_charges || 0);
     const extra_income = Number(p.extra_income || 0);
-    let instPaid = 0;
-    if (p.purchaseInstallment) {
-      for (let n = 1; n <= 24; n++) {
-        if (p.purchaseInstallment[`inst_${n}_paid`]) instPaid += Number(p.purchaseInstallment[`inst_${n}_amount`] || 0);
-      }
-    }
+    const instPaid = purchaseInstPaid(p.purchaseInstallment, purPartials[p.id]);
     const balance_to_pay = total_amount > 0 ? Math.max(0, parseFloat((total_amount - advance - instPaid).toFixed(2))) : null;
     const total_cost     = parseFloat((advance + brokerage + extra_exp + reg_charges - extra_income + instPaid).toFixed(2));
     const effBal  = total_amount > 0 ? Math.max(0, total_amount - advance - instPaid) : 0;
@@ -407,10 +404,11 @@ const instalmentsReport = async (req, res) => {
     salePartialMap[p.sale_id][p.installment_no] = (salePartialMap[p.sale_id][p.installment_no] || 0) + Number(p.amount);
   }
 
+  const purchasePartialsMap = await purchasePartialMap(purchases.map(p => p.id));
   const purchaseRows = purchases
     .filter(p => p.purchaseInstallment)
     .map(p => {
-      const { paid, pending } = pendingOf(p.purchaseInstallment);
+      const { paid, pending } = pendingOf(p.purchaseInstallment, purchasePartialsMap[p.id] || {});
       return {
         id:            p.id,
         purchase_code: p.purchase_code || `PUR-${String(p.id).padStart(4, '0')}`,

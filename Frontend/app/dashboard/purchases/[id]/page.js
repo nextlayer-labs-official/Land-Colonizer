@@ -9,6 +9,8 @@ import { apiGet, apiPut, apiDelete, apiPost, apiPatch } from '@/lib/api';
 import { EMPTY, computed, getStageIndex, StatusPipeline, TYPE_RING, fmtINR, fmtNum, BrokerPicker } from '../_components/shared';
 import DocumentsPanel from '../../_components/DocumentsPanel';
 import { ModeSummary, ModeTotals, ModeSplitEditor } from '../../_components/PaymentModes';
+import { ChargeField } from '../../_components/ChargeLedger';
+import { PartialModal, HistoryCanvas } from '../../_components/PartialPayments';
 import optionLabel from '@/lib/optionLabel';
 
 const TYPE_MAP = { PLOT: 'Plot', LAND: 'Land', SHOP: 'Shop', SCO: 'S.C.O', FLAT: 'Flat', HOUSE: 'House' };
@@ -99,72 +101,134 @@ function instFromApi(inst) {
   return d;
 }
 
-function InstCard({ n, label, form, editing, setF, onViewDetail, modeValue }) {
+function InstCard({ n, label, form, editing, setF, partialData, onAddPartial, onViewHistory, onViewDetail, modeValue }) {
   const amt = form[`inst_${n}_amount`];
   const dt  = form[`inst_${n}_date`];
   const pd  = form[`inst_${n}_paid`];
   const pay = form[`inst_${n}_payment_details`];
   const hasData = !!(amt || dt);
+  const hasPartials = partialData?.list?.length > 0;
+  const balance = partialData?.balance ?? (Number(amt) || 0);
+  const partialTotal = partialData?.total ?? 0;
+
   if (editing) {
     return (
-      <div className={`rounded-xl border-2 p-4 space-y-3 transition ${pd ? 'border-emerald-300 bg-emerald-50' : 'border-gray-200 bg-white'}`}>
+      <div className={`rounded-xl border-2 p-3 space-y-2 transition ${pd ? 'border-emerald-300 bg-emerald-50' : 'border-gray-200 bg-white'}`}>
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-gray-900 uppercase tracking-wide">{label}</span>
-          <label className="flex items-center gap-2 cursor-pointer select-none">
-            <input type="checkbox" checked={pd} onChange={e => setF(`inst_${n}_paid`, e.target.checked)} className="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
-            <span className={`text-xs font-semibold ${pd ? 'text-emerald-700' : 'text-gray-900'}`}>Paid</span>
-          </label>
+          <span className="text-[10px] font-bold text-gray-900 uppercase tracking-wide">{label}</span>
+          {!hasPartials && (
+            <label className="flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" checked={pd} onChange={e => setF(`inst_${n}_paid`, e.target.checked)}
+                className="w-3.5 h-3.5 rounded accent-emerald-600 cursor-pointer" />
+              <span className={`text-[10px] font-semibold ${pd ? 'text-emerald-700' : 'text-gray-900'}`}>Paid</span>
+            </label>
+          )}
         </div>
-        <input type="number" value={amt} onChange={e => setF(`inst_${n}_amount`, e.target.value)} placeholder="Amount ₹"
-          className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20 placeholder:text-gray-300" />
+        <input type="number" value={amt} onChange={e => setF(`inst_${n}_amount`, e.target.value)}
+          placeholder="Amount ₹"
+          className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20 placeholder:text-gray-300" />
         <input type="date" value={dt} onChange={e => setF(`inst_${n}_date`, e.target.value)}
-          className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20" />
-        <input type="text" value={pay} onChange={e => setF(`inst_${n}_payment_details`, e.target.value)} placeholder="Payment mode / details"
-          className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20 placeholder:text-gray-300" />
+          className="w-full text-[11px] border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20" />
+        <input type="text" value={pay} onChange={e => setF(`inst_${n}_payment_details`, e.target.value)}
+          placeholder="Payment mode / details"
+          className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20 placeholder:text-gray-300" />
       </div>
     );
   }
-  const cardCls = pd ? 'border-emerald-200 bg-emerald-50' : hasData ? 'border-amber-200 bg-amber-50' : 'border-gray-100 bg-gray-50';
+
+  // View mode
+  const cardCls = pd
+    ? 'border-emerald-200 bg-emerald-50'
+    : hasPartials
+      ? 'border-blue-200 bg-blue-50'
+      : hasData
+        ? 'border-amber-200 bg-amber-50'
+        : 'border-gray-100 bg-gray-50';
+
   return (
-    <div className={`rounded-xl border-2 p-4 ${cardCls} ${onViewDetail ? 'cursor-pointer hover:shadow-sm transition' : ''}`} onClick={() => onViewDetail?.(n)}>
-      <div className="flex items-start justify-between mb-3">
-        <span className={`text-xs font-bold uppercase tracking-wide ${pd ? 'text-emerald-600' : hasData ? 'text-amber-600' : 'text-gray-900'}`}>{label}</span>
+    <div className={`rounded-xl border-2 p-3 ${cardCls} ${onViewDetail ? 'cursor-pointer' : ''}`} onClick={() => onViewDetail?.(n)}>
+      <div className="flex items-start justify-between mb-1.5">
+        <span className={`text-[10px] font-bold uppercase tracking-wide ${pd ? 'text-emerald-600' : hasPartials ? 'text-blue-600' : hasData ? 'text-amber-600' : 'text-gray-900'}`}>
+          {label}
+        </span>
         {pd ? (
-          <span className="flex items-center gap-0.5 text-[10px] font-bold text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-full">
-            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7"/></svg>Paid
+          <span className="flex items-center gap-0.5 text-[9px] font-bold text-emerald-600 bg-emerald-100 px-1.5 py-0.5 rounded-full">
+            <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7"/></svg>
+            Paid
           </span>
+        ) : hasPartials ? (
+          <span className="text-[9px] font-bold text-blue-600 bg-blue-100 px-1.5 py-0.5 rounded-full">Partial</span>
         ) : hasData ? (
-          <span className="text-[10px] font-bold text-amber-500 bg-amber-100 px-2 py-0.5 rounded-full">Due</span>
+          <span className="text-[9px] font-bold text-amber-500 bg-amber-100 px-1.5 py-0.5 rounded-full">Due</span>
         ) : null}
       </div>
-      <p className={`text-base font-bold leading-tight ${pd ? 'text-emerald-700' : hasData ? 'text-gray-800' : 'text-gray-200'}`}>
-        {amt ? `₹${Number(amt).toLocaleString('en-IN')}` : <span className="text-sm font-normal text-gray-200">—</span>}
+
+      <p className={`text-sm font-bold leading-tight ${pd ? 'text-emerald-700' : hasData ? 'text-gray-800' : 'text-gray-200'}`}>
+        {amt ? `₹${Number(amt).toLocaleString('en-IN')}` : <span className="text-xs font-normal text-gray-200">—</span>}
       </p>
-      {dt && <p className={`text-xs mt-1.5 ${pd ? 'text-emerald-500' : 'text-gray-900'}`}>{fmtDate(dt)}</p>}
-      {pay && <p className="text-xs mt-1 text-gray-900 truncate" title={pay}>{pay}</p>}
+      {dt && <p className={`text-[10px] mt-0.5 ${pd ? 'text-emerald-500' : 'text-gray-900'}`}>{fmtDate(dt)}</p>}
+      {pay && !hasPartials && <p className="text-[10px] mt-0.5 text-gray-900 truncate" title={pay}>{pay}</p>}
       <ModeSummary value={modeValue} />
+
+      {/* Balance row */}
+      {hasPartials && !pd && (
+        <div className="mt-1 pt-1 border-t border-blue-100">
+          <p className="text-[9px] text-blue-500">Paid: ₹{Number(partialTotal).toLocaleString('en-IN')}</p>
+          <p className="text-[9px] font-bold text-red-500">Bal: ₹{Number(balance).toLocaleString('en-IN')}</p>
+        </div>
+      )}
+
+      {/* Action buttons */}
+      {hasData && !pd && (onAddPartial || hasPartials) && (
+        <div className="flex gap-1 mt-2">
+          {/* onAddPartial is only passed to users allowed to manage instalments */}
+          {onAddPartial && (
+            <button onClick={e => { e.stopPropagation(); onAddPartial(n); }}
+              className="flex-1 text-[9px] font-bold py-1 rounded-md bg-[#875A7B] text-white hover:bg-[#714B67] transition">
+              + Partial
+            </button>
+          )}
+          {hasPartials && (
+            <button onClick={e => { e.stopPropagation(); onViewHistory(n); }}
+              className={`flex items-center justify-center gap-0.5 text-[9px] font-bold py-1 px-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition ${onAddPartial ? '' : 'flex-1'}`}>
+              <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              {partialData.list.length}
+            </button>
+          )}
+        </div>
+      )}
+      {hasData && pd && hasPartials && (
+        <button onClick={e => { e.stopPropagation(); onViewHistory(n); }}
+          className="w-full mt-2 flex items-center justify-center gap-0.5 text-[9px] font-bold py-1 rounded-md bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition">
+          <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          History ({partialData.list.length})
+        </button>
+      )}
     </div>
   );
 }
 
-// ── Installment Detail Modal (same as the Sales one; purchases have no partial payments) ──
-function InstDetailModal({ n, label, form, onClose, purchaseId, canEdit, modeValue, onModesSaved }) {
-  const amt = form[`inst_${n}_amount`];
-  const dt  = form[`inst_${n}_date`];
-  const pd  = form[`inst_${n}_paid`];
-  const pay = form[`inst_${n}_payment_details`];
-
-  const statusBadge = pd
-    ? <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Paid</span>
-    : amt
-      ? <span className="text-[10px] font-bold text-amber-600 bg-amber-100 px-2 py-0.5 rounded-full">Due</span>
-      : <span className="text-[10px] font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded-full">Not Set</span>;
-
+// ── Installment Detail Modal ──────────────────────────────────────────────────
+function InstDetailModal({ n, label, form, partialData, onClose, purchaseId, canEdit, modeValue, onModesSaved }) {
   useEffect(() => {
     const onKey = e => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+  const amt  = form[`inst_${n}_amount`];
+  const dt   = form[`inst_${n}_date`];
+  const pd   = form[`inst_${n}_paid`];
+  const pay  = form[`inst_${n}_payment_details`];
+  const { list = [], total: partialTotal = 0, balance = 0 } = partialData || {};
+  const hasPartials = list.length > 0;
+
+  const statusBadge = pd
+    ? <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Paid</span>
+    : hasPartials
+      ? <span className="text-[10px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full">Partial</span>
+      : amt
+        ? <span className="text-[10px] font-bold text-amber-600 bg-amber-100 px-2 py-0.5 rounded-full">Due</span>
+        : <span className="text-[10px] font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded-full">Not Set</span>;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={onClose}>
@@ -180,26 +244,70 @@ function InstDetailModal({ n, label, form, onClose, purchaseId, canEdit, modeVal
         </div>
 
         <div className="px-5 py-4 space-y-3">
+
+          {/* Amount */}
           <div className="flex items-center justify-between">
             <span className="text-xs text-gray-900">Amount</span>
-            <span className="text-sm font-bold text-gray-900">{amt ? `₹${Number(amt).toLocaleString('en-IN')}` : '—'}</span>
+            <span className="text-sm font-bold text-gray-900">
+              {amt ? `₹${Number(amt).toLocaleString('en-IN')}` : '—'}
+            </span>
           </div>
+
+          {/* Due Date */}
           <div className="flex items-center justify-between">
             <span className="text-xs text-gray-900">Due Date</span>
             <span className="text-sm text-gray-900">{dt ? fmtDate(dt) : '—'}</span>
           </div>
+
+          {/* Payment Details */}
           {pay && (
             <div className="flex items-start justify-between gap-4">
               <span className="text-xs text-gray-900 shrink-0">Payment Details</span>
-              <span className="text-xs text-gray-900 text-right whitespace-pre-wrap">{pay}</span>
+              <span className="text-xs text-gray-900 text-right">{pay}</span>
             </div>
           )}
+
+          {/* Partial summary */}
+          {hasPartials && (
+            <>
+              <div className="border-t border-gray-100 pt-3">
+                <div className="grid grid-cols-3 gap-2 mb-3">
+                  {[
+                    { l: 'Total',   v: `₹${Number(amt || 0).toLocaleString('en-IN')}`,    c: 'text-gray-900' },
+                    { l: 'Paid',    v: `₹${Number(partialTotal).toLocaleString('en-IN')}`, c: 'text-emerald-600' },
+                    { l: 'Balance', v: `₹${Number(balance).toLocaleString('en-IN')}`,      c: balance > 0 ? 'text-red-500' : 'text-emerald-600' },
+                  ].map(({ l, v, c }) => (
+                    <div key={l} className="text-center bg-gray-50 rounded-lg py-2">
+                      <p className="text-[9px] text-gray-900 uppercase tracking-wide">{l}</p>
+                      <p className={`text-xs font-bold ${c}`}>{v}</p>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide mb-2">Payments</p>
+                <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                  {list.map((p, idx) => (
+                    <div key={p.id || idx} className="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2">
+                      <div>
+                        <p className="text-xs font-semibold text-gray-800">₹{Number(p.amount).toLocaleString('en-IN')}</p>
+                        {p.payment_mode && <p className="text-[10px] text-gray-900">{p.payment_mode}</p>}
+                        {p.details && <p className="text-[10px] text-gray-900">{p.details}</p>}
+                      </div>
+                      <p className="text-[10px] text-gray-900 shrink-0 ml-2">{p.date ? fmtDate(p.date) : '—'}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
           {/* Bank / Cash / Adjustment split */}
           {amt && (
             <ModeSplitEditor endpoint={`/purchases/${purchaseId}/installments/modes`} n={n} instAmount={amt}
               value={modeValue} canEdit={canEdit} onSaved={onModesSaved} />
           )}
-          {pd && (
+
+          {/* Fully paid — no partials */}
+          {pd && !hasPartials && (
             <div className="bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3 text-center">
               <svg className="w-5 h-5 text-emerald-500 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/></svg>
               <p className="text-xs font-semibold text-emerald-700">Fully Paid</p>
@@ -226,12 +334,19 @@ function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange, mode
   const [balanceAmt, setBalance]   = useState(0);
   const [detailModal, setDetailModal] = useState(null); // { n }
   const closeDetail = useCallback(() => setDetailModal(null), []);
+  const [partials,      setPartials]      = useState({});   // { n: { list, total, balance } }
+  const [partialModal,  setPartialModal]  = useState(null); // { n }
+  const [partialSaving, setPartialSaving] = useState(false);
+  const [historyCanvas, setHistoryCanvas] = useState(null); // { n }
+  const [deleting,      setDeleting]      = useState(null); // partial id
+  const [partialError,  setPartialError]  = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const d = await apiGet(`/purchases/${purchaseId}/installments`);
       setInstForm(instFromApi(d.installment));
+      setPartials(d.partials || {});
       setTotalPaid(d.total_paid || 0);
       setBalance(d.balance_amount || 0);
       onTotalPaidChange?.(d.total_paid || 0);
@@ -257,12 +372,45 @@ function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange, mode
     try {
       const d = await apiPut(`/purchases/${purchaseId}/installments`, form);
       setInstForm(instFromApi(d.installment));
+      setPartials(d.partials || {});
       setTotalPaid(d.total_paid || 0);
       setBalance(d.balance_amount || 0);
       onTotalPaidChange?.(d.total_paid || 0);
       setEditing(false); setSaved(true);
     } catch { /**/ }
     finally { setSaving(false); }
+  };
+
+  // After a part payment changes: refresh that instalment, its Paid flag and the totals
+  const afterPartial = async (n, d) => {
+    setPartials(prev => ({ ...prev, [n]: { list: d.partials, total: d.total, balance: d.balance } }));
+    setInstForm(p => ({ ...p, [`inst_${n}_paid`]: !!d.paid }));
+    try {
+      const all = await apiGet(`/purchases/${purchaseId}/installments`);
+      setTotalPaid(all.total_paid || 0);
+      onTotalPaidChange?.(all.total_paid || 0);
+    } catch { /* totals refresh on next load */ }
+  };
+  const handleAddPartial = async (data) => {
+    const n = partialModal.n;
+    setPartialSaving(true); setPartialError('');
+    try {
+      const d = await apiPost(`/purchases/${purchaseId}/installments/${n}/partial`, data);
+      await afterPartial(n, d);
+      setPartialModal(null);
+    } catch (e) { setPartialError(e.message || 'Could not save the part payment'); }
+    finally { setPartialSaving(false); }
+  };
+  const handleDeletePartial = async (partialId) => {
+    const n = historyCanvas.n;
+    setDeleting(partialId);
+    try { await afterPartial(n, await apiDelete(`/purchases/${purchaseId}/installments/${n}/partial/${partialId}`)); }
+    catch (e) { setPartialError(e.message || 'Could not delete'); }
+    finally { setDeleting(null); }
+  };
+  const handleUpdatePartial = async (partialId, data) => {
+    const n = historyCanvas.n;
+    await afterPartial(n, await apiPatch(`/purchases/${purchaseId}/installments/${n}/partial/${partialId}`, data));
   };
 
   const remaining   = balanceAmt - totalPaid;
@@ -333,6 +481,9 @@ function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange, mode
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {ORDINALS.map((label, i) => (
             <InstCard key={i + 1} n={i + 1} label={label} form={form} editing={editing} setF={setF}
+              partialData={partials[i + 1]}
+              onAddPartial={canEdit ? (n) => { setPartialError(''); setPartialModal({ n }); } : null}
+              onViewHistory={(n) => setHistoryCanvas({ n })}
               onViewDetail={editing ? null : (n) => setDetailModal({ n })} modeValue={modes?.byN?.[i + 1]} />
           ))}
         </div>
@@ -340,7 +491,20 @@ function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange, mode
 
       {detailModal && (
         <InstDetailModal n={detailModal.n} label={ORDINALS[detailModal.n - 1]} form={form} onClose={closeDetail}
+          partialData={partials[detailModal.n]}
           purchaseId={purchaseId} canEdit={canEdit} modeValue={modes?.byN?.[detailModal.n]} onModesSaved={onModesChange} />
+      )}
+      {partialModal && (
+        <PartialModal n={partialModal.n} label={ORDINALS[partialModal.n - 1]} instAmount={form[`inst_${partialModal.n}_amount`]}
+          onClose={() => setPartialModal(null)} onSave={handleAddPartial} saving={partialSaving} />
+      )}
+      {historyCanvas && (
+        <HistoryCanvas n={historyCanvas.n} label={ORDINALS[historyCanvas.n - 1]} instAmount={form[`inst_${historyCanvas.n}_amount`]}
+          partialData={partials[historyCanvas.n]} onClose={() => setHistoryCanvas(null)}
+          onDelete={handleDeletePartial} onUpdate={handleUpdatePartial} deleting={deleting} canEdit={canEdit} />
+      )}
+      {partialError && (
+        <div className="fixed bottom-4 right-4 z-[60] bg-red-50 border border-red-200 text-red-700 text-xs rounded-lg px-3 py-2 shadow">{partialError}</div>
       )}
     </div>
   );
@@ -1013,6 +1177,30 @@ export default function PurchaseRecordPage() {
   }, [params.id]);
 
   useEffect(() => { load(); }, [load]);
+
+  // Additional costs as payment logs: the server sends back the new totals, which are
+  // copied into the form (and the saved copy) so Total Cost, the PDF etc. update at once.
+  const [charges, setCharges] = useState(null);
+  const applyCharges = useCallback((d) => {
+    if (!d) return;
+    setCharges({ entries: d.entries, totals: d.totals });
+    if (d.purchase) {
+      const patch = Object.fromEntries(Object.entries(d.purchase).map(([k, v]) => [k, v == null ? '' : String(v)]));
+      setForm(p => ({ ...p, ...patch }));
+      setOriginal(p => ({ ...p, ...patch }));
+    }
+  }, []);
+  useEffect(() => {
+    apiGet(`/purchases/${params.id}/charges`).then(applyCharges).catch(() => setCharges(null));
+  }, [params.id, applyCharges]);
+  const ledger = charges ? {
+    endpoint: `/purchases/${params.id}/charges`, data: charges, canEdit, onChange: applyCharges,
+    labels: { brokerage: 'Brokerage', extra_expenses: 'Extra Expenses', registration_charges: 'Reg. Charges', extra_income: 'Extra Income' },
+  } : null;
+  // Payment log when loaded; the plain box only if the log could not be loaded
+  const costField = (label, field) => ledger
+    ? <div><Label>{label}</Label><ChargeField field={field} ledger={ledger} /></div>
+    : <FInput label={label} value={form[field]} onChange={set(field)} type="number" placeholder="0" readOnly={!editing} />;
   useEffect(() => {
     apiGet('/settings/public')
       .then(s => setDriveActive(!!(s?.google_drive_enabled && s?.google_drive_configured)))
@@ -1448,14 +1636,14 @@ export default function PurchaseRecordPage() {
 
             {/* Additional Costs */}
             <Card title="Additional Costs">
-              <div className="grid grid-cols-2 gap-x-5 gap-y-4">
-                <FInput label="Brokerage (₹)" value={form.brokerage} onChange={set('brokerage')} type="number" placeholder="0" readOnly={!editing} />
+              <div className="grid grid-cols-2 gap-x-5 gap-y-4 items-start">
+                {costField('Brokerage (₹)', 'brokerage')}
                 <FTextarea label="Brokerage Details" value={form.brokerage_details} onChange={set('brokerage_details')} placeholder="Notes" rows={4} readOnly={!editing} />
-                <FInput label="Extra Expenses (₹)" value={form.extra_expenses} onChange={set('extra_expenses')} type="number" placeholder="0" readOnly={!editing} />
+                {costField('Extra Expenses (₹)', 'extra_expenses')}
                 <FTextarea label="Extra Expenses Details" value={form.extra_expenses_details} onChange={set('extra_expenses_details')} placeholder="Notes" rows={4} readOnly={!editing} />
-                <FInput label="Reg. Charges (₹)" value={form.registration_charges} onChange={set('registration_charges')} type="number" placeholder="0" readOnly={!editing} />
+                {costField('Reg. Charges (₹)', 'registration_charges')}
                 <FTextarea label="Reg. Charges Details" value={form.registration_charges_details} onChange={set('registration_charges_details')} placeholder="Notes" rows={4} readOnly={!editing} />
-                <FInput label="Extra Income (₹)" value={form.extra_income} onChange={set('extra_income')} type="number" placeholder="0" readOnly={!editing} />
+                {costField('Extra Income (₹)', 'extra_income')}
                 <FTextarea label="Extra Income Details" value={form.extra_income_details} onChange={set('extra_income_details')} placeholder="Notes" rows={4} readOnly={!editing} />
               </div>
               <div className="mt-4 rounded-lg border border-amber-100 bg-amber-50/60 px-4 py-3 flex items-center justify-between">

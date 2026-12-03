@@ -12,6 +12,7 @@ import {
   CustomerPicker,
 } from '../_components/shared';
 import SaleFormBody from '../_components/SaleFormBody';
+import { ChargeField } from '../../_components/ChargeLedger';
 import DocumentsPanel from '../../_components/DocumentsPanel';
 import { ModeSummary, ModeTotals, ModeSplitEditor } from '../../_components/PaymentModes';
 
@@ -878,7 +879,7 @@ function InstallmentPanel({ saleId, canEdit, onTotalPaidChange, partialsRef, mod
 }
 
 // ── Sale Detail View (compact, read-only) ─────────────────────────────────────
-function SaleDetailView({ form, linkedProject }) {
+function SaleDetailView({ form, linkedProject, ledger }) {
   const c      = computed(form);
   const noVal  = <span className="text-gray-900">—</span>;
   const bookingInReceived = form.booking_in_received !== false;
@@ -908,6 +909,32 @@ function SaleDetailView({ form, linkedProject }) {
   const money  = (n)  => n != null && Number(n) ? fmtINR(n) : null;
   const dt     = (d)  => d ? fmtDate(d) : null;
   const pair   = (n, u) => n != null && Number(n) ? `${Number(n).toLocaleString('en-IN')}${u ? ' ' + u : ''}` : null;
+
+  // A charge with its payment log (+ Add / History) when the log is loaded, plain amount otherwise
+  // Called as a function (not <ChargeCell/>) so the open History panel survives re-renders
+  const chargeCell = (label, field) => ledger ? (
+    <div key={field}>
+      <p className="text-[9px] font-bold text-gray-900 uppercase tracking-widest mb-0.5">{label}</p>
+      <ChargeField field={field} ledger={ledger} compact />
+    </div>
+  ) : <Cell key={field} label={label} value={money(form[field]) || '—'} money />;
+  const chargeSection = (title, children) => (
+    <div>
+      <p className="text-[10px] font-bold text-gray-900 uppercase tracking-widest pb-2 mb-3 border-b border-gray-100">{title}</p>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4">{children}</div>
+    </div>
+  );
+  const showEmptyCharges = !!(ledger?.canEdit && form.sale_confirmed);
+  const ADDL_COSTS = [
+    { key: 'reg',  label: 'Registration',      rec: 'registration_charges',      paid: 'registration_paid',      details: 'registration_details' },
+    { key: 'ink',  label: 'Intkaal',           rec: 'intkaal_charges',           paid: 'intkaal_paid',           details: 'intkaal_details' },
+    { key: 'wat',  label: 'Water Connection',  rec: 'water_connection_charges',  paid: 'water_connection_paid',  details: 'water_connection_details' },
+    { key: 'elec', label: 'Electricity Meter', rec: 'electricity_meter_charges', paid: 'electricity_meter_paid', details: 'electricity_meter_details' },
+  ];
+  const OTHER_FIN = [
+    { key: 'discount', label: 'Discount' }, { key: 'brokerage', label: 'Brokerage' },
+    { key: 'incentive', label: 'Incentive' }, { key: 'extra_income', label: 'Extra Income' },
+  ];
 
   return (
     <div className="p-5 space-y-6">
@@ -958,48 +985,29 @@ function SaleDetailView({ form, linkedProject }) {
         {form.payment_due_date && <Cell label="Payment Due Date" value={dt(form.payment_due_date)} />}
       </Section>
 
-      {/* Additional Costs */}
-      {(form.registration_charges || form.intkaal_charges || form.water_connection_charges || form.electricity_meter_charges) && (
-        <Section title="Additional Costs">
-          {form.registration_charges && <>
-            <Cell label="Registration · Received"    value={money(form.registration_charges)} money />
-            <Cell label="Registration · Paid"        value={money(form.registration_paid) || '—'} money />
-            <Cell label="Registration · Income/Loss" value={(() => { const v = Number(form.registration_charges||0) - Number(form.registration_paid||0); return v === 0 ? '—' : (v > 0 ? `+${fmtINR(v)}` : `-${fmtINR(-v)}`); })()} accent={Number(form.registration_charges||0) !== Number(form.registration_paid||0)} />
-            {form.registration_details && <Cell label="Registration Details" value={v(form.registration_details)} wide />}
-          </>}
-          {form.intkaal_charges && <>
-            <Cell label="Intkaal · Received"    value={money(form.intkaal_charges)} money />
-            <Cell label="Intkaal · Paid"        value={money(form.intkaal_paid) || '—'} money />
-            <Cell label="Intkaal · Income/Loss" value={(() => { const val = Number(form.intkaal_charges||0) - Number(form.intkaal_paid||0); return val === 0 ? '—' : (val > 0 ? `+${fmtINR(val)}` : `-${fmtINR(-val)}`); })()} accent={Number(form.intkaal_charges||0) !== Number(form.intkaal_paid||0)} />
-            {form.intkaal_details && <Cell label="Intkaal Details" value={v(form.intkaal_details)} wide />}
-          </>}
-          {form.water_connection_charges && <>
-            <Cell label="Water Connection · Received"    value={money(form.water_connection_charges)} money />
-            <Cell label="Water Connection · Paid"        value={money(form.water_connection_paid) || '—'} money />
-            <Cell label="Water Connection · Income/Loss" value={(() => { const val = Number(form.water_connection_charges||0) - Number(form.water_connection_paid||0); return val === 0 ? '—' : (val > 0 ? `+${fmtINR(val)}` : `-${fmtINR(-val)}`); })()} accent={Number(form.water_connection_charges||0) !== Number(form.water_connection_paid||0)} />
-            {form.water_connection_details && <Cell label="Water Details" value={v(form.water_connection_details)} wide />}
-          </>}
-          {form.electricity_meter_charges && <>
-            <Cell label="Electricity Meter · Received"    value={money(form.electricity_meter_charges)} money />
-            <Cell label="Electricity Meter · Paid"        value={money(form.electricity_meter_paid) || '—'} money />
-            <Cell label="Electricity Meter · Income/Loss" value={(() => { const val = Number(form.electricity_meter_charges||0) - Number(form.electricity_meter_paid||0); return val === 0 ? '—' : (val > 0 ? `+${fmtINR(val)}` : `-${fmtINR(-val)}`); })()} accent={Number(form.electricity_meter_charges||0) !== Number(form.electricity_meter_paid||0)} />
-            {form.electricity_meter_details && <Cell label="Electricity Details" value={v(form.electricity_meter_details)} wide />}
-          </>}
-        </Section>
+      {/* Additional Costs — each Received / Paid is a payment log; totals add up automatically */}
+      {(form.registration_charges || form.intkaal_charges || form.water_connection_charges || form.electricity_meter_charges ||
+        form.registration_paid || form.intkaal_paid || form.water_connection_paid || form.electricity_meter_paid || showEmptyCharges) && (
+        chargeSection('Additional Costs', ADDL_COSTS.map(({ key, label, rec, paid, details }) => {
+            if (!form[rec] && !form[paid] && !showEmptyCharges) return null;
+            const net = Number(form[rec] || 0) - Number(form[paid] || 0);
+            return (
+              <div key={key} className="contents">
+                {chargeCell(`${label} · Received`, rec)}
+                {chargeCell(`${label} · Paid`, paid)}
+                <Cell label={`${label} · Income/Loss`} value={net === 0 ? '—' : (net > 0 ? `+${fmtINR(net)}` : `-${fmtINR(-net)}`)} accent={net !== 0} />
+                {form[details] && <Cell label={`${label} Details`} value={v(form[details])} wide />}
+              </div>
+            );
+          }))
       )}
 
       {/* Other Financial */}
-      {(form.discount || form.brokerage || form.incentive || form.extra_income) && (
-        <Section title="Other Financial">
-          {form.discount    && <Cell label="Discount"     value={money(form.discount)}    money />}
-          {form.brokerage   && <Cell label="Brokerage"    value={money(form.brokerage)}   money />}
-          {form.incentive   && <Cell label="Incentive"    value={money(form.incentive)}   money />}
-          {form.extra_income && <Cell label="Extra Income" value={money(form.extra_income)} money />}
-          {form.discount_details   && <Cell label="Discount Details"   value={v(form.discount_details)} />}
-          {form.brokerage_details  && <Cell label="Brokerage Details"  value={v(form.brokerage_details)} />}
-          {form.incentive_details  && <Cell label="Incentive Details"  value={v(form.incentive_details)} />}
-          {form.extra_income_details && <Cell label="Extra Income Details" value={v(form.extra_income_details)} />}
-        </Section>
+      {(form.discount || form.brokerage || form.incentive || form.extra_income || showEmptyCharges) && (
+        chargeSection('Other Financial', <>
+          {OTHER_FIN.map(({ key, label }) => (form[key] || showEmptyCharges) ? chargeCell(label, key) : null)}
+          {OTHER_FIN.map(({ key, label }) => form[`${key}_details`] ? <Cell key={`${key}_d`} label={`${label} Details`} value={v(form[`${key}_details`])} /> : null)}
+        </>)
       )}
 
       {/* Broker */}
@@ -2193,6 +2201,7 @@ export default function SaleDetailPage() {
   const [totalInstPaid, setTotalInstPaid] = useState(0);
   // Bank / Cash / Adjustment split of the instalments: { byN, totals }
   const [modes, setModes] = useState(null);
+  const [charges, setCharges] = useState(null); // { entries, totals } of the charge payment logs
   useEffect(() => { apiGet(`/sales/${params.id}/installments/modes`).then(setModes).catch(() => setModes(null)); }, [params.id]);
   const [driveActive,   setDriveActive]   = useState(false);
   const [projectOpen,   setProjectOpen]   = useState(false);
@@ -2219,6 +2228,21 @@ export default function SaleDetailPage() {
   }, [params.id]);
 
   useEffect(() => { load(); }, [load]);
+
+  // Charge payment logs: the server sends back the new totals, which are copied into the
+  // form (and the saved copy) so every card, tab and PDF on this page shows them at once.
+  const applyCharges = useCallback((d) => {
+    if (!d) return;
+    setCharges({ entries: d.entries, totals: d.totals });
+    if (d.sale) {
+      const patch = Object.fromEntries(Object.entries(d.sale).map(([k, v]) => [k, v == null ? '' : String(v)]));
+      setForm(p => ({ ...p, ...patch }));
+      setOriginal(p => ({ ...p, ...patch }));
+    }
+  }, []);
+  useEffect(() => {
+    apiGet(`/sales/${params.id}/charges`).then(applyCharges).catch(() => setCharges(null));
+  }, [params.id, applyCharges]);
   useEffect(() => {
     apiGet('/settings/public')
       .then(s => setDriveActive(!!(s?.google_drive_enabled && s?.google_drive_configured)))
@@ -2300,6 +2324,8 @@ export default function SaleDetailPage() {
   const effectiveInstPaid   = totalInstPaid || instPaidAmt;
   const effectiveBalance    = Math.max(0, balanceP - (bookingInReceived ? bookingP : 0) - effectiveInstPaid);
   const effectiveReceivedP  = receivedP + effectiveInstPaid;
+
+  const ledger = charges ? { endpoint: `/sales/${params.id}/charges`, data: charges, canEdit, onChange: applyCharges } : null;
 
   const handleExportPDF = () => setShowPdfModal(true);
 
@@ -2755,7 +2781,7 @@ export default function SaleDetailPage() {
             {tab === 'details' && (
               editing ? (
                 <div className="p-6">
-                  <SaleFormBody form={form} set={set} setForm={setForm} showFinancials={!!form.sale_confirmed} />
+                  <SaleFormBody form={form} set={set} setForm={setForm} showFinancials={!!form.sale_confirmed} ledger={ledger} />
                   <div className="flex justify-end gap-2 mt-6 pt-5 border-t border-gray-100">
                     <button onClick={handleDiscard} className="h-8 px-4 text-sm border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">Discard</button>
                     <button onClick={handleSave} disabled={saving} className="h-8 px-5 text-sm rounded-lg text-white font-semibold" style={{backgroundColor:'#875A7B'}}>
@@ -2764,7 +2790,7 @@ export default function SaleDetailPage() {
                   </div>
                 </div>
               ) : (
-                <SaleDetailView form={form} linkedProject={linkedProject} />
+                <SaleDetailView form={form} linkedProject={linkedProject} ledger={ledger} />
               )
             )}
 

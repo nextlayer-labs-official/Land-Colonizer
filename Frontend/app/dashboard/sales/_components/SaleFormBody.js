@@ -8,10 +8,15 @@ import {
   CustomerPicker, BrokerPicker, InventoryPickerModal,
   computed, fmtINR, fmtNum,
 } from './shared';
+import { ChargeField } from '../../_components/ChargeLedger';
 
 const AREA_UNITS = ['gaj', 'acres', 'bigha'];
 
-export default function SaleFormBody({ form, set, setForm, readOnly = false, showFinancials = false }) {
+// ledger (sale detail page only): charge fields become payment logs whose totals add up automatically
+export default function SaleFormBody({ form, set, setForm, readOnly = false, showFinancials = false, ledger = null }) {
+  const money = (field) => ledger
+    ? <ChargeField field={field} ledger={ledger} />
+    : <FInput type="number" value={form[field]} onChange={set(field)} placeholder="0" readOnly={readOnly} />;
   const [employees, setEmployees] = useState([]);
   useEffect(() => {
     apiGet('/lookup/users').then(d => setEmployees(d || [])).catch(() => {});
@@ -263,9 +268,9 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
             <>
               <div>
                 <FieldLabel>Registration Charges (₹)</FieldLabel>
-                <div className="grid grid-cols-3 gap-2 mt-1">
-                  <div><SubLabel>Received</SubLabel><FInput type="number" value={form.registration_charges} onChange={set('registration_charges')} placeholder="0" readOnly={readOnly} /></div>
-                  <div><SubLabel>Paid</SubLabel><FInput type="number" value={form.registration_paid} onChange={set('registration_paid')} placeholder="0" readOnly={readOnly} /></div>
+                <div className="grid grid-cols-3 gap-2 mt-1 items-start">
+                  <div><SubLabel>Received</SubLabel>{money('registration_charges')}</div>
+                  <div><SubLabel>Paid</SubLabel>{money('registration_paid')}</div>
                   <div><SubLabel>Income/Loss</SubLabel><IncCell v={regInc} /></div>
                 </div>
               </div>
@@ -276,9 +281,9 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
 
               <div>
                 <FieldLabel>Intkaal Charges (₹)</FieldLabel>
-                <div className="grid grid-cols-3 gap-2 mt-1">
-                  <div><SubLabel>Received</SubLabel><FInput type="number" value={form.intkaal_charges} onChange={set('intkaal_charges')} placeholder="0" readOnly={readOnly} /></div>
-                  <div><SubLabel>Paid</SubLabel><FInput type="number" value={form.intkaal_paid} onChange={set('intkaal_paid')} placeholder="0" readOnly={readOnly} /></div>
+                <div className="grid grid-cols-3 gap-2 mt-1 items-start">
+                  <div><SubLabel>Received</SubLabel>{money('intkaal_charges')}</div>
+                  <div><SubLabel>Paid</SubLabel>{money('intkaal_paid')}</div>
                   <div><SubLabel>Income/Loss</SubLabel><IncCell v={inkInc} /></div>
                 </div>
               </div>
@@ -289,9 +294,9 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
 
               <div>
                 <FieldLabel>Water Connection Charges (₹)</FieldLabel>
-                <div className="grid grid-cols-3 gap-2 mt-1">
-                  <div><SubLabel>Received</SubLabel><FInput type="number" value={form.water_connection_charges} onChange={set('water_connection_charges')} placeholder="0" readOnly={readOnly} /></div>
-                  <div><SubLabel>Paid</SubLabel><FInput type="number" value={form.water_connection_paid} onChange={set('water_connection_paid')} placeholder="0" readOnly={readOnly} /></div>
+                <div className="grid grid-cols-3 gap-2 mt-1 items-start">
+                  <div><SubLabel>Received</SubLabel>{money('water_connection_charges')}</div>
+                  <div><SubLabel>Paid</SubLabel>{money('water_connection_paid')}</div>
                   <div><SubLabel>Income/Loss</SubLabel><IncCell v={watInc} /></div>
                 </div>
               </div>
@@ -302,9 +307,9 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
 
               <div>
                 <FieldLabel>Electricity Meter Charges (₹)</FieldLabel>
-                <div className="grid grid-cols-3 gap-2 mt-1">
-                  <div><SubLabel>Received</SubLabel><FInput type="number" value={form.electricity_meter_charges} onChange={set('electricity_meter_charges')} placeholder="0" readOnly={readOnly} /></div>
-                  <div><SubLabel>Paid</SubLabel><FInput type="number" value={form.electricity_meter_paid} onChange={set('electricity_meter_paid')} placeholder="0" readOnly={readOnly} /></div>
+                <div className="grid grid-cols-3 gap-2 mt-1 items-start">
+                  <div><SubLabel>Received</SubLabel>{money('electricity_meter_charges')}</div>
+                  <div><SubLabel>Paid</SubLabel>{money('electricity_meter_paid')}</div>
                   <div><SubLabel>Income/Loss</SubLabel><IncCell v={elecInc} /></div>
                 </div>
               </div>
@@ -330,7 +335,7 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
         {/* Discount */}
         <div>
           <FieldLabel>Discount (₹)</FieldLabel>
-          <FInput type="number" value={form.discount} onChange={set('discount')} placeholder="0" readOnly={readOnly} />
+          {money('discount')}
         </div>
         <div>
           <FieldLabel>Discount Details</FieldLabel>
@@ -340,7 +345,7 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
         {/* Brokerage */}
         <div>
           <FieldLabel>Brokerage (₹)</FieldLabel>
-          <FInput type="number" value={form.brokerage} onChange={set('brokerage')} placeholder="0" readOnly={readOnly} />
+          {money('brokerage')}
         </div>
         <div>
           <FieldLabel>Brokerage Details</FieldLabel>
@@ -350,7 +355,7 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
         {/* Incentive */}
         <div>
           <FieldLabel>Incentive (₹)</FieldLabel>
-          <FInput type="number" value={form.incentive} onChange={set('incentive')} placeholder="0" readOnly={readOnly} />
+          {money('incentive')}
         </div>
         <div>
           <FieldLabel>Incentive Details</FieldLabel>
@@ -360,7 +365,7 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
         {/* Extra Income */}
         <div>
           <FieldLabel>Extra Income (₹)</FieldLabel>
-          <FInput type="number" value={form.extra_income} onChange={set('extra_income')} placeholder="0" readOnly={readOnly} />
+          {money('extra_income')}
         </div>
         <div>
           <FieldLabel>Extra Income Details</FieldLabel>

@@ -1,5 +1,7 @@
 const prisma = require('../../lib/prisma');
 const { computeTotalPaid } = require('../installments/installments.controller');
+const { purchasePartialMap, purchaseInstPaid } = require('../../lib/purchasePaid');
+const { inventoryByType } = require('./inventoryByType');
 
 async function getDashboard(req, res) {
   const userId = req.user.id;
@@ -96,7 +98,11 @@ async function getDashboard(req, res) {
   const sumOf = (k) => [...money.values()].reduce((t, m) => t + m[k], 0);
 
   const purchaseTotalValue = Number(purchaseAgg._sum.purchase_price || 0);
-  const purchaseTotalPaid  = Number(purchaseAgg._sum.advance_paid   || 0);
+  // Given amount = advances + purchase instalments (paid ones in full, others by their part payments)
+  const purchaseInsts = await prisma.purchaseInstallment.findMany();
+  const purPartials   = await purchasePartialMap(purchaseInsts.map(i => i.purchase_id));
+  const purchaseInstTotal = purchaseInsts.reduce((t, i) => t + purchaseInstPaid(i, purPartials[i.purchase_id]), 0);
+  const purchaseTotalPaid  = Number(purchaseAgg._sum.advance_paid   || 0) + purchaseInstTotal;
 
   const invSt = (s) => inventoryByStatus.find(g => g.status === s)?._count?.id || 0;
   const invTotal = inventoryByStatus.reduce((s, g) => s + g._count.id, 0);
@@ -134,6 +140,9 @@ async function getDashboard(req, res) {
     received:  parseFloat((money.get(s.id)?.received || 0).toFixed(2)),
     date:      s.created_at,
   }));
+
+  // Unit count / area / value per inventory type, by status (NLL-105)
+  result.inventoryByType = await inventoryByType();
 
   res.json(result);
 }

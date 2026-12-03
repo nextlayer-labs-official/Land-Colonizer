@@ -1,11 +1,31 @@
 const prisma = require('../../lib/prisma');
+const { purchaseInstPaid } = require('../../lib/purchasePaid');
 
-function computeTotalPaid(inst) {
-  let sum = 0;
+// { n: { list, total, balance } } for every instalment, like the sale instalments
+async function partialsFor(purchase_id, inst) {
+  const all = await prisma.purchaseInstallmentPartial.findMany({ where: { purchase_id }, orderBy: [{ date: 'asc' }, { id: 'asc' }] });
+  const byN = {};
   for (let n = 1; n <= 24; n++) {
-    if (inst[`inst_${n}_paid`]) sum += Number(inst[`inst_${n}_amount`] || 0);
+    const list  = all.filter(p => p.installment_no === n);
+    const total = parseFloat(list.reduce((s, p) => s + Number(p.amount), 0).toFixed(2));
+    const instAmt = Number(inst?.[`inst_${n}_amount`] || 0);
+    byN[n] = { list, total, balance: Math.max(0, parseFloat((instAmt - total).toFixed(2))) };
   }
-  return parseFloat(sum.toFixed(2));
+  return byN;
+}
+
+async function respond(res, purchase_id, inst) {
+  const [purchase, partials] = await Promise.all([
+    prisma.purchase.findUnique({ where: { id: purchase_id }, select: { purchased_area: true, rate: true, advance_paid: true } }),
+    partialsFor(purchase_id, inst),
+  ]);
+  const totals = Object.fromEntries(Object.entries(partials).map(([n, v]) => [n, v.total]));
+  res.json({
+    installment:    inst,
+    total_paid:     purchaseInstPaid(inst, totals),
+    balance_amount: getBalanceToPay(purchase),
+    partials,
+  });
 }
 
 function sanitize(body) {
@@ -42,16 +62,7 @@ async function getInstallment(req, res) {
     inst = await prisma.purchaseInstallment.create({ data: { purchase_id } });
   }
 
-  const purchase = await prisma.purchase.findUnique({
-    where:  { id: purchase_id },
-    select: { purchased_area: true, rate: true, advance_paid: true },
-  });
-
-  res.json({
-    installment:    inst,
-    total_paid:     computeTotalPaid(inst),
-    balance_amount: getBalanceToPay(purchase),
-  });
+  await respond(res, purchase_id, inst);
 }
 
 async function updateInstallment(req, res) {
@@ -64,16 +75,7 @@ async function updateInstallment(req, res) {
     create: { purchase_id, ...data },
   });
 
-  const purchase = await prisma.purchase.findUnique({
-    where:  { id: purchase_id },
-    select: { purchased_area: true, rate: true, advance_paid: true },
-  });
-
-  res.json({
-    installment:    inst,
-    total_paid:     computeTotalPaid(inst),
-    balance_amount: getBalanceToPay(purchase),
-  });
+  await respond(res, purchase_id, inst);
 }
 
 module.exports = { getInstallment, updateInstallment };
