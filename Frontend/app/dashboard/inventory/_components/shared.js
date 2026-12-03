@@ -21,8 +21,8 @@ export const EMPTY = {
   status:             'AVAILABLE',
 };
 
-export const UNIT_TYPES = ['PLOT', 'SHOP', 'LAND', 'FLAT', 'PLOT_WIRE', 'SHOP_WIRE', 'HOUSE'];
-export const UNIT_TYPE_LABEL = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', HOUSE: 'House' };
+export const UNIT_TYPES = ['PLOT', 'SHOP', 'LAND', 'FLAT', 'PLOT_WIRE', 'SHOP_WIRE', 'SCO', 'HOUSE'];
+export const UNIT_TYPE_LABEL = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', SCO: 'S.C.O', HOUSE: 'House' };
 export const AREA_UNITS = ['gaj', 'acres', 'bigha'];
 
 export const STATUS_RING = {
@@ -50,6 +50,7 @@ export const UNIT_TYPE_RING = {
   FLAT:      'bg-orange-50  text-orange-700  ring-orange-200',
   PLOT_WIRE: 'bg-purple-50  text-purple-700  ring-purple-200',
   SHOP_WIRE: 'bg-indigo-50  text-indigo-700  ring-indigo-200',
+  SCO:     'bg-cyan-50  text-cyan-700  ring-cyan-200',
   HOUSE:     'bg-amber-50  text-amber-700  ring-amber-200',
 };
 

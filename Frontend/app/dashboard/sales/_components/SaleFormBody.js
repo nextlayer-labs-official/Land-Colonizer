@@ -40,7 +40,7 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
         {readOnly ? (
           <div className="min-h-[36px] px-3 py-[7px] bg-gray-50 rounded border border-gray-100 text-sm text-gray-900">
             {form._inventory
-              ? `${form._inventory.inventory_code || ''}${form._inventory.plot_no || form._inventory.sl_no ? ` · ${({'PLOT':'Plot','SHOP':'Shop','LAND':'Land','FLAT':'Flat','PLOT_WIRE':'Plot Wire','SHOP_WIRE':'Shop Wire','HOUSE':'House'})[form._inventory.type] || form._inventory.type || ''} ${form._inventory.plot_no || form._inventory.sl_no}`.trim() : ''}`
+              ? `${form._inventory.inventory_code || ''}${form._inventory.plot_no || form._inventory.sl_no ? ` · ${({'PLOT':'Plot','SHOP':'Shop','LAND':'Land','FLAT':'Flat','PLOT_WIRE':'Plot Wire','SHOP_WIRE':'Shop Wire','SCO':'S.C.O','HOUSE':'House'})[form._inventory.type] || form._inventory.type || ''} ${form._inventory.plot_no || form._inventory.sl_no}`.trim() : ''}`
               : (form.inventory_id ? `INV-${String(form.inventory_id).padStart(4,'0')}` : <span className="text-gray-900">—</span>)}
           </div>
         ) : (

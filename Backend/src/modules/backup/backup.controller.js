@@ -23,6 +23,7 @@ const TABLE_MAP = [
   ['installment',         'Installment'],
   ['installmentPartial',  'installment_partials'],
   ['purchaseInstallment', 'PurchaseInstallment'],
+  ['instalmentMode',      'instalment_modes'],
   ['purchaseLayout',      'PurchaseLayout'],
   ['document',            'Document'],
   ['note',                'Note'],

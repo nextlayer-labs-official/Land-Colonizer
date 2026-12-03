@@ -154,10 +154,15 @@ export default function SalesPage() {
       r.status || '',
       r.sale_date ? fmtDate(r.sale_date) : fmtDate(r.created_at),
     ];
+    // TOTAL row worked out by the system (same figures as the dashboard), so no manual SUM is needed
+    const rowsOut = items.map(toRow);
+    const sum = (i) => parseFloat(rowsOut.reduce((t, r) => t + Number(r[i] || 0), 0).toFixed(2));
+    const iA = HEADERS.indexOf('Actual Price'), iR = HEADERS.indexOf('Received'), iB = HEADERS.indexOf('Balance');
+    const totalRow = HEADERS.map((h, i) => (i === 0 ? `TOTAL (${rowsOut.length} sales)` : i === iA ? sum(iA) : i === iR ? sum(iR) : i === iB ? sum(iB) : ''));
     if (format === 'csv') {
-      dlCSV(toCSV(HEADERS, items.map(toRow)), `sales_${date}.csv`);
+      dlCSV(toCSV(HEADERS, [...rowsOut, totalRow]), `sales_${date}.csv`);
     } else {
-      await dlXlsx(items.map(r => Object.fromEntries(HEADERS.map((h, i) => [h, toRow(r)[i]]))), 'Sales', `sales_${date}.xlsx`);
+      await dlXlsx([...rowsOut, totalRow].map(row => Object.fromEntries(HEADERS.map((h, i) => [h, row[i]]))), 'Sales', `sales_${date}.xlsx`);
     }
   };
 
@@ -253,6 +258,7 @@ export default function SalesPage() {
             <option value="FLAT">Flat</option>
             <option value="PLOT_WIRE">Plot Wire</option>
             <option value="SHOP_WIRE">Shop Wire</option>
+            <option value="SCO">S.C.O</option>
             <option value="HOUSE">House</option>
           </select>
 

@@ -8,6 +8,7 @@ import usePermissions from '@/lib/usePermissions';
 import { apiGet, apiPut, apiDelete, apiPost, apiPatch } from '@/lib/api';
 import { EMPTY, computed, getStageIndex, StatusPipeline, TYPE_RING, fmtINR, fmtNum, BrokerPicker } from '../_components/shared';
 import DocumentsPanel from '../../_components/DocumentsPanel';
+import { ModeSummary, ModeTotals, ModeSplitEditor } from '../../_components/PaymentModes';
 import optionLabel from '@/lib/optionLabel';
 
 const TYPE_MAP = { PLOT: 'Plot', LAND: 'Land', SHOP: 'Shop', SCO: 'S.C.O', FLAT: 'Flat', HOUSE: 'House' };
@@ -98,7 +99,7 @@ function instFromApi(inst) {
   return d;
 }
 
-function InstCard({ n, label, form, editing, setF, onViewDetail }) {
+function InstCard({ n, label, form, editing, setF, onViewDetail, modeValue }) {
   const amt = form[`inst_${n}_amount`];
   const dt  = form[`inst_${n}_date`];
   const pd  = form[`inst_${n}_paid`];
@@ -141,12 +142,13 @@ function InstCard({ n, label, form, editing, setF, onViewDetail }) {
       </p>
       {dt && <p className={`text-xs mt-1.5 ${pd ? 'text-emerald-500' : 'text-gray-900'}`}>{fmtDate(dt)}</p>}
       {pay && <p className="text-xs mt-1 text-gray-900 truncate" title={pay}>{pay}</p>}
+      <ModeSummary value={modeValue} />
     </div>
   );
 }
 
 // ── Installment Detail Modal (same as the Sales one; purchases have no partial payments) ──
-function InstDetailModal({ n, label, form, onClose }) {
+function InstDetailModal({ n, label, form, onClose, purchaseId, canEdit, modeValue, onModesSaved }) {
   const amt = form[`inst_${n}_amount`];
   const dt  = form[`inst_${n}_date`];
   const pd  = form[`inst_${n}_paid`];
@@ -166,7 +168,7 @@ function InstDetailModal({ n, label, form, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden" onClick={e => e.stopPropagation()}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
 
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
@@ -192,6 +194,11 @@ function InstDetailModal({ n, label, form, onClose }) {
               <span className="text-xs text-gray-900 text-right whitespace-pre-wrap">{pay}</span>
             </div>
           )}
+          {/* Bank / Cash / Adjustment split */}
+          {amt && (
+            <ModeSplitEditor endpoint={`/purchases/${purchaseId}/installments/modes`} n={n} instAmount={amt}
+              value={modeValue} canEdit={canEdit} onSaved={onModesSaved} />
+          )}
           {pd && (
             <div className="bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3 text-center">
               <svg className="w-5 h-5 text-emerald-500 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/></svg>
@@ -208,7 +215,7 @@ function InstDetailModal({ n, label, form, onClose }) {
   );
 }
 
-function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange }) {
+function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange, modes, onModesChange }) {
   const [form,       setInstForm]  = useState(emptyInst());
   const [loading,    setLoading]   = useState(true);
   const [editing,    setEditing]   = useState(false);
@@ -326,13 +333,14 @@ function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange }) {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {ORDINALS.map((label, i) => (
             <InstCard key={i + 1} n={i + 1} label={label} form={form} editing={editing} setF={setF}
-              onViewDetail={editing ? null : (n) => setDetailModal({ n })} />
+              onViewDetail={editing ? null : (n) => setDetailModal({ n })} modeValue={modes?.byN?.[i + 1]} />
           ))}
         </div>
       </div>
 
       {detailModal && (
-        <InstDetailModal n={detailModal.n} label={ORDINALS[detailModal.n - 1]} form={form} onClose={closeDetail} />
+        <InstDetailModal n={detailModal.n} label={ORDINALS[detailModal.n - 1]} form={form} onClose={closeDetail}
+          purchaseId={purchaseId} canEdit={canEdit} modeValue={modes?.byN?.[detailModal.n]} onModesSaved={onModesChange} />
       )}
     </div>
   );
@@ -411,8 +419,8 @@ function DeleteUnitModal({ open, onClose, onConfirm, deleting, unitData }) {
 
 // ── Add Unit modal (inline, no navigation) ────────────────────────────────────
 const AREA_UNITS = ['gaj', 'acres', 'bigha'];
-const UNIT_TYPES = ['PLOT', 'SHOP', 'LAND', 'FLAT', 'PLOT_WIRE', 'SHOP_WIRE', 'HOUSE'];
-const UNIT_TYPE_LABEL = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', HOUSE: 'House' };
+const UNIT_TYPES = ['PLOT', 'SHOP', 'LAND', 'FLAT', 'PLOT_WIRE', 'SHOP_WIRE', 'SCO', 'HOUSE'];
+const UNIT_TYPE_LABEL = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', SCO: 'S.C.O', HOUSE: 'House' };
 
 function AddUnitModal({ open, onClose, purchase, inventory = [], onCreated, onCreatedAndNext }) {
   const UNIT_EMPTY = { type: 'PLOT', sl_no: '', location: '', plot_no: '', facing: '', front_area: '', front_area_details: '', back_area: '', back_area_details: '', rate: '' };
@@ -961,6 +969,9 @@ export default function PurchaseRecordPage() {
   const [unitDeleting,  setUnitDeleting]  = useState(false);
   const [actMenu,       setActMenu]       = useState(false);
   const [totalInstPaid, setTotalInstPaid] = useState(0);
+  // Bank / Cash / Adjustment split of the instalments: { byN, totals }
+  const [modes, setModes] = useState(null);
+  useEffect(() => { apiGet(`/purchases/${params.id}/installments/modes`).then(setModes).catch(() => setModes(null)); }, [params.id]);
   const [driveActive,   setDriveActive]   = useState(false);
   const [showPdfModal,  setShowPdfModal]  = useState(false);
   const [pdfOpts,       setPdfOpts]       = useState({ costBreakdown: true });
@@ -1077,6 +1088,7 @@ export default function PurchaseRecordPage() {
     FLAT:      'bg-orange-50  text-orange-700',
     PLOT_WIRE: 'bg-purple-50  text-purple-700',
     SHOP_WIRE: 'bg-indigo-50  text-indigo-700',
+    SCO:     'bg-cyan-50  text-cyan-700',
     HOUSE:     'bg-amber-50  text-amber-700',
   };
 
@@ -1288,6 +1300,8 @@ export default function PurchaseRecordPage() {
 
             {/* ── Row 1: Property Info | Area & Rate | Payment ── */}
 
+            {/* Left column: Property Information, then the Bank / Cash / Adjustment totals */}
+            <div className="space-y-4">
             {/* Property Information */}
             <Card title="Property Information">
               <div className="grid grid-cols-2 gap-x-5 gap-y-4">
@@ -1324,6 +1338,13 @@ export default function PurchaseRecordPage() {
                 </div>
               </div>
             </Card>
+            {modes && (
+              <Card title="Instalments Paid Via">
+                <ModeTotals totals={modes.totals} />
+                <p className="mt-2 text-[11px] text-gray-900">Totals of the ticked Bank / Cash / Adjustment amounts across all instalments. Open an instalment to record them.</p>
+              </Card>
+            )}
+            </div>
 
             {/* Area & Rate */}
             <Card title="Area &amp; Rate">
@@ -1502,7 +1523,7 @@ export default function PurchaseRecordPage() {
             {/* ── Row 3: Installment Schedule (full width, conditional) ── */}
             {form.remaining_paid && (
               <div className="lg:col-span-3">
-                <PurchaseInstallmentPanel purchaseId={params.id} canEdit={canEdit} onTotalPaidChange={setTotalInstPaid} />
+                <PurchaseInstallmentPanel purchaseId={params.id} canEdit={canEdit} onTotalPaidChange={setTotalInstPaid} modes={modes} onModesChange={setModes} />
               </div>
             )}
 

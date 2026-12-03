@@ -25,7 +25,7 @@ const INV_STATUS = [
   { key: 'registered',    label: 'Registered',    bar: 'bg-[#875A7B]',   dot: 'bg-[#875A7B]',  chip: 'bg-[#875A7B]/10 text-[#875A7B]', ring: 'ring-[#875A7B]/30' },
 ];
 
-const UNIT_TYPE_LABEL = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', HOUSE: 'House' };
+const UNIT_TYPE_LABEL = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', SCO: 'S.C.O', HOUSE: 'House' };
 
 function saleStatusChip(sale) {
   if (!sale) return null;

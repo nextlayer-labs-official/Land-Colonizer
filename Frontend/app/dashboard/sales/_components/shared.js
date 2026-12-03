@@ -5,7 +5,7 @@ import usePermissions from '@/lib/usePermissions';
 import optionLabel from '@/lib/optionLabel';
 
 // ── Constants ──────────────────────────────────────────────────────────────────
-export const SALE_TYPES       = ['PLOT', 'SHOP', 'LAND', 'FLAT', 'PLOT_WIRE', 'SHOP_WIRE', 'HOUSE'];
+export const SALE_TYPES       = ['PLOT', 'SHOP', 'LAND', 'FLAT', 'PLOT_WIRE', 'SHOP_WIRE', 'SCO', 'HOUSE'];
 export const POSSESSION_STATES = ['PENDING', 'SYMBOLIC', 'PHYSICAL'];
 
 export const EMPTY = {
@@ -63,7 +63,7 @@ export const fmtNum  = (n) => n != null && n !== '' ? Number(n).toLocaleString('
 export const fmtDate = (d) =>
   d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
 
-export const TYPE_LABEL = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', HOUSE: 'House' };
+export const TYPE_LABEL = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', SCO: 'S.C.O', HOUSE: 'House' };
 export const POSS_LABEL = { PENDING: 'Pending', SYMBOLIC: 'Symbolic', PHYSICAL: 'Physical' };
 export const POSS_COLOR = {
   PENDING:  'bg-amber-50 text-amber-700 ring-amber-200',
@@ -298,9 +298,10 @@ const INV_TYPE_BADGE = {
   FLAT:      'bg-orange-50 text-orange-700',
   PLOT_WIRE: 'bg-purple-50 text-purple-700',
   SHOP_WIRE: 'bg-indigo-50 text-indigo-700',
+  SCO:     'bg-cyan-50 text-cyan-700',
   HOUSE:     'bg-amber-50 text-amber-700',
 };
-const INV_TYPE_LABEL = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', HOUSE: 'House' };
+const INV_TYPE_LABEL = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', SCO: 'S.C.O', HOUSE: 'House' };
 const unitTitle = (u) => [INV_TYPE_LABEL[u.type] || u.type, u.plot_no || u.sl_no].filter(Boolean).join(' ');
 const INV_STATUS_BADGE = {
   AVAILABLE:  'bg-emerald-50 text-emerald-700',
@@ -445,6 +446,7 @@ export function InventoryPickerModal({ value, onPick, onClear, readOnly }) {
                 <option value="FLAT">Flat</option>
                 <option value="PLOT_WIRE">Plot Wire</option>
                 <option value="SHOP_WIRE">Shop Wire</option>
+                <option value="SCO">S.C.O</option>
                 <option value="HOUSE">House</option>
               </select>
             </div>

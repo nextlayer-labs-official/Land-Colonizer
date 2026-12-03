@@ -337,6 +337,7 @@ function InventoryReport() {
               <option value="FLAT">Flat</option>
               <option value="PLOT_WIRE">Plot Wire</option>
               <option value="SHOP_WIRE">Shop Wire</option>
+              <option value="SCO">S.C.O</option>
               <option value="HOUSE">House</option>
             </select>
           </Field>
@@ -1176,7 +1177,7 @@ function AvailabilityReport() {
 
   const doExcel = async () => {
     if (!result) return;
-    const TYPE_LABEL = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', HOUSE: 'House' };
+    const TYPE_LABEL = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', SCO: 'S.C.O', HOUSE: 'House' };
     const rows = result.units.map((u, i) => ({
       '#':           i + 1,
       'SL No.':      u.sl_no   || '',
@@ -1288,7 +1289,7 @@ function AvailabilityReport() {
                 {result.units.length === 0 ? (
                   <tr><td colSpan={10} className="py-10 text-center text-sm text-gray-900">No inventory found</td></tr>
                 ) : result.units.map((u, i) => {
-                  const TYPE_LABEL = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', HOUSE: 'House' };
+                  const TYPE_LABEL = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', SCO: 'S.C.O', HOUSE: 'House' };
                   return (
                   <tr key={u.id} className="border-b border-gray-100 hover:bg-gray-50">
                     <td className="px-3 py-2.5 text-gray-900 text-xs">{i + 1}</td>

@@ -263,6 +263,7 @@ model Sale {
   installment               Installment?
   installmentPartials       InstallmentPartial[]
   bookings                  SaleBooking[]
+  instalmentModes           InstalmentMode[]
 }
 
 enum SaleType {
@@ -272,6 +273,7 @@ enum SaleType {
   FLAT
   PLOT_WIRE
   SHOP_WIRE
+  SCO
   HOUSE
 }
 
@@ -588,6 +590,7 @@ model Purchase {
   inventory                    Inventory[]
   purchaseInstallment          PurchaseInstallment?
   layout                       PurchaseLayout?
+  instalmentModes              InstalmentMode[]
 }
 
 model PurchaseLayout {
@@ -673,6 +676,7 @@ enum UnitType {
   FLAT
   PLOT_WIRE
   SHOP_WIRE
+  SCO
   HOUSE
 }
 
@@ -731,4 +735,25 @@ model Note {
 
   @@index([user_id])
   @@index([user_id, deleted_at])
+}
+
+// Bank / Cash / Adjustment split of each sale or purchase instalment (one row per instalment and mode).
+// Only ticked rows count towards the roll-up totals shown on the sale and purchase pages.
+model InstalmentMode {
+  id             Int       @id @default(autoincrement())
+  sale_id        Int?
+  purchase_id    Int?
+  installment_no Int
+  mode           String    @db.VarChar(16) // BANK | CASH | ADJUSTMENT
+  checked        Boolean   @default(false)
+  amount         Decimal   @default(0) @db.Decimal(12, 2)
+  comment        String?   @db.Text
+  created_at     DateTime  @default(now())
+  updated_at     DateTime  @updatedAt
+  sale           Sale?     @relation(fields: [sale_id], references: [id], onDelete: Cascade)
+  purchase       Purchase? @relation(fields: [purchase_id], references: [id], onDelete: Cascade)
+
+  @@unique([sale_id, installment_no, mode])
+  @@unique([purchase_id, installment_no, mode])
+  @@map("instalment_modes")
 }

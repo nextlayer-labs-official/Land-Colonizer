@@ -13,6 +13,7 @@ import {
 } from '../_components/shared';
 import SaleFormBody from '../_components/SaleFormBody';
 import DocumentsPanel from '../../_components/DocumentsPanel';
+import { ModeSummary, ModeTotals, ModeSplitEditor } from '../../_components/PaymentModes';
 
 // ── Project Picker ────────────────────────────────────────────────────────────
 function ProjectPicker({ current, onPick, onClose }) {
@@ -121,8 +122,8 @@ const ORDINALS = [
   '11th','12th','13th','14th','15th','16th','17th','18th','19th','20th',
   '21st','22nd','23rd','24th',
 ];
-const TYPE_ICON_COLOR = { PLOT: '#875A7B', SHOP: '#3b82f6', SHOP_WIRE: '#6366f1', PLOT_WIRE: '#8b5cf6', HOUSE: '#d97706' };
-const TYPE_ICON_BG    = { PLOT: '#875A7B15', SHOP: '#3b82f615', SHOP_WIRE: '#6366f115', PLOT_WIRE: '#8b5cf615', HOUSE: '#d9770615' };
+const TYPE_ICON_COLOR = { PLOT: '#875A7B', SHOP: '#3b82f6', SHOP_WIRE: '#6366f1', PLOT_WIRE: '#8b5cf6', SCO: '#0891b2', HOUSE: '#d97706' };
+const TYPE_ICON_BG    = { PLOT: '#875A7B15', SHOP: '#3b82f615', SHOP_WIRE: '#6366f115', PLOT_WIRE: '#8b5cf615', SCO: '#0891b215', HOUSE: '#d9770615' };
 const POSS_RING = {
   PENDING:  'ring-amber-200 bg-amber-50 text-amber-700',
   SYMBOLIC: 'ring-blue-200 bg-blue-50 text-blue-700',
@@ -234,7 +235,7 @@ function PayBar({ received, total }) {
 }
 
 // ── Single installment card ───────────────────────────────────────────────────
-function InstCard({ n, label, form, editing, setF, partialData, onAddPartial, onViewHistory, onViewDetail }) {
+function InstCard({ n, label, form, editing, setF, partialData, onAddPartial, onViewHistory, onViewDetail, modeValue }) {
   const amt = form[`inst_${n}_amount`];
   const dt  = form[`inst_${n}_date`];
   const pd  = form[`inst_${n}_paid`];
@@ -301,6 +302,7 @@ function InstCard({ n, label, form, editing, setF, partialData, onAddPartial, on
       </p>
       {dt && <p className={`text-[10px] mt-0.5 ${pd ? 'text-emerald-500' : 'text-gray-900'}`}>{fmtDate(dt)}</p>}
       {pay && !hasPartials && <p className="text-[10px] mt-0.5 text-gray-900 truncate" title={pay}>{pay}</p>}
+      <ModeSummary value={modeValue} />
 
       {/* Balance row */}
       {hasPartials && !pd && (
@@ -341,7 +343,7 @@ function InstCard({ n, label, form, editing, setF, partialData, onAddPartial, on
 }
 
 // ── Installment Detail Modal ──────────────────────────────────────────────────
-function InstDetailModal({ n, label, form, partialData, onClose }) {
+function InstDetailModal({ n, label, form, partialData, onClose, saleId, canEdit, modeValue, onModesSaved }) {
   const amt  = form[`inst_${n}_amount`];
   const dt   = form[`inst_${n}_date`];
   const pd   = form[`inst_${n}_paid`];
@@ -359,7 +361,7 @@ function InstDetailModal({ n, label, form, partialData, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden" onClick={e => e.stopPropagation()}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
 
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
@@ -425,6 +427,12 @@ function InstDetailModal({ n, label, form, partialData, onClose }) {
                 </div>
               </div>
             </>
+          )}
+
+          {/* Bank / Cash / Adjustment split */}
+          {amt && (
+            <ModeSplitEditor endpoint={`/sales/${saleId}/installments/modes`} n={n} instAmount={amt}
+              value={modeValue} canEdit={canEdit} onSaved={onModesSaved} />
           )}
 
           {/* Fully paid — no partials */}
@@ -623,7 +631,7 @@ function HistoryCanvas({ n, label, instAmount, partialData, onClose, onDelete, o
 }
 
 // ── Installment Panel (tab content) ──────────────────────────────────────────
-function InstallmentPanel({ saleId, canEdit, onTotalPaidChange, partialsRef }) {
+function InstallmentPanel({ saleId, canEdit, onTotalPaidChange, partialsRef, modes, onModesChange }) {
   const [form,          setForm]          = useState(emptyInst());
   const [loading,       setLoading]       = useState(true);
   const [editing,       setEditing]       = useState(false);
@@ -820,6 +828,7 @@ function InstallmentPanel({ saleId, canEdit, onTotalPaidChange, partialsRef }) {
             onAddPartial={canEdit ? (n) => setPartialModal({ n }) : null}
             onViewHistory={(n) => setHistoryCanvas({ n })}
             onViewDetail={editing ? null : (n) => setDetailModal({ n })}
+            modeValue={modes?.byN?.[i + 1]}
           />
         ))}
       </div>
@@ -859,6 +868,8 @@ function InstallmentPanel({ saleId, canEdit, onTotalPaidChange, partialsRef }) {
           form={form}
           partialData={partials[detailModal.n]}
           onClose={() => setDetailModal(null)}
+          saleId={saleId} canEdit={canEdit}
+          modeValue={modes?.byN?.[detailModal.n]} onModesSaved={onModesChange}
         />
       )}
 
@@ -1912,7 +1923,7 @@ function generateSaleReportHTML(form, effectiveInstPaid, effectiveBalance, compa
   // Bookings
   const bookings = (form.bookings || []).filter(b => b.income_amount && Number(b.income_amount) > 0);
 
-  const TYPE_LABEL_MAP = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', HOUSE: 'House' };
+  const TYPE_LABEL_MAP = { PLOT: 'Plot', SHOP: 'Shop', LAND: 'Land', FLAT: 'Flat', PLOT_WIRE: 'Plot Wire', SHOP_WIRE: 'Shop Wire', SCO: 'S.C.O', HOUSE: 'House' };
   const POSS_LABEL_MAP = { PENDING: 'Pending', SYMBOLIC: 'Symbolic', PHYSICAL: 'Physical' };
 
   const purple   = '#875A7B';
@@ -2180,6 +2191,9 @@ export default function SaleDetailPage() {
   const [archiving, setArchiving] = useState(false);
   const [tab,           setTab]           = useState('bookings');
   const [totalInstPaid, setTotalInstPaid] = useState(0);
+  // Bank / Cash / Adjustment split of the instalments: { byN, totals }
+  const [modes, setModes] = useState(null);
+  useEffect(() => { apiGet(`/sales/${params.id}/installments/modes`).then(setModes).catch(() => setModes(null)); }, [params.id]);
   const [driveActive,   setDriveActive]   = useState(false);
   const [projectOpen,   setProjectOpen]   = useState(false);
   const [linkedProject, setLinkedProject] = useState(null);
@@ -2617,6 +2631,14 @@ export default function SaleDetailPage() {
                     </div>
                   )}
 
+                  {/* Instalments received through Bank / Cash / Adjustment (ticked amounts) */}
+                  {modes && (
+                    <div>
+                      <p className="text-[9px] text-gray-900 uppercase tracking-wide mb-1">Instalments received via</p>
+                      <ModeTotals totals={modes.totals} compact />
+                    </div>
+                  )}
+
                   {/* Registration date */}
                   {form.date_of_registration && (
                     <div>
@@ -2760,7 +2782,7 @@ export default function SaleDetailPage() {
 
             {/* Tab: Installments — always mounted so total_paid updates on page load */}
             <div className={tab === 'installments' ? 'p-5' : 'hidden'}>
-              <InstallmentPanel saleId={params.id} canEdit={canEditInstallment} onTotalPaidChange={setTotalInstPaid} partialsRef={partialsRef} />
+              <InstallmentPanel saleId={params.id} canEdit={canEditInstallment} onTotalPaidChange={setTotalInstPaid} partialsRef={partialsRef} modes={modes} onModesChange={setModes} />
             </div>
 
             {/* Tab: Financials */}
