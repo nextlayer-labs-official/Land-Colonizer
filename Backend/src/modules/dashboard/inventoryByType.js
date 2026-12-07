@@ -19,7 +19,8 @@ const GROUPS = [
   { key: 'full_final',   label: 'Full and Final Inventory',         value: 'actual', match: (u, s) => !!s?.full_final_completed },
   { key: 'registered',   label: 'Registered Inventory',             value: 'actual', match: (u, s) => !!s?.registration_completed },
   { key: 'attorney',     label: 'Attorney Inventory',               value: 'actual', match: (u, s) => !!s?.attorney_completed },
-  { key: 'reg_attorney', label: 'Registered and Attorney Inventory', value: 'actual', match: (u, s) => !!(s?.registration_completed && s?.attorney_completed) },
+  // Registered and Attorney together: units that are Registered OR Attorney (a unit with both counts once)
+  { key: 'reg_attorney', label: 'Registered and Attorney Inventory', value: 'actual', match: (u, s) => !!(s?.registration_completed || s?.attorney_completed) },
 ];
 
 const r2 = (n) => parseFloat(Number(n || 0).toFixed(2));

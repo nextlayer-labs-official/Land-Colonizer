@@ -148,8 +148,9 @@ export default function SalesPage() {
       r.customer?.phone || '',
       r.broker?.name || r.broker_name || '',
       Number(r.actual_price || 0), // the API sends prices as text; Excel only adds up real numbers
-      effReceived(r),
-      effBalance(r),
+      // rounded to paise: long decimals like 300.19999999995343 become text in Excel and SUM skips them
+      Math.round(effReceived(r) * 100) / 100,
+      Math.round(effBalance(r) * 100) / 100,
       POSS_LABEL[r.possession] || r.possession || '',
       r.status || '',
       r.sale_date ? fmtDate(r.sale_date) : fmtDate(r.created_at),

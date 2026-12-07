@@ -2430,6 +2430,12 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                     soldLike
                       ? ['Actual Price', inr(sale?.actual_price)]
                       : ['Total Value', u.area && u.rate ? inr(Number(u.area) * Number(u.rate)) : '—'],
+                    // Plot Rate and Balance from the sale record, so the price is easy to explain to the customer
+                    ['Plot Rate', (() => {
+                      const r = sale?.plot_rate ?? u.rate;
+                      return r != null && Number(r) ? `${inr(r)} / ${u.area_unit || 'unit'}` : '—';
+                    })()],
+                    ...(sale ? [['Balance', sale.balance_due != null ? `₹${Number(sale.balance_due).toLocaleString('en-IN', { maximumFractionDigits: 2 })}` : '—']] : []),
                     ['Facing',       u.facing || '—'],
                     ['Possession',   sale ? (POSS[sale.possession] || sale.possession || '—') : '—'],
                     ['Registration', regStatus],

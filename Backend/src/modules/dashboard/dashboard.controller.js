@@ -93,7 +93,7 @@ async function getDashboard(req, res) {
     const received = (s.booking_in_received ? Number(s.booking_amount || 0) : 0)
       + Number(s.advance_payment || 0)
       + (s.installment ? computeTotalPaid(s.installment, partialsByN) : 0);
-    money.set(s.id, { received, balance: Math.max(0, Number(s.actual_price || 0) - received) });
+    money.set(s.id, { received, actual: Number(s.actual_price || 0), balance: Math.max(0, Number(s.actual_price || 0) - received) });
   }
   const sumOf = (k) => [...money.values()].reduce((t, m) => t + m[k], 0);
 
@@ -126,6 +126,9 @@ async function getDashboard(req, res) {
       total_actual:   parseFloat(totalActual.toFixed(2)),
       total_received: parseFloat(totalReceived.toFixed(2)),
       total_balance:  parseFloat(totalBalance.toFixed(2)),
+      // money received above the actual price on some sales; these sales have 0 balance, so
+      // Balance − Excess = Total − Received
+      total_excess:   parseFloat([...money.values()].reduce((t, m) => t + Math.max(0, m.received - Number(m.actual || 0)), 0).toFixed(2)),
       total_net:      parseFloat(totalNet.toFixed(2)),
     },
     purchases: { count: purchaseCount, total_value: parseFloat(purchaseTotalValue.toFixed(2)), total_paid: parseFloat(purchaseTotalPaid.toFixed(2)) },

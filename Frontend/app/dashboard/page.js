@@ -151,6 +151,11 @@ function FinancialCard({ sales }) {
         <OverviewRow label="Total Sale Value" value={fmtFull(total)}    color="text-gray-800"    bold />
         <OverviewRow label="Amount Received"  value={fmtFull(received)} color="text-emerald-700" />
         <OverviewRow label="Balance Amount"   value={fmtFull(balance)}  color="text-red-600"     />
+        {/* Sales paid above their actual price have 0 balance; the extra is shown so the card adds up:
+            Total Sale Value − Amount Received = Balance Amount − Excess Received */}
+        {sales.total_excess > 0 && (
+          <OverviewRow label="Excess Received (paid above actual price)" value={fmtFull(sales.total_excess)} color="text-amber-700" />
+        )}
       </div>
       <div className="mt-auto">
         <div className="flex justify-between text-[10px] text-gray-900 mb-1.5">

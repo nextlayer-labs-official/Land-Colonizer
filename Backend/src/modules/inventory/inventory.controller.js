@@ -28,7 +28,24 @@ function withComputed(inv) {
   const status = full_final_completed ? 'FULL_FINAL'
     : attorney_completed              ? 'ATTORNEY'
     : storedStatus;
-  return { ...inv, status, attorney_completed, full_final_completed };
+  return { ...inv, sales: (inv.sales || []).map(withBalance), status, attorney_completed, full_final_completed };
+}
+
+// Balance of a sale, worked out exactly as on the sale record and the dashboard:
+// Actual Price − (Booking when counted as received + Advance + instalments paid, part payments included)
+function withBalance(s) {
+  if (!s || s.actual_price === undefined) return s;
+  const { computeTotalPaid } = require('../installments/installments.controller');
+  const partialsByN = {};
+  for (const p of s.installmentPartials || []) {
+    partialsByN[p.installment_no] = { total: (partialsByN[p.installment_no]?.total || 0) + Number(p.amount || 0) };
+  }
+  const received = (s.booking_in_received !== false ? Number(s.booking_amount || 0) : 0)
+    + Number(s.advance_payment || 0)
+    + (s.installment ? computeTotalPaid(s.installment, partialsByN) : 0);
+  const { installmentPartials, ...rest } = s;
+  return { ...rest, received_amount: parseFloat(received.toFixed(2)),
+    balance_due: parseFloat(Math.max(0, Number(s.actual_price || 0) - received).toFixed(2)) };
 }
 
 function sanitize(body) {
@@ -69,7 +86,8 @@ const INCLUDE = {
       id: true, sale_code: true, sale_date: true, status: true, type: true, possession: true,
       booking_amount: true, booking_in_received: true, advance_payment: true, date_of_registration: true, registration_completed: true,
       attorney_completed: true, full_final_completed: true,
-      actual_price: true, balance_amount: true, net_amount: true, selling_rate: true,
+      actual_price: true, balance_amount: true, net_amount: true, selling_rate: true, plot_rate: true,
+      installmentPartials: { select: { installment_no: true, amount: true } },
       customer: { select: { id: true, customer_code: true, name: true, phone: true, email: true } },
       broker:   { select: { id: true, broker_code: true, name: true } },
       installment: true,
