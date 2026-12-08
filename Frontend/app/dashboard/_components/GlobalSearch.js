@@ -23,6 +23,7 @@ function toItems(data) {
     title: s.customer?.name || 'No customer',
     meta: [s.inventory?.project?.name, s.inventory?.plot_no && `Plot ${s.inventory.plot_no}`, s.inventory?.inventory_code, s.customer?.phone].filter(Boolean),
     right: [fmtINR(s.actual_price), fmtDate(s.sale_date)].filter(Boolean),
+    match: s.match, // where the search matched when it isn't visible on the row
   }));
   const purchases = (data?.purchases || []).map(p => ({
     key: `p${p.id}`, href: `/dashboard/purchases/${p.id}`, kind: 'Purchase', archived: p.archived, type: p.type,
@@ -30,6 +31,7 @@ function toItems(data) {
     title: p.location || p.seller_details || 'No location',
     meta: [p.plot_no && `Plot ${p.plot_no}`, p.sl_no && `SL ${p.sl_no}`, p.location && p.seller_details && p.seller_details.split('\n')[0]].filter(Boolean),
     right: [p.purchased_area ? `${Number(p.purchased_area).toLocaleString('en-IN')} ${p.purchased_area_details || ''}`.trim() : null].filter(Boolean),
+    match: p.match, // where the search matched when it isn't visible on the row, e.g. inside Advance Payment Details
   }));
   return { sales, purchases, salesTotal: data?.sales_total ?? sales.length, purchasesTotal: data?.purchases_total ?? purchases.length };
 }
@@ -156,6 +158,12 @@ export default function GlobalSearch({ canSales, canPurchases }) {
             {item.meta.map((m, i) => <span key={i}>{i > 0 && ' · '}<Highlight text={m} q={term} /></span>)}
           </span>
         )}
+        {item.match && (
+          <span className="flex flex-col items-start sm:flex-row sm:items-baseline gap-0.5 sm:gap-1.5 mt-1 min-w-0 text-xs">
+            <span className="shrink-0 text-[10px] font-semibold text-[#875A7B] bg-[#875A7B]/10 px-1.5 py-px rounded">{item.match.label}</span>
+            <span className="min-w-0 max-w-full line-clamp-2 text-gray-700 break-words"><Highlight text={item.match.text} q={term} /></span>
+          </span>
+        )}
       </span>
       {item.right.length > 0 && <span className="shrink-0 text-right text-xs text-gray-900 tabular-nums leading-tight">{item.right.map((r, i) => <span key={i} className={i === 0 ? 'block font-semibold text-gray-900' : 'block'}>{r}</span>)}</span>}
     </button>
@@ -163,7 +171,7 @@ export default function GlobalSearch({ canSales, canPurchases }) {
 
   const searched = term.length >= 2 && data && !error;
   const pills = (
-    <div className="flex items-center gap-2 px-4 py-2.5 border-b border-gray-100" role="tablist" aria-label="Search in">
+    <div className="flex items-center gap-2 px-4 py-2.5 border-b border-gray-100 shrink-0" role="tablist" aria-label="Search in">
       {tabs.map(t => {
         const on = t.key === current?.key;
         const hits = searched && t.total > 0;
@@ -183,7 +191,7 @@ export default function GlobalSearch({ canSales, canPurchases }) {
           </button>
         );
       })}
-      {tabs.length > 1 && <span className="ml-auto text-[11px] text-gray-500"><kbd className="font-semibold text-gray-700">Tab</kbd> switch</span>}
+      {tabs.length > 1 && <span className="hidden sm:inline ml-auto text-[11px] text-gray-500"><kbd className="font-semibold text-gray-700">Tab</kbd> switch</span>}
     </div>
   );
 
@@ -199,25 +207,26 @@ export default function GlobalSearch({ canSales, canPurchases }) {
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[12vh] px-4" role="dialog" aria-modal="true" aria-label={`Search ${what}`}>
+        <div className="fixed inset-0 z-[100] flex items-start justify-center sm:pt-[6vh] sm:px-4" role="dialog" aria-modal="true" aria-label={`Search ${what}`}>
           <div className="absolute inset-0 bg-gray-900/40" onMouseDown={close} />
-          <div className="relative w-full max-w-2xl bg-white rounded-xl shadow-2xl ring-1 ring-black/5 overflow-hidden">
-            <div className="flex items-center gap-3 px-4 border-b border-gray-100">
+          <div className="relative w-full h-full sm:h-auto sm:max-h-[88vh] sm:max-w-[900px] flex flex-col bg-white sm:rounded-xl shadow-2xl ring-1 ring-black/5 overflow-hidden">
+            <div className="flex items-center gap-3 px-4 border-b border-gray-100 shrink-0">
               <svg className="w-5 h-5 text-gray-900 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" strokeWidth="2" /><path strokeLinecap="round" strokeWidth="2" d="m20 20-3.5-3.5" /></svg>
               <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)} onKeyDown={onInputKey}
-                placeholder={`Search ${what} by code, customer, phone, plot no, location…`}
+                placeholder={`Search ${what}: any detail, name, cheque no, amount…`}
                 className="flex-1 h-14 text-base text-gray-900 placeholder:text-gray-400 outline-none bg-transparent" />
               {loading && <span className="w-4 h-4 border-2 border-gray-200 border-t-[#875A7B] rounded-full animate-spin shrink-0" aria-label="Searching" />}
-              <kbd className="text-[10px] font-semibold px-1.5 py-0.5 rounded border border-gray-200 text-gray-900 shrink-0">Esc</kbd>
+              <kbd className="hidden sm:inline text-[10px] font-semibold px-1.5 py-0.5 rounded border border-gray-200 text-gray-900 shrink-0">Esc</kbd>
+              <button type="button" onClick={close} className="sm:hidden text-sm font-semibold text-[#875A7B] px-1 shrink-0">Close</button>
             </div>
 
             {pills}
 
-            <div ref={listRef} className="max-h-[55vh] overflow-y-auto">
+            <div ref={listRef} className="flex-1 min-h-0 sm:min-h-[8rem] overflow-y-auto">
               {term.length < 2 ? (
                 <div className="px-4 py-8 text-center text-sm text-gray-900">
                   Type at least 2 characters to search {what}.
-                  <div className="mt-1 text-xs">Sale or purchase code, customer name or phone, plot no., SL no., location, seller or broker.</div>
+                  <div className="mt-1 text-xs">Every field is searched: codes, customer, seller, broker, plot, payment details, cheque numbers, notes, comments, instalment and payment-log remarks, and exact amounts.</div>
                 </div>
               ) : error ? (
                 <div className="px-4 py-8 text-center text-sm text-red-600">{error}</div>
@@ -230,10 +239,10 @@ export default function GlobalSearch({ canSales, canPurchases }) {
               )}
             </div>
 
-            <div className="flex items-center gap-4 px-4 py-2 border-t border-gray-100 bg-gray-50 text-[11px] text-gray-900">
-              <span><kbd className="font-semibold text-gray-900">↑ ↓</kbd> move</span>
-              <span><kbd className="font-semibold text-gray-900">Enter</kbd> open</span>
-              <span><kbd className="font-semibold text-gray-900">Esc</kbd> close</span>
+            <div className={`${searched && current && current.total > all.length ? 'flex' : 'hidden sm:flex'} items-center gap-4 px-4 py-2 border-t border-gray-100 bg-gray-50 text-[11px] text-gray-900 shrink-0`}>
+              <span className="hidden sm:inline"><kbd className="font-semibold text-gray-900">↑ ↓</kbd> move</span>
+              <span className="hidden sm:inline"><kbd className="font-semibold text-gray-900">Enter</kbd> open</span>
+              <span className="hidden sm:inline"><kbd className="font-semibold text-gray-900">Esc</kbd> close</span>
               {searched && current && current.total > all.length && (
                 <span className="ml-auto">Showing {all.length} of {current.total.toLocaleString('en-IN')} — type more to narrow down</span>
               )}
