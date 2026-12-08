@@ -27,7 +27,7 @@ function DashboardSkeleton() {
   return (
     <div className="space-y-5 p-4 pb-10">
       <Pulse className="h-24 rounded-2xl" />
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[1,2,3,4].map(i => <Pulse key={i} className="h-32" />)}
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -42,7 +42,7 @@ function DashboardSkeleton() {
 // ── KPI Card ──────────────────────────────────────────────────────────────────
 function KpiCard({ label, value, sub, icon, bg, iconBg, valueColor = 'text-gray-900', href }) {
   const inner = (
-    <div className={`rounded-2xl border border-gray-100 p-5 flex flex-col gap-3 shadow-sm hover:shadow-md transition-all group ${bg || 'bg-white'}`}>
+    <div className={`h-full min-w-0 rounded-2xl border border-gray-100 p-5 flex flex-col gap-3 shadow-sm hover:shadow-md transition-all group ${bg || 'bg-white'}`}>
       <div className="flex items-start justify-between">
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}>
           {icon}
@@ -54,7 +54,7 @@ function KpiCard({ label, value, sub, icon, bg, iconBg, valueColor = 'text-gray-
         )}
       </div>
       <div>
-        <p className={`text-2xl font-black leading-none ${valueColor}`}>{value}</p>
+        <p className={`text-2xl font-black leading-tight tabular-nums [overflow-wrap:anywhere] ${valueColor}`}>{value}</p>
         <p className="text-[11px] font-semibold text-gray-900 mt-1.5 uppercase tracking-wider">{label}</p>
         {sub && <p className="text-xs text-gray-900 mt-0.5">{sub}</p>}
       </div>
@@ -92,28 +92,28 @@ function InventoryTypeCard({ group }) {
         <table className="w-full text-xs tabular-nums">
           <thead>
             <tr className="text-[10px] uppercase tracking-wider text-gray-900 bg-gray-50">
-              <th className="text-left font-bold px-5 py-2">Type</th>
+              <th className="text-left font-bold px-3 sm:px-5 py-2">Type</th>
               <th className="text-right font-bold px-3 py-2">Unit Count</th>
               <th className="text-right font-bold px-3 py-2">Total Area</th>
-              <th className="text-right font-bold px-5 py-2">{group.value_label}</th>
+              <th className="text-right font-bold px-3 sm:px-5 py-2">{group.value_label}</th>
             </tr>
           </thead>
           <tbody>
             {group.rows.map(r => (
               <tr key={r.type} className={`border-t border-gray-50 ${r.count ? 'text-gray-900' : 'text-gray-400'}`}>
-                <td className="px-5 py-1.5 font-medium">{r.label}</td>
+                <td className="px-3 sm:px-5 py-1.5 font-medium">{r.label}</td>
                 <td className="px-3 py-1.5 text-right">{r.count || '—'}</td>
-                <td className="px-3 py-1.5 text-right">{r.count ? fmtArea(r.area) : '—'}</td>
-                <td className="px-5 py-1.5 text-right font-semibold">{r.count ? fmtINR(r.value) : '—'}</td>
+                <td className="px-3 py-1.5 text-right whitespace-nowrap">{r.count ? fmtArea(r.area) : '—'}</td>
+                <td className="px-3 sm:px-5 py-1.5 text-right font-semibold whitespace-nowrap">{r.count ? fmtINR(r.value) : '—'}</td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr className="border-t-2 border-gray-200 bg-gray-50 font-black text-gray-900">
-              <td className="px-5 py-2">Total</td>
+              <td className="px-3 sm:px-5 py-2">Total</td>
               <td className="px-3 py-2 text-right">{fmt(group.total.count)}</td>
-              <td className="px-3 py-2 text-right">{fmtArea(group.total.area)}</td>
-              <td className="px-5 py-2 text-right">{fmtINR(group.total.value)}</td>
+              <td className="px-3 py-2 text-right whitespace-nowrap">{fmtArea(group.total.area)}</td>
+              <td className="px-3 sm:px-5 py-2 text-right whitespace-nowrap">{fmtINR(group.total.value)}</td>
             </tr>
           </tfoot>
         </table>
@@ -127,9 +127,9 @@ const fmtFull = fmtINR;
 
 function OverviewRow({ label, value, color, bold }) {
   return (
-    <div className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
-      <span className="text-xs text-gray-900">{label}</span>
-      <span className={`text-sm ${bold ? 'font-black' : 'font-semibold'} ${color}`}>{value}</span>
+    <div className="flex items-center justify-between gap-3 py-2 border-b border-gray-50 last:border-0">
+      <span className="text-xs text-gray-900 min-w-0">{label}</span>
+      <span className={`text-sm whitespace-nowrap tabular-nums shrink-0 ${bold ? 'font-black' : 'font-semibold'} ${color}`}>{value}</span>
     </div>
   );
 }
@@ -143,9 +143,9 @@ function FinancialCard({ sales }) {
 
   return (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-bold text-gray-800">Financial Overview</p>
-        <Link href="/dashboard/sales" className="text-[11px] font-semibold text-[#875A7B] hover:underline">View sales →</Link>
+        <Link href="/dashboard/sales" className="text-[11px] font-semibold text-[#875A7B] hover:underline whitespace-nowrap">View sales →</Link>
       </div>
       <div>
         <OverviewRow label="Total Sale Value" value={fmtFull(total)}    color="text-gray-800"    bold />
@@ -178,9 +178,9 @@ function PurchaseCard({ purchases }) {
 
   return (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-bold text-gray-800">Purchase Overview</p>
-        <Link href="/dashboard/purchases" className="text-[11px] font-semibold text-[#875A7B] hover:underline">View purchases →</Link>
+        <Link href="/dashboard/purchases" className="text-[11px] font-semibold text-[#875A7B] hover:underline whitespace-nowrap">View purchases →</Link>
       </div>
       <div>
         <OverviewRow label="Total Purchase"  value={fmtFull(total)}   color="text-gray-800"  bold />
@@ -225,16 +225,16 @@ function RecentSalesCard({ rows }) {
                 <tr key={row.id} className="hover:bg-gray-50/60 transition-colors">
                   <td className="px-4 py-3">
                     <Link href={`/dashboard/sales/${row.id}`}
-                      className="text-[11px] font-bold text-[#875A7B] hover:underline">{row.sale_code}</Link>
+                      className="text-[11px] font-bold text-[#875A7B] hover:underline whitespace-nowrap">{row.sale_code}</Link>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="text-xs font-semibold text-gray-800">{row.customer}</p>
+                    <p className="text-xs font-semibold text-gray-800 min-w-[140px]">{row.customer}</p>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="text-xs text-gray-900 font-medium">{row.plot}</p>
+                    <p className="text-xs text-gray-900 font-medium whitespace-nowrap">{row.plot}</p>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="text-xs font-bold text-gray-800">{fmtINR(row.value)}</p>
+                    <p className="text-xs font-bold text-gray-800 whitespace-nowrap">{fmtINR(row.value)}</p>
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2 min-w-[90px]">
@@ -245,7 +245,7 @@ function RecentSalesCard({ rows }) {
                     </div>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="text-xs text-gray-900">{fmtDate(row.date)}</p>
+                    <p className="text-xs text-gray-900 whitespace-nowrap">{fmtDate(row.date)}</p>
                   </td>
                 </tr>
               );
@@ -348,7 +348,7 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Primary KPIs ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
           label="Inventory Units"
           value={fmt(inv.total)}

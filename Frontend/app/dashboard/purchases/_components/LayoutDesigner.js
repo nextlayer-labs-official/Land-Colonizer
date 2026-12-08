@@ -1451,6 +1451,20 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
   const typeCounts = {};
   for (const u of placedUnits) if (filterProject === 'ALL' || unitProjectMap[u.id] == filterProject) typeCounts[u.type] = (typeCounts[u.type] || 0) + 1;
   const layoutProjectList = currentLayoutId ? (layoutProjects[currentLayoutId] || []) : [];
+  // Status filter in the toolbar: one flat list, same statuses as the Inventory page
+  const STATUS_OPTIONS = [['AVAILABLE', 'Available'], ['RESERVED', 'Reserved'], ['SOLD', 'Sold'], ['REGISTERED', 'Registered'], ['ATTORNEY', 'Attorney'], ['FULL_FINAL', 'Full & Final']];
+  const statusCounts = {};
+  for (const u of placedUnits) {
+    if (filterProject !== 'ALL' && unitProjectMap[u.id] != filterProject) continue;
+    if (filterType !== 'ALL' && u.type !== filterType) continue;
+    statusCounts[u.status] = (statusCounts[u.status] || 0) + 1;
+  }
+  const statusValue = filterStatus === 'SOLD' ? (filterSubStatus === 'ALL' ? 'SOLD_ALL' : filterSubStatus) : filterStatus;
+  const setStatusValue = (v) => {
+    if (v === 'ALL' || v === 'AVAILABLE' || v === 'RESERVED') { setFilterStatus(v); setFilterSubStatus('ALL'); }
+    else if (v === 'SOLD_ALL') { setFilterStatus('SOLD'); setFilterSubStatus('ALL'); }
+    else { setFilterStatus('SOLD'); setFilterSubStatus(v); } // SOLD (sold, not yet registered), REGISTERED, ATTORNEY, FULL_FINAL
+  };
 
   // Opens a print-ready copy of the open layout; the browser's "Save as PDF" produces the file
   // region (canvas coords) = export only that area; omitted = whole layout cropped to its items
@@ -1607,6 +1621,11 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                 {types.map(t => <option key={t} value={t}>{UNIT_TYPE_LABEL[t] || t} ({typeCounts[t]})</option>)}
                 {filterType !== 'ALL' && !typeCounts[filterType] && <option value={filterType}>{UNIT_TYPE_LABEL[filterType] || filterType} (0)</option>}
               </select>
+              <select value={statusValue} onChange={e => setStatusValue(e.target.value)} title="Show one status; others are greyed out (also in Export PDF)" style={sel(filterStatus !== 'ALL')}>
+                <option value="ALL">All Status</option>
+                {STATUS_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l} ({statusCounts[v] || 0})</option>)}
+                {statusValue === 'SOLD_ALL' && <option value="SOLD_ALL">All Sold</option>}
+              </select>
             </>
           );
         })()}
@@ -1615,11 +1634,11 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
           <svg width="13" height="13" fill="none" stroke="#9ca3af" viewBox="0 0 24 24" style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
             <circle cx="11" cy="11" r="8" strokeWidth="2"/><path strokeLinecap="round" strokeWidth="2" d="m21 21-4.35-4.35"/>
           </svg>
-          <input placeholder={filterProject !== 'ALL' || filterType !== 'ALL' ? 'Search in selection' : 'Search Plot'} value={searchPlot} onChange={e => setSearchPlot(e.target.value)}
+          <input placeholder={filterActive ? 'Search in selection' : 'Search Plot'} value={searchPlot} onChange={e => setSearchPlot(e.target.value)}
             style={{ height: 32, width: 140, paddingLeft: 28, paddingRight: 8, border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 11, color: '#111827', background: '#fff', outline: 'none' }}/>
           {searchTerm && <span style={{ fontSize: 11, fontWeight: 700, color: searchFound ? '#059669' : '#dc2626', whiteSpace: 'nowrap' }}>{searchFound ? `${searchFound} found` : 'No match'}</span>}
-          {(filterProject !== 'ALL' || filterType !== 'ALL' || searchTerm) && (
-            <button onClick={() => { setFilterProject('ALL'); setFilterType('ALL'); setSearchPlot(''); }} title="Clear project, type and search"
+          {(filterActive || searchTerm) && (
+            <button onClick={() => { setFilterProject('ALL'); setFilterType('ALL'); setFilterStatus('ALL'); setFilterSubStatus('ALL'); setSearchPlot(''); }} title="Clear project, type, status and search"
               style={{ height: 28, padding: '0 8px', border: '1px solid #e5e7eb', borderRadius: 6, background: '#f9fafb', color: '#111827', fontSize: 11, cursor: 'pointer', whiteSpace: 'nowrap' }}>Clear</button>
           )}
         </div>
@@ -2708,6 +2727,7 @@ export default function LayoutDesigner({ purchaseId, inventory: inventoryProp = 
                       <select value={filterSubStatus} onChange={e => setFilterSubStatus(e.target.value)}
                         style={{ width: '100%', height: 32, border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 11, color: '#111827', background: '#fff', padding: '0 8px', cursor: 'pointer', outline: 'none' }}>
                         <option value="ALL">All Sold</option>
+                        <option value="SOLD">Sold (not registered yet)</option>
                         <option value="REGISTERED">Registered</option>
                         <option value="ATTORNEY">Attorney</option>
                         <option value="FULL_FINAL">Full &amp; Final</option>

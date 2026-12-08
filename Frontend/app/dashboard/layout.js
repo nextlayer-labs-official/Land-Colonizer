@@ -23,16 +23,16 @@ function NavDropdown({ label, items, pathname, isVisible, isActive }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
-  const visibleItems = items.filter((item) => isVisible(item.perm));
-  if (visibleItems.length === 0) return null;
-
-  const groupActive = visibleItems.some((item) => isActive(item.href, item.exact));
-
   useEffect(() => {
     const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, []);
+
+  const visibleItems = items.filter((item) => isVisible(item.perm));
+  if (visibleItems.length === 0) return null;
+
+  const groupActive = visibleItems.some((item) => isActive(item.href, item.exact));
 
   return (
     <div className="relative shrink-0" ref={ref}>
@@ -80,7 +80,16 @@ export default function DashboardLayout({ children }) {
   const [companyName, setCompanyName] = useState('');
   const [companyLogo, setCompanyLogo] = useState(null);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const menuRef = useRef(null);
+
+  // Esc closes the mobile menu (links close it themselves when tapped)
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e) => { if (e.key === 'Escape') setMobileOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
 
   useEffect(() => {
     apiGet('/settings').then((s) => {
@@ -140,19 +149,26 @@ export default function DashboardLayout({ children }) {
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-white">
       <header className="flex items-center px-2 py-3 shrink-0 z-40 print:hidden" style={{ backgroundColor: '#1f2330' }}>
+        {/* Menu button: below 1280px the links move into a side panel */}
+        {!permLoading && (
+          <button type="button" onClick={() => setMobileOpen(true)} aria-label="Open menu" aria-expanded={mobileOpen}
+            className="xl:hidden flex items-center justify-center w-8 h-8 mr-1 rounded-md text-white/80 hover:text-white hover:bg-white/10 transition shrink-0">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+        )}
         <div className="flex items-center justify-center w-8 h-8 rounded shrink-0">
           {companyLogo
             ? <img src={companyLogo} alt={companyName} className="w-8 h-8 object-contain rounded"
                 onError={() => setCompanyLogo(null)} />
             : <WaffleIcon />}
         </div>
-        <div className="flex items-center gap-2 mx-2 min-w-0 shrink-0">
-          <span className="text-white font-semibold text-sm truncate max-w-56">{companyName}</span>
+        <div className="flex items-center gap-2 mx-2 min-w-0 flex-1 xl:flex-none xl:shrink-0">
+          <span className="text-white font-semibold text-sm truncate xl:max-w-56">{companyName}</span>
         </div>
-        <div className="w-px h-5 bg-white/20 mr-2 shrink-0" />
+        <div className="hidden xl:block w-px h-5 bg-white/20 mr-2 shrink-0" />
 
         {!permLoading && (
-          <nav className="flex items-center gap-0.5 flex-1 min-w-0">
+          <nav className="hidden xl:flex items-center gap-0.5 flex-1 min-w-0">
             {singleItems.filter((item) => isVisible(item.perm)).map((item) => {
               const active = isActive(item.href, item.exact);
               return (
@@ -199,6 +215,58 @@ export default function DashboardLayout({ children }) {
           </div>
         </div>
       </header>
+
+      {/* Side panel menu for tablets and phones */}
+      {mobileOpen && !permLoading && (
+        <div className="xl:hidden fixed inset-0 z-[90] print:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="absolute inset-0 bg-gray-900/50" onClick={() => setMobileOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] flex flex-col shadow-2xl" style={{ backgroundColor: '#1f2330' }}>
+            <div className="flex items-center gap-2 px-3 py-3 border-b border-white/10">
+              <div className="flex items-center justify-center w-8 h-8 rounded shrink-0">
+                {companyLogo ? <img src={companyLogo} alt={companyName} className="w-8 h-8 object-contain rounded" /> : <WaffleIcon />}
+              </div>
+              <span className="flex-1 min-w-0 text-white font-semibold text-sm truncate">{companyName}</span>
+              <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close menu"
+                className="flex items-center justify-center w-8 h-8 rounded-md text-white/70 hover:text-white hover:bg-white/10 transition shrink-0">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeWidth={2} d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-4">
+              {[
+                { title: null, items: singleItems },
+                { title: 'People', items: peopleItems },
+                { title: 'Admin', items: adminItems },
+              ].map((group) => {
+                const items = group.items.filter((item) => isVisible(item.perm));
+                if (items.length === 0) return null;
+                return (
+                  <div key={group.title || 'main'}>
+                    {group.title && <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-white/40">{group.title}</div>}
+                    {items.map((item) => {
+                      const active = isActive(item.href, item.exact);
+                      return (
+                        <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}
+                          className="block px-3 py-2.5 rounded-md text-sm transition-colors"
+                          style={active ? { backgroundColor: 'rgba(255,255,255,0.18)', color: '#fff', fontWeight: 500 } : { color: 'rgba(255,255,255,0.75)' }}>
+                          {item.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </nav>
+            <div className="flex items-center gap-3 px-3 py-3 border-t border-white/10">
+              <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0" style={{ backgroundColor: '#875A7B' }}>{initials}</div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm text-white truncate">{me?.name}</p>
+                <p className="text-xs text-white/50 truncate">{me?.email}</p>
+              </div>
+              <button type="button" onClick={handleLogout} className="text-xs font-semibold text-white/70 hover:text-white px-2 py-1 rounded hover:bg-white/10 transition">Logout</button>
+            </div>
+          </aside>
+        </div>
+      )}
 
       <main className="flex-1 overflow-y-auto bg-white">{children}</main>
     </div>

@@ -448,9 +448,9 @@ function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange, mode
           )
         )}
       </div>
-      <div className="p-6 space-y-6">
+      <div className="p-4 sm:p-6 space-y-6">
         {/* KPI strip */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           {[
             { l: 'Instalment Balance Amount', v: fmtINR(balanceAmt), c: 'text-amber-700',   bg: 'bg-amber-50',   bd: 'border-amber-100' },
             { l: 'Total Paid',     v: fmtINR(totalPaid),  c: 'text-emerald-700', bg: 'bg-emerald-50', bd: 'border-emerald-100' },
@@ -459,13 +459,13 @@ function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange, mode
           ].map(({ l, v, c, bg, bd }) => (
             <div key={l} className={`${bg} border ${bd} rounded-xl p-4`}>
               <p className="text-xs text-gray-900 uppercase tracking-wide mb-1.5">{l}</p>
-              <p className={`text-lg font-bold ${c}`}>{v}</p>
+              <p className={`text-lg font-bold whitespace-nowrap ${c}`}>{v}</p>
             </div>
           ))}
         </div>
         {/* Progress */}
         <div className="flex justify-end">
-          <div className="sm:w-52 bg-gray-50 border border-gray-100 rounded-xl px-5 py-3.5 flex flex-col justify-center">
+          <div className="w-full sm:w-52 bg-gray-50 border border-gray-100 rounded-xl px-5 py-3.5 flex flex-col justify-center">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs text-gray-900 uppercase tracking-wide">Progress</span>
               <span className="text-sm font-bold text-[#875A7B]">{paidCount}/{filledCount || 24}</span>
@@ -1328,7 +1328,7 @@ export default function PurchaseRecordPage() {
       {/* ── Top bar ── */}
       <div className="bg-white border-b border-gray-200 shadow-sm shrink-0">
         <div className="flex items-center gap-3 px-5 py-2.5 flex-wrap">
-          <nav className="flex items-center gap-1 text-sm flex-1 min-w-0">
+          <nav className="flex items-center gap-1 text-sm w-full sm:w-auto sm:flex-1 min-w-0">
             <Link href="/dashboard/purchases" className="text-[#875A7B] hover:text-[#6d4a63] font-medium transition shrink-0">Purchases</Link>
             <svg className="w-4 h-4 text-gray-900 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
             {form.purchase_code && (
@@ -1403,7 +1403,7 @@ export default function PurchaseRecordPage() {
         <div className="max-w-7xl mx-auto space-y-4">
 
           {/* ── Identity header ── */}
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm px-6 py-4 flex items-center gap-4">
+          <div className="bg-white rounded-xl border border-gray-200 shadow-sm px-4 sm:px-6 py-4 flex flex-wrap sm:flex-nowrap items-center gap-4">
             {/* Icon */}
             <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: '#875A7B' }}>
               <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1439,7 +1439,7 @@ export default function PurchaseRecordPage() {
               </div>
             </div>
             {/* Mobile pipeline */}
-            <div className="hidden sm:flex lg:hidden"><StatusPipeline current={stageIdx} /></div>
+            <div className="flex lg:hidden w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0"><StatusPipeline current={stageIdx} /></div>
           </div>
 
           {/* ── KPI stat cards ── */}
@@ -1636,7 +1636,7 @@ export default function PurchaseRecordPage() {
 
             {/* Additional Costs */}
             <Card title="Additional Costs">
-              <div className="grid grid-cols-2 gap-x-5 gap-y-4 items-start">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4 items-start">
                 {costField('Brokerage (₹)', 'brokerage')}
                 <FTextarea label="Brokerage Details" value={form.brokerage_details} onChange={set('brokerage_details')} placeholder="Notes" rows={4} readOnly={!editing} />
                 {costField('Extra Expenses (₹)', 'extra_expenses')}
@@ -1646,12 +1646,12 @@ export default function PurchaseRecordPage() {
                 {costField('Extra Income (₹)', 'extra_income')}
                 <FTextarea label="Extra Income Details" value={form.extra_income_details} onChange={set('extra_income_details')} placeholder="Notes" rows={4} readOnly={!editing} />
               </div>
-              <div className="mt-4 rounded-lg border border-amber-100 bg-amber-50/60 px-4 py-3 flex items-center justify-between">
+              <div className="mt-4 rounded-lg border border-amber-100 bg-amber-50/60 px-4 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                 <div>
                   <p className="text-[10px] font-bold text-gray-900 uppercase tracking-widest">Total Cost</p>
                   <p className="text-[11px] text-gray-900 mt-0.5">Adv + Inst + Brok + Exp + Reg − Income</p>
                 </div>
-                <p className="text-xl font-bold text-amber-700">{fmtINR(effectiveTotalCost)}</p>
+                <p className="text-xl font-bold text-amber-700 whitespace-nowrap">{fmtINR(effectiveTotalCost)}</p>
               </div>
             </Card>
 
@@ -1768,14 +1768,14 @@ export default function PurchaseRecordPage() {
                       <tr key={inv.id} onClick={() => router.push(`/dashboard/inventory/${inv.id}`)}
                         className="hover:bg-gray-50 cursor-pointer transition">
                         <td className="px-4 py-3">
-                          <span className="block font-mono text-xs font-bold text-[#875A7B] bg-[#875A7B]/10 px-1.5 py-0.5 rounded w-fit mb-1">
+                          <span className="block font-mono text-xs font-bold text-[#875A7B] bg-[#875A7B]/10 px-1.5 py-0.5 rounded w-fit mb-1 whitespace-nowrap">
                             {inv.inventory_code || `INV-${String(inv.id).padStart(4,'0')}`}
                           </span>
-                          <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${INV_TYPE[inv.type] || 'bg-gray-100 text-gray-900'}`}>
+                          <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap ${INV_TYPE[inv.type] || 'bg-gray-100 text-gray-900'}`}>
                             {UNIT_TYPE_LABEL[inv.type] || inv.type}
                           </span>
                         </td>
-                        <td className="px-4 py-3 font-semibold text-gray-900">{inv.plot_no || '—'}</td>
+                        <td className="px-4 py-3 font-semibold text-gray-900 whitespace-nowrap">{inv.plot_no || '—'}</td>
                         <td className="px-4 py-3 text-gray-900 text-xs">{inv.facing || '—'}</td>
                         <td className="px-4 py-3 text-gray-900 text-xs">{inv.sl_no || '—'}</td>
                         <td className="px-4 py-3 text-gray-900 text-xs max-w-[120px]">

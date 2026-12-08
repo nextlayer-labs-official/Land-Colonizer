@@ -196,11 +196,11 @@ export function StatusPipeline({ current }) {
         const done   = i < current;
         const active = i === current;
         return (
-          <div key={s} className="flex items-center">
+          <div key={s} className="flex items-center shrink-0">
             {i > 0 && (
-              <div className={`h-px w-6 ${done || active ? 'bg-[#875A7B]' : 'bg-gray-200'}`} />
+              <div className={`h-px w-4 sm:w-6 ${done || active ? 'bg-[#875A7B]' : 'bg-gray-200'}`} />
             )}
-            <div className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-all ${
+            <div className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border whitespace-nowrap transition-all ${
               active ? 'bg-[#875A7B] text-white border-[#875A7B] shadow-sm' :
               done   ? 'bg-[#875A7B]/10 text-[#875A7B] border-[#875A7B]/20' :
                        'bg-white text-gray-900 border-gray-200'

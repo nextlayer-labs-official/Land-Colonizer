@@ -31,7 +31,7 @@ function toItems(data) {
     meta: [p.plot_no && `Plot ${p.plot_no}`, p.sl_no && `SL ${p.sl_no}`, p.location && p.seller_details && p.seller_details.split('\n')[0]].filter(Boolean),
     right: [p.purchased_area ? `${Number(p.purchased_area).toLocaleString('en-IN')} ${p.purchased_area_details || ''}`.trim() : null].filter(Boolean),
   }));
-  return { sales, purchases, all: [...sales, ...purchases], showSales: data?.sales != null, showPurchases: data?.purchases != null };
+  return { sales, purchases, salesTotal: data?.sales_total ?? sales.length, purchasesTotal: data?.purchases_total ?? purchases.length };
 }
 
 // Ctrl+K (⌘K on Mac) search across sales and purchases. `canSales` / `canPurchases` only shape the
@@ -44,6 +44,7 @@ export default function GlobalSearch({ canSales, canPurchases }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [active, setActive] = useState(0);
+  const [tab, setTab] = useState(canSales ? 'sales' : 'purchases');
   const inputRef = useRef(null);
   const listRef = useRef(null);
   const reqId = useRef(0);
@@ -84,6 +85,12 @@ export default function GlobalSearch({ canSales, canPurchases }) {
         const d = await apiGet(`/search?q=${encodeURIComponent(term)}`);
         if (id !== reqId.current) return;
         setData(d); setError(''); setActive(0);
+        // Stay on the chosen pill if it has matches, otherwise jump to the first pill that does
+        setTab(cur => {
+          const n = { sales: d?.sales_total || 0, purchases: d?.purchases_total || 0 };
+          if (n[cur]) return cur;
+          return ['sales', 'purchases'].find(k => d?.[k] != null && n[k]) || cur;
+        });
       } catch (e) {
         if (id !== reqId.current) return;
         setError(e.message || 'Search failed'); setData(null);
@@ -94,7 +101,20 @@ export default function GlobalSearch({ canSales, canPurchases }) {
     return () => clearTimeout(t);
   }, [q, open]);
 
-  const { sales, purchases, all, showSales, showPurchases } = toItems(data);
+  const { sales, purchases, salesTotal, purchasesTotal } = toItems(data);
+  // One pill per module the user may view; the pills work as tabs over the results
+  const tabs = [
+    canSales     && { key: 'sales',     label: 'Sales',     items: sales,     total: salesTotal },
+    canPurchases && { key: 'purchases', label: 'Purchases', items: purchases, total: purchasesTotal },
+  ].filter(Boolean);
+  const current = tabs.find(t => t.key === tab) || tabs[0];
+  const all = current?.items || [];
+  const switchTab = (key) => { setTab(key); setActive(0); inputRef.current?.focus(); };
+  const nextTab = (dir) => {
+    if (tabs.length < 2) return;
+    const i = tabs.findIndex(t => t.key === current.key);
+    switchTab(tabs[(i + dir + tabs.length) % tabs.length].key);
+  };
 
   const go = (item) => {
     if (!item) return;
@@ -107,6 +127,7 @@ export default function GlobalSearch({ canSales, canPurchases }) {
     else if (e.key === 'ArrowDown') { e.preventDefault(); setActive(a => (all.length ? (a + 1) % all.length : 0)); }
     else if (e.key === 'ArrowUp')   { e.preventDefault(); setActive(a => (all.length ? (a - 1 + all.length) % all.length : 0)); }
     else if (e.key === 'Enter')     { e.preventDefault(); go(all[active]); }
+    else if (e.key === 'Tab' && tabs.length > 1) { e.preventDefault(); nextTab(e.shiftKey ? -1 : 1); }
   };
 
   // Keep the highlighted row in view while moving with the arrow keys
@@ -140,12 +161,29 @@ export default function GlobalSearch({ canSales, canPurchases }) {
     </button>
   );
 
-  const renderSection = (title, items, offset) => (
-    <div key={title}>
-      <div className="px-4 pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-gray-900">{title}</div>
-      {items.length === 0
-        ? <div className="px-4 pb-2 text-xs text-gray-900">No matching {title.toLowerCase()}</div>
-        : items.map((it, i) => renderRow(it, offset + i))}
+  const searched = term.length >= 2 && data && !error;
+  const pills = (
+    <div className="flex items-center gap-2 px-4 py-2.5 border-b border-gray-100" role="tablist" aria-label="Search in">
+      {tabs.map(t => {
+        const on = t.key === current?.key;
+        const hits = searched && t.total > 0;
+        return (
+          <button key={t.key} type="button" role="tab" aria-selected={on} onClick={() => switchTab(t.key)}
+            className={`flex items-center gap-1.5 h-7 pl-3 ${searched ? 'pr-1' : 'pr-3'} rounded-full text-xs font-semibold transition ${
+              on ? 'bg-[#875A7B] text-white shadow-sm'
+                 : hits ? 'bg-[#875A7B]/10 text-[#875A7B] ring-1 ring-[#875A7B]/30 hover:bg-[#875A7B]/15'
+                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+            {t.label}
+            {searched && (
+              <span className={`min-w-[1.25rem] h-5 px-1.5 rounded-full text-[11px] leading-5 text-center tabular-nums ${
+                on ? 'bg-white/25 text-white' : hits ? 'bg-[#875A7B] text-white' : 'bg-white text-gray-500'}`}>
+                {t.total.toLocaleString('en-IN')}
+              </span>
+            )}
+          </button>
+        );
+      })}
+      {tabs.length > 1 && <span className="ml-auto text-[11px] text-gray-500"><kbd className="font-semibold text-gray-700">Tab</kbd> switch</span>}
     </div>
   );
 
@@ -173,7 +211,9 @@ export default function GlobalSearch({ canSales, canPurchases }) {
               <kbd className="text-[10px] font-semibold px-1.5 py-0.5 rounded border border-gray-200 text-gray-900 shrink-0">Esc</kbd>
             </div>
 
-            <div ref={listRef} className="max-h-[60vh] overflow-y-auto">
+            {pills}
+
+            <div ref={listRef} className="max-h-[55vh] overflow-y-auto">
               {term.length < 2 ? (
                 <div className="px-4 py-8 text-center text-sm text-gray-900">
                   Type at least 2 characters to search {what}.
@@ -184,12 +224,9 @@ export default function GlobalSearch({ canSales, canPurchases }) {
               ) : !data ? (
                 <div className="px-4 py-8 text-center text-sm text-gray-900">Searching…</div>
               ) : all.length === 0 ? (
-                <div className="px-4 py-8 text-center text-sm text-gray-900">No {what} match “{term}”.</div>
+                <div className="px-4 py-8 text-center text-sm text-gray-900">No {current?.label.toLowerCase()} match “{term}”.</div>
               ) : (
-                <div className="pb-2">
-                  {showSales && renderSection('Sales', sales, 0)}
-                  {showPurchases && renderSection('Purchases', purchases, sales.length)}
-                </div>
+                <div className="py-1">{all.map((it, i) => renderRow(it, i))}</div>
               )}
             </div>
 
@@ -197,7 +234,9 @@ export default function GlobalSearch({ canSales, canPurchases }) {
               <span><kbd className="font-semibold text-gray-900">↑ ↓</kbd> move</span>
               <span><kbd className="font-semibold text-gray-900">Enter</kbd> open</span>
               <span><kbd className="font-semibold text-gray-900">Esc</kbd> close</span>
-              <span className="ml-auto">Shows up to 8 of each</span>
+              {searched && current && current.total > all.length && (
+                <span className="ml-auto">Showing {all.length} of {current.total.toLocaleString('en-IN')} — type more to narrow down</span>
+              )}
             </div>
           </div>
         </div>
