@@ -8,6 +8,7 @@ import usePermissions from '@/lib/usePermissions';
 import { apiPost } from '@/lib/api';
 import { EMPTY, computed, StatusPipeline } from '../_components/shared';
 import PurchaseFormBody from '../_components/PurchaseFormBody';
+import { splitError, splitPayload, ADVANCE_COLS } from '../../_components/PaymentModes';
 
 export default function NewPurchasePage() {
   useAuth();
@@ -28,9 +29,12 @@ export default function NewPurchasePage() {
   const c = computed(form);
 
   const handleSave = async (andNew = false) => {
+    const advErr = splitError(form._advSplit, form.advance_paid);
+    if (advErr) { setError(`Advance Paid: ${advErr}`); return; }
     setSaving(true); setError('');
     try {
-      const created = await apiPost('/purchases', form);
+      const { _advSplit, ...rest } = form;
+      const created = await apiPost('/purchases', { ...rest, ...splitPayload(_advSplit, form.advance_paid, ADVANCE_COLS) });
       if (andNew) {
         setForm(EMPTY);        // reset for another entry
         setError('');

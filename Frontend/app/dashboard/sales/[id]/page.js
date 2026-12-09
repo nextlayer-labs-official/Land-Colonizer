@@ -14,7 +14,12 @@ import {
 import SaleFormBody from '../_components/SaleFormBody';
 import { ChargeField } from '../../_components/ChargeLedger';
 import DocumentsPanel from '../../_components/DocumentsPanel';
-import { ModeSummary, ModeTotals, ModeSplitEditor } from '../../_components/PaymentModes';
+import {
+  ModeSummary, ModeTotals, SplitPicker, SplitText, splitString, instSplitTotals,
+  emptySplit, splitFromRow, splitFromModes, splitValues, splitPayload, splitError, hasSplit,
+  LINE_COLS, ADVANCE_COLS,
+} from '../../_components/PaymentModes';
+import { PartialModal, HistoryCanvas } from '../../_components/PartialPayments';
 
 // ── Project Picker ────────────────────────────────────────────────────────────
 function ProjectPicker({ current, onPick, onClose }) {
@@ -236,7 +241,7 @@ function PayBar({ received, total }) {
 }
 
 // ── Single installment card ───────────────────────────────────────────────────
-function InstCard({ n, label, form, editing, setF, partialData, onAddPartial, onViewHistory, onViewDetail, modeValue }) {
+function InstCard({ n, label, form, editing, setF, partialData, onAddPartial, onViewHistory, onViewDetail, modeValue, paidSplit, onPaidSplit, splitRequired, showSplitError }) {
   const amt = form[`inst_${n}_amount`];
   const dt  = form[`inst_${n}_date`];
   const pd  = form[`inst_${n}_paid`];
@@ -265,8 +270,14 @@ function InstCard({ n, label, form, editing, setF, partialData, onAddPartial, on
         <input type="date" value={dt} onChange={e => setF(`inst_${n}_date`, e.target.value)}
           className="w-full text-[11px] border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20" />
         <input type="text" value={pay} onChange={e => setF(`inst_${n}_payment_details`, e.target.value)}
-          placeholder="Payment mode / details"
+          placeholder="Payment details / notes"
           className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20 placeholder:text-gray-300" />
+        {pd && !hasPartials && Number(amt) > 0 && onPaidSplit && (
+          <div>
+            <p className="text-[9px] font-semibold text-gray-900 uppercase tracking-wide mb-1">Received in{splitRequired ? ' *' : ''}</p>
+            <SplitPicker split={paidSplit} onChange={onPaidSplit} amount={amt} showError={showSplitError} required={splitRequired} compact />
+          </div>
+        )}
       </div>
     );
   }
@@ -303,7 +314,7 @@ function InstCard({ n, label, form, editing, setF, partialData, onAddPartial, on
       </p>
       {dt && <p className={`text-[10px] mt-0.5 ${pd ? 'text-emerald-500' : 'text-gray-900'}`}>{fmtDate(dt)}</p>}
       {pay && !hasPartials && <p className="text-[10px] mt-0.5 text-gray-900 truncate" title={pay}>{pay}</p>}
-      <ModeSummary value={modeValue} />
+      <ModeSummary totals={instSplitTotals(partialData?.list, modeValue)} />
 
       {/* Balance row */}
       {hasPartials && !pd && (
@@ -419,6 +430,7 @@ function InstDetailModal({ n, label, form, partialData, onClose, saleId, canEdit
                     <div key={p.id || idx} className="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2">
                       <div>
                         <p className="text-xs font-semibold text-gray-800">₹{Number(p.amount).toLocaleString('en-IN')}</p>
+                        <SplitText row={p} cols={LINE_COLS} className="text-[10px] font-semibold text-[#714B67]" />
                         {p.payment_mode && <p className="text-[10px] text-gray-900">{p.payment_mode}</p>}
                         {p.details && <p className="text-[10px] text-gray-900">{p.details}</p>}
                       </div>
@@ -430,11 +442,18 @@ function InstDetailModal({ n, label, form, partialData, onClose, saleId, canEdit
             </>
           )}
 
-          {/* Bank / Cash / Adjustment split */}
-          {amt && (
-            <ModeSplitEditor endpoint={`/sales/${saleId}/installments/modes`} n={n} instAmount={amt}
-              value={modeValue} canEdit={canEdit} onSaved={onModesSaved} />
-          )}
+          {/* Bank / Cash / Adjustment of the money received (view only) */}
+          {(pd || hasPartials) && Number(amt) > 0 && (() => {
+            const t = instSplitTotals(list, modeValue);
+            const got = pd ? Number(amt) : Number(partialTotal);
+            const unclassified = Math.max(0, Math.round((got - t.BANK - t.CASH - t.ADJUSTMENT) * 100) / 100);
+            return (
+              <div className="border-t border-gray-100 pt-3">
+                <p className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide mb-2">Received via</p>
+                <ModeTotals totals={t} compact unclassified={unclassified} />
+              </div>
+            );
+          })()}
 
           {/* Fully paid — no partials */}
           {pd && !hasPartials && (
@@ -447,184 +466,6 @@ function InstDetailModal({ n, label, form, partialData, onClose, saleId, canEdit
 
         <div className="px-5 pb-4">
           <button onClick={onClose} className="w-full h-9 text-sm border border-gray-200 rounded-xl text-gray-900 hover:bg-gray-50 font-medium">Close</button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ── Partial Payment Modal ─────────────────────────────────────────────────────
-function PartialModal({ n, label, instAmount, onClose, onSave, saving }) {
-  const [amount,  setAmount]  = useState('');
-  const [date,    setDate]    = useState(new Date().toISOString().slice(0, 10));
-  const [mode,    setMode]    = useState('');
-  const [details, setDetails] = useState('');
-
-  const submit = (e) => {
-    e.preventDefault();
-    if (!amount || !date) return;
-    onSave({ amount, date, payment_mode: mode, details });
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-5" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h3 className="text-sm font-bold text-gray-800">Add Partial Payment</h3>
-            <p className="text-[10px] text-gray-900">{label} installment · ₹{Number(instAmount || 0).toLocaleString('en-IN')} total</p>
-          </div>
-          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-900">✕</button>
-        </div>
-        <form onSubmit={submit} className="space-y-3">
-          <div>
-            <label className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide">Amount ₹ *</label>
-            <input type="number" min="1" max={instAmount || undefined} value={amount} onChange={e => setAmount(e.target.value)} required
-              className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20" placeholder="Enter amount" />
-          </div>
-          <div>
-            <label className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide">Date *</label>
-            <input type="date" value={date} onChange={e => setDate(e.target.value)} required
-              className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20" />
-          </div>
-          <div>
-            <label className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide">Payment Mode</label>
-            <input type="text" value={mode} onChange={e => setMode(e.target.value)}
-              className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20" placeholder="Cash / UPI / Cheque…" />
-          </div>
-          <div>
-            <label className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide">Details / Notes</label>
-            <input type="text" value={details} onChange={e => setDetails(e.target.value)}
-              className="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20" placeholder="Optional notes" />
-          </div>
-          <div className="flex gap-2 pt-1">
-            <button type="button" onClick={onClose} className="flex-1 h-9 text-xs border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">Cancel</button>
-            <button type="submit" disabled={saving} className="flex-1 h-9 text-xs rounded-lg text-white font-semibold" style={{ backgroundColor: '#875A7B' }}>
-              {saving ? 'Saving…' : 'Save Payment'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-}
-
-// ── History Off-canvas ────────────────────────────────────────────────────────
-function HistoryCanvas({ n, label, instAmount, partialData, onClose, onDelete, onUpdate, deleting, canEdit }) {
-  const { list = [], total = 0, balance = 0 } = partialData || {};
-  const [editId,   setEditId]   = useState(null);
-  const [editForm, setEditForm] = useState({});
-  const [saving,   setSaving]   = useState(false);
-
-  const startEdit = (p) => {
-    setEditId(p.id);
-    setEditForm({
-      amount:       String(p.amount),
-      date:         p.date ? p.date.split('T')[0] : '',
-      payment_mode: p.payment_mode || '',
-      details:      p.details || '',
-    });
-  };
-
-  const handleSave = async () => {
-    if (!editForm.amount || !editForm.date) return;
-    setSaving(true);
-    try {
-      await onUpdate(editId, editForm);
-      setEditId(null);
-    } finally { setSaving(false); }
-  };
-
-  const inCls = 'w-full border border-gray-200 rounded px-2 py-1 text-xs text-gray-800 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/30';
-
-  return (
-    <div className="fixed inset-0 z-50 flex justify-end" onClick={onClose}>
-      <div className="bg-white w-full max-w-sm h-full shadow-2xl flex flex-col" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <div>
-            <h3 className="text-sm font-bold text-gray-800">Payment History</h3>
-            <p className="text-[10px] text-gray-900">{label} · ₹{Number(instAmount || 0).toLocaleString('en-IN')} total</p>
-          </div>
-          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-900">✕</button>
-        </div>
-
-        {/* Summary strip */}
-        <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-gray-50 border-b border-gray-100">
-          {[
-            { l: 'Total',  v: `₹${Number(instAmount || 0).toLocaleString('en-IN')}`, c: 'text-gray-900' },
-            { l: 'Paid',   v: `₹${Number(total).toLocaleString('en-IN')}`,           c: 'text-emerald-600' },
-            { l: 'Balance',v: `₹${Number(balance).toLocaleString('en-IN')}`,         c: balance > 0 ? 'text-red-500' : 'text-emerald-600' },
-          ].map(({ l, v, c }) => (
-            <div key={l} className="text-center">
-              <p className="text-[9px] text-gray-900 uppercase tracking-wide">{l}</p>
-              <p className={`text-xs font-bold ${c}`}>{v}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
-          {list.length === 0 ? (
-            <p className="text-center text-sm text-gray-900 mt-10">No partial payments yet</p>
-          ) : list.map((p, i) => (
-            <div key={p.id} className="bg-gray-50 rounded-xl border border-gray-100 overflow-hidden">
-              {editId === p.id ? (
-                <div className="p-3 space-y-2">
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <p className="text-[9px] text-gray-900 mb-1">Amount (₹)</p>
-                      <input type="number" value={editForm.amount} onChange={e => setEditForm(f => ({ ...f, amount: e.target.value }))} className={inCls} />
-                    </div>
-                    <div>
-                      <p className="text-[9px] text-gray-900 mb-1">Date</p>
-                      <input type="date" value={editForm.date} onChange={e => setEditForm(f => ({ ...f, date: e.target.value }))} className={inCls} />
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-[9px] text-gray-900 mb-1">Payment Mode</p>
-                    <select value={editForm.payment_mode} onChange={e => setEditForm(f => ({ ...f, payment_mode: e.target.value }))} className={inCls}>
-                      <option value="">Select mode</option>
-                      {['Cash','Cheque','Online','NEFT','RTGS','UPI','Bank Transfer','Other'].map(m => <option key={m} value={m}>{m}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <p className="text-[9px] text-gray-900 mb-1">Details</p>
-                    <input type="text" value={editForm.details} onChange={e => setEditForm(f => ({ ...f, details: e.target.value }))} placeholder="Ref, note…" className={inCls} />
-                  </div>
-                  <div className="flex gap-2 pt-1">
-                    <button onClick={handleSave} disabled={saving}
-                      className="flex-1 h-7 text-xs rounded-lg text-white font-semibold transition" style={{ backgroundColor: '#875A7B' }}>
-                      {saving ? 'Saving…' : 'Save'}
-                    </button>
-                    <button onClick={() => setEditId(null)}
-                      className="flex-1 h-7 text-xs rounded-lg border border-gray-200 text-gray-900 hover:bg-gray-100 transition">
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-start gap-3 p-3">
-                  <div className="w-6 h-6 rounded-full bg-[#875A7B]/10 flex items-center justify-center text-[10px] font-bold text-[#875A7B] shrink-0">{i + 1}</div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-gray-800">₹{Number(p.amount).toLocaleString('en-IN')}</p>
-                    <p className="text-[10px] text-gray-900">{fmtDate(p.date)}{p.payment_mode ? ` · ${p.payment_mode}` : ''}</p>
-                    {p.details && <p className="text-[10px] text-gray-900 mt-0.5 truncate">{p.details}</p>}
-                  </div>
-                  {canEdit && (
-                    <div className="flex flex-col gap-1 shrink-0">
-                      <button onClick={() => startEdit(p)}
-                        className="text-[10px] text-[#875A7B] hover:text-[#6d4a63] px-1.5 py-0.5 rounded hover:bg-[#875A7B]/10 transition">
-                        Edit
-                      </button>
-                      <button onClick={() => onDelete(p.id)} disabled={deleting === p.id}
-                        className="text-[10px] text-red-400 hover:text-red-600 px-1.5 py-0.5 rounded hover:bg-red-50 transition">
-                        {deleting === p.id ? '…' : 'Del'}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
         </div>
       </div>
     </div>
@@ -648,6 +489,9 @@ function InstallmentPanel({ saleId, canEdit, onTotalPaidChange, partialsRef, mod
   const [historyCanvas, setHistoryCanvas] = useState(null); // { n }
   const [detailModal,   setDetailModal]   = useState(null); // { n }
   const [deleting,      setDeleting]      = useState(null); // partial id
+  const [orig,          setOrig]          = useState(emptyInst()); // as saved, to know which instalments are newly ticked Paid
+  const [paidSplits,    setPaidSplits]    = useState({});          // { n: split } for instalments ticked Paid
+  const [splitTried,    setSplitTried]    = useState(false);
 
   useEffect(() => { if (partialsRef) partialsRef.current = partials; }, [partials, partialsRef]);
 
@@ -655,7 +499,7 @@ function InstallmentPanel({ saleId, canEdit, onTotalPaidChange, partialsRef, mod
     setLoading(true);
     try {
       const d = await apiGet(`/sales/${saleId}/installments`);
-      setForm(instFromApi(d.installment));
+      setForm(instFromApi(d.installment)); setOrig(instFromApi(d.installment));
       setTotalPaid(d.total_paid || 0);
       setNetAmt(d.net_amount || 0);
       setCustomer(d.customer || null);
@@ -679,16 +523,38 @@ function InstallmentPanel({ saleId, canEdit, onTotalPaidChange, partialsRef, mod
         return;
       }
     }
+    // Bank / Cash / Adjustment for instalments ticked Paid (those with part payments carry their own split)
+    const paid_splits = {};
+    for (let n = 1; n <= 24; n++) {
+      const a = Number(form[`inst_${n}_amount`] || 0);
+      if (!form[`inst_${n}_paid`] || partials[n]?.list?.length || a <= 0) continue;
+      const sp = paidSplits[n];
+      if (hasSplit(sp)) {
+        const err = splitError(sp, a);
+        if (err) { setSplitTried(true); setSaveError(`${ORDINALS[n - 1]} instalment: ${err}`); return; }
+        paid_splits[n] = splitValues(sp, a);
+      } else if (!orig[`inst_${n}_paid`]) {
+        setSplitTried(true); setSaveError(`Tick Bank, Cash or Adjustment for the ${ORDINALS[n - 1]} instalment`); return;
+      }
+    }
     setSaving(true); setSaved(false);
     try {
-      const d = await apiPut(`/sales/${saleId}/installments`, form);
-      setForm(instFromApi(d.installment));
+      const d = await apiPut(`/sales/${saleId}/installments`, { ...form, paid_splits });
+      setForm(instFromApi(d.installment)); setOrig(instFromApi(d.installment));
       setTotalPaid(d.total_paid || 0);
       setNetAmt(d.net_amount || 0);
       onTotalPaidChange?.(d.total_paid || 0);
       setEditing(false); setSaved(true);
-    } catch { /* ignore */ }
+      onModesChange?.();
+    } catch (e) { setSaveError(e.message || 'Could not save'); }
     finally { setSaving(false); }
+  };
+
+  const startEdit = () => {
+    const sp = {};
+    for (let n = 1; n <= 24; n++) sp[n] = splitFromModes(modes?.byN?.[n]);
+    setPaidSplits(sp); setSplitTried(false);
+    setEditing(true); setSaved(false); setSaveError('');
   };
 
   const handleAddPartial = async (data) => {
@@ -699,9 +565,8 @@ function InstallmentPanel({ saleId, canEdit, onTotalPaidChange, partialsRef, mod
       setPartials(prev => ({ ...prev, [n]: { list: d.partials, total: d.total, balance: d.balance } }));
       if (d.paid) setForm(prev => ({ ...prev, [`inst_${n}_paid`]: true }));
       setPartialModal(null);
-      load();
-    } catch { /* ignore */ }
-    finally { setPartialSaving(false); }
+      load(); onModesChange?.();
+    } finally { setPartialSaving(false); }
   };
 
   const handleDeletePartial = async (partialId) => {
@@ -711,18 +576,18 @@ function InstallmentPanel({ saleId, canEdit, onTotalPaidChange, partialsRef, mod
       const d = await apiDelete(`/sales/${saleId}/installments/${n}/partial/${partialId}`);
       setPartials(prev => ({ ...prev, [n]: { list: d.partials, total: d.total, balance: d.balance } }));
       if (!d.paid) setForm(prev => ({ ...prev, [`inst_${n}_paid`]: false }));
-      load();
+      load(); onModesChange?.();
     } catch { /* ignore */ }
     finally { setDeleting(null); }
   };
 
   const handleUpdatePartial = async (partialId, data) => {
     const n = historyCanvas.n;
-    try {
+    {
       const d = await apiPatch(`/sales/${saleId}/installments/${n}/partial/${partialId}`, data);
       setPartials(prev => ({ ...prev, [n]: { list: d.partials, total: d.total, balance: d.balance } }));
-      load();
-    } catch { /* ignore */ }
+      load(); onModesChange?.();
+    }
   };
 
   const remaining  = netAmt - totalPaid;
@@ -793,7 +658,7 @@ function InstallmentPanel({ saleId, canEdit, onTotalPaidChange, partialsRef, mod
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/></svg>Saved
                   </span>
                 )}
-                <button onClick={() => { setEditing(true); setSaved(false); setSaveError(''); }}
+                <button onClick={startEdit}
                   className="h-8 px-3 text-xs border border-[#875A7B] rounded-lg text-[#875A7B] hover:bg-[#875A7B]/5 font-medium flex items-center gap-1.5 transition">
                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                   Edit
@@ -830,6 +695,10 @@ function InstallmentPanel({ saleId, canEdit, onTotalPaidChange, partialsRef, mod
             onViewHistory={(n) => setHistoryCanvas({ n })}
             onViewDetail={editing ? null : (n) => setDetailModal({ n })}
             modeValue={modes?.byN?.[i + 1]}
+            paidSplit={paidSplits[i + 1]}
+            onPaidSplit={(sp) => setPaidSplits(p => ({ ...p, [i + 1]: sp }))}
+            splitRequired={!orig[`inst_${i + 1}_paid`]}
+            showSplitError={splitTried}
           />
         ))}
       </div>
@@ -870,7 +739,7 @@ function InstallmentPanel({ saleId, canEdit, onTotalPaidChange, partialsRef, mod
           partialData={partials[detailModal.n]}
           onClose={() => setDetailModal(null)}
           saleId={saleId} canEdit={canEdit}
-          modeValue={modes?.byN?.[detailModal.n]} onModesSaved={onModesChange}
+          modeValue={modes?.byN?.[detailModal.n]}
         />
       )}
 
@@ -980,6 +849,7 @@ function SaleDetailView({ form, linkedProject, ledger }) {
         {form.booking_details && <Cell label="Booking Details" value={v(form.booking_details)} />}
         <Cell label="Advance Payment" value={money(form.advance_payment)} money />
         {form.advance_payment_details && <Cell label="Advance Details" value={v(form.advance_payment_details)} />}
+        {splitString(form, ADVANCE_COLS) && <Cell label="Advance Received In" value={splitString(form, ADVANCE_COLS)} />}
         <Cell label="Balance Amount"  value={money(effectiveBalance)} money accent />
         {form.balance_amount_details && <Cell label="Balance Details" value={v(form.balance_amount_details)} />}
         {form.payment_due_date && <Cell label="Payment Due Date" value={dt(form.payment_due_date)} />}
@@ -1273,7 +1143,7 @@ const BOOKING_STATUS_CLS = {
 };
 
 // ── BookingPanel ──────────────────────────────────────────────────────────────
-function BookingPanel({ saleId, canEdit, onConfirmed, saleAdvance, saleAdvanceDate, saleAdvanceDetails }) {
+function BookingPanel({ saleId, canEdit, onConfirmed, saleAdvance, saleAdvanceDate, saleAdvanceDetails, saleAdvanceRow }) {
   const [bookings, setBookings] = useState([]);
   const [loading,  setLoading]  = useState(true);
   const [showAdd,  setShowAdd]  = useState(false);
@@ -1281,9 +1151,10 @@ function BookingPanel({ saleId, canEdit, onConfirmed, saleAdvance, saleAdvanceDa
   const [deleting,   setDeleting]   = useState(null);
   const [error,    setError]    = useState('');
 
-  const emptyForm = { _customer: null, customer_id: '', booking_amount: '', booking_date: '', notes: '' };
+  const emptyForm = { _customer: null, customer_id: '', booking_amount: '', booking_date: '', notes: '', _split: emptySplit() };
   const [addForm, setAddForm] = useState(emptyForm);
   const [saving,  setSaving]  = useState(false);
+  const [addTried, setAddTried] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -1297,6 +1168,8 @@ function BookingPanel({ saleId, canEdit, onConfirmed, saleAdvance, saleAdvanceDa
   const handleAddSave = async () => {
     if (!addForm.customer_id) { setError('Please select a customer before adding a booking.'); return; }
     if (!addForm.booking_date) { setError('Booking received date is required.'); return; }
+    const splitErr = splitError(addForm._split, addForm.booking_amount);
+    if (splitErr) { setAddTried(true); setError(`Booking amount: ${splitErr}`); return; }
     setSaving(true); setError('');
     try {
       await apiPost(`/sales/${saleId}/bookings`, {
@@ -1304,8 +1177,9 @@ function BookingPanel({ saleId, canEdit, onConfirmed, saleAdvance, saleAdvanceDa
         booking_amount: addForm.booking_amount || null,
         booking_date:   addForm.booking_date || null,
         notes:          addForm.notes || null,
+        ...splitPayload(addForm._split, addForm.booking_amount, LINE_COLS),
       });
-      setAddForm(emptyForm); setShowAdd(false);
+      setAddForm(emptyForm); setShowAdd(false); setAddTried(false);
       await load();
     } catch (e) { setError(e.message); }
     finally { setSaving(false); }
@@ -1318,7 +1192,8 @@ function BookingPanel({ saleId, canEdit, onConfirmed, saleAdvance, saleAdvanceDa
     finally { setDeleting(null); }
   };
 
-  const handleConfirm = async (id, advance_payment, booking_in_received, advance_payment_date, advance_payment_details) => {
+  // Returns true when the sale was confirmed (the panel closes), false to keep it open
+  const handleConfirm = async (id, advance_payment, booking_in_received, advance_payment_date, advance_payment_details, advSplit) => {
     setConfirming(id); setError('');
     try {
       await apiPost(`/sales/${saleId}/bookings/${id}/confirm`, {
@@ -1326,10 +1201,12 @@ function BookingPanel({ saleId, canEdit, onConfirmed, saleAdvance, saleAdvanceDa
         booking_in_received,
         advance_payment_date:    advance_payment_date    || null,
         advance_payment_details: advance_payment_details || null,
+        ...splitPayload(advSplit, advance_payment, ADVANCE_COLS),
       });
       onConfirmed?.();
       await load();
-    } catch (e) { setError(e.message); }
+      return true;
+    } catch (e) { setError(e.message); return false; }
     finally { setConfirming(null); }
   };
 
@@ -1400,6 +1277,12 @@ function BookingPanel({ saleId, canEdit, onConfirmed, saleAdvance, saleAdvanceDa
               )}
             </div>
           </div>
+          {Number(addForm.booking_amount) > 0 && (
+            <div className="max-w-xl">
+              <p className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide mb-1">Booking amount received in *</p>
+              <SplitPicker split={addForm._split} onChange={sp => setAddForm(p => ({ ...p, _split: sp }))} amount={addForm.booking_amount} showError={addTried} />
+            </div>
+          )}
           <textarea
             value={addForm.notes}
             onChange={e => setAddForm(p => ({ ...p, notes: e.target.value }))}
@@ -1412,7 +1295,7 @@ function BookingPanel({ saleId, canEdit, onConfirmed, saleAdvance, saleAdvanceDa
               className="h-7 px-4 text-xs font-semibold rounded-lg text-white" style={{ backgroundColor: '#875A7B' }}>
               {saving ? 'Saving…' : 'Save'}
             </button>
-            <button onClick={() => { setShowAdd(false); setAddForm(emptyForm); }}
+            <button onClick={() => { setShowAdd(false); setAddForm(emptyForm); setAddTried(false); setError(''); }}
               className="h-7 px-3 text-xs border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">
               Cancel
             </button>
@@ -1434,11 +1317,11 @@ function BookingPanel({ saleId, canEdit, onConfirmed, saleAdvance, saleAdvanceDa
           {bookings.map((b, idx) => (
             <BookingRow key={b.id} booking={b} idx={idx}
               canEdit={canEdit} isConfirmed={isConfirmed}
-              onConfirm={(advance, bookingInReceived, advDate, advNote) => handleConfirm(b.id, advance, bookingInReceived, advDate, advNote)} confirming={confirming === b.id}
+              onConfirm={(advance, bookingInReceived, advDate, advNote, advSplit) => handleConfirm(b.id, advance, bookingInReceived, advDate, advNote, advSplit)} confirming={confirming === b.id}
               onDelete={() => handleDelete(b.id)}    deleting={deleting === b.id}
               saleId={saleId} onSaved={load} onSaleReload={onConfirmed}
               excludeCustomerIds={bookedCustomerIds.filter(id => id !== b.customer_id)}
-              saleAdvance={saleAdvance} saleAdvanceDate={saleAdvanceDate} saleAdvanceDetails={saleAdvanceDetails}
+              saleAdvance={saleAdvance} saleAdvanceDate={saleAdvanceDate} saleAdvanceDetails={saleAdvanceDetails} saleAdvanceRow={saleAdvanceRow}
             />
           ))}
         </div>
@@ -1447,19 +1330,23 @@ function BookingPanel({ saleId, canEdit, onConfirmed, saleAdvance, saleAdvanceDa
   );
 }
 
-function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirming, onDelete, deleting, saleId, onSaved, onSaleReload, excludeCustomerIds, saleAdvance, saleAdvanceDate, saleAdvanceDetails }) {
+function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirming, onDelete, deleting, saleId, onSaved, onSaleReload, excludeCustomerIds, saleAdvance, saleAdvanceDate, saleAdvanceDetails, saleAdvanceRow }) {
   const [editing,           setEditing]           = useState(false);
   const [confirming2,       setConfirming2]        = useState(false);
   const [advance,           setAdvance]            = useState('');
   const [advanceDate,       setAdvanceDate]        = useState('');
   const [advanceNote,       setAdvanceNote]        = useState('');
   const [bookingInReceived, setBookingInReceived]  = useState(true);
+  const [confirmSplit,      setConfirmSplit]       = useState(emptySplit()); // advance entered when confirming
+  const [confirmTried,      setConfirmTried]       = useState(false);
+  const [rowError,          setRowError]           = useState('');
   const [form, setForm] = useState({
     _customer:      b.customer || null,
     customer_id:    b.customer_id || '',
     booking_amount: b.booking_amount != null ? String(b.booking_amount) : '',
     booking_date:   b.booking_date ? b.booking_date.substring(0, 10) : '',
     notes:          b.notes || '',
+    _split:         splitFromRow(b, LINE_COLS),
   });
   const [refund,        setRefund]        = useState(b.refund_amount != null ? String(b.refund_amount) : '');
   const [refundNote,    setRefundNote]    = useState(b.notes || '');
@@ -1469,6 +1356,7 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
   const [amtEditing,    setAmtEditing]    = useState(false);
   const [amtVal,        setAmtVal]        = useState(b.booking_amount != null ? String(b.booking_amount) : '');
   const [amtSaving,     setAmtSaving]     = useState(false);
+  const [amtSplit,      setAmtSplit]      = useState(emptySplit());
   const [noteEditing,   setNoteEditing]   = useState(false);
   const [noteVal,       setNoteVal]       = useState(b.notes || '');
   const [noteSaving,    setNoteSaving]    = useState(false);
@@ -1477,6 +1365,7 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
   const [advDate,         setAdvDate]         = useState('');
   const [advNote,         setAdvNote]         = useState('');
   const [advSaving,       setAdvSaving]       = useState(false);
+  const [advSplit,        setAdvSplit]        = useState(emptySplit());
   const [refundEditing,   setRefundEditing]   = useState(false);
 
   const bookingAmt   = Number(b.booking_amount || 0);
@@ -1486,32 +1375,28 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
   const refundExceed = bookingAmt > 0 && refundNum > bookingAmt;
   const showRefund   = isConfirmed && b.status !== 'CONFIRMED' && canEdit;
 
-  const apiFetch = (body) => {
-    const token = localStorage.getItem('token');
-    const base  = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
-    return fetch(`${base}/sales/${saleId}/bookings/${b.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-      body: JSON.stringify(body),
-    });
-  };
+  // Both throw with the server's message when the save is refused
+  const apiFetch       = (body) => apiPut(`/sales/${saleId}/bookings/${b.id}`, body);
+  const salePatchFetch = (path, body) => apiPatch(`/sales/${saleId}${path}`, body);
 
-  const salePatchFetch = (path, body) => {
-    const token = localStorage.getItem('token');
-    const base  = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
-    return fetch(`${base}/sales/${saleId}${path}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-      body: JSON.stringify(body),
-    });
+  // Split to send with a changed amount: needed when the amount changes or a box is ticked
+  // (an old payment with no split can stay as it is while its amount is unchanged)
+  const splitToSend = (split, amount, oldAmount, cols, what) => {
+    const changed = Math.abs(Number(amount || 0) - Number(oldAmount || 0)) > 0.001;
+    if (!changed && !hasSplit(split)) return { body: {} };
+    const err = splitError(split, amount);
+    if (err) return { error: `${what}: ${err}` };
+    return { body: splitPayload(split, amount, cols) };
   };
 
   const handleSave = async () => {
-    setSaving(true);
+    const sp = splitToSend(form._split, form.booking_amount, b.booking_amount, LINE_COLS, 'Booking amount');
+    if (sp.error) { setRowError(sp.error); return; }
+    setSaving(true); setRowError('');
     try {
-      await apiFetch({ customer_id: form.customer_id || null, booking_amount: form.booking_amount || null, booking_date: form.booking_date || null, notes: form.notes || null });
+      await apiFetch({ customer_id: form.customer_id || null, booking_amount: form.booking_amount || null, booking_date: form.booking_date || null, notes: form.notes || null, ...sp.body });
       setEditing(false); await onSaved();
-    } catch (e) { console.error(e); }
+    } catch (e) { setRowError(e.message); }
     finally { setSaving(false); }
   };
 
@@ -1522,7 +1407,7 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
       await apiFetch({ refund_amount: String(refundNum), income_amount: String(autoIncome), notes: refundNote || null });
       await onSaved();
       await onSaleReload?.();
-    } catch (e) { console.error(e); }
+    } catch (e) { setRowError(e.message); }
     finally { setSavingRI(false); }
   };
 
@@ -1532,18 +1417,20 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
       await apiFetch({ status: 'REFUNDED' });
       await onSaved();
       await onSaleReload?.();
-    } catch (e) { console.error(e); }
+    } catch (e) { setRowError(e.message); }
     finally { setMarkingRefund(false); }
   };
 
   const handleSaveAmt = async () => {
-    setAmtSaving(true);
+    const sp = splitToSend(amtSplit, amtVal, b.booking_amount, LINE_COLS, 'Booking amount');
+    if (sp.error) { setRowError(sp.error); return; }
+    setAmtSaving(true); setRowError('');
     try {
-      await apiFetch({ booking_amount: amtVal || null });
+      await apiFetch({ booking_amount: amtVal || null, ...sp.body });
       setAmtEditing(false);
       await onSaved();
       await onSaleReload?.();
-    } catch (e) { console.error(e); }
+    } catch (e) { setRowError(e.message); }
     finally { setAmtSaving(false); }
   };
 
@@ -1553,21 +1440,24 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
       await apiFetch({ notes: noteVal || null });
       setNoteEditing(false);
       await onSaved();
-    } catch (e) { console.error(e); }
+    } catch (e) { setRowError(e.message); }
     finally { setNoteSaving(false); }
   };
 
   const handleSaveAdv = async () => {
-    setAdvSaving(true);
+    const sp = splitToSend(advSplit, advAmt, saleAdvance, ADVANCE_COLS, 'Advance');
+    if (sp.error) { setRowError(sp.error); return; }
+    setAdvSaving(true); setRowError('');
     try {
       await salePatchFetch('/advance', {
         advance_payment:         advAmt  || null,
         advance_payment_date:    advDate || null,
         advance_payment_details: advNote || null,
+        ...sp.body,
       });
       setAdvEditing(false);
       await onSaleReload?.();
-    } catch (e) { console.error(e); }
+    } catch (e) { setRowError(e.message); }
     finally { setAdvSaving(false); }
   };
 
@@ -1592,6 +1482,13 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
           <input type="date" value={form.booking_date} onChange={e => setForm(p => ({ ...p, booking_date: e.target.value }))}
             className="flex-1 text-xs border border-gray-200 rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:border-[#875A7B]" />
         </div>
+        {Number(form.booking_amount) > 0 && (
+          <div className="max-w-xl">
+            <p className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide mb-1">Booking amount received in *</p>
+            <SplitPicker split={form._split} onChange={sp => setForm(p => ({ ...p, _split: sp }))} amount={form.booking_amount} showError={!!rowError} />
+          </div>
+        )}
+        {rowError && <p className="text-[11px] text-red-600">{rowError}</p>}
         <textarea value={form.notes} onChange={e => setForm(p => ({ ...p, notes: e.target.value }))} placeholder="Notes…" rows={2}
           className="w-full text-xs border border-gray-200 rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:border-[#875A7B] resize-y" />
         <div className="flex gap-2">
@@ -1599,7 +1496,7 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
             className="h-7 px-3 text-xs font-semibold rounded-lg text-white" style={{ backgroundColor: '#875A7B' }}>
             {saving ? 'Saving…' : 'Update'}
           </button>
-          <button onClick={() => setEditing(false)} className="h-7 px-3 text-xs border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">Cancel</button>
+          <button onClick={() => { setEditing(false); setRowError(''); }} className="h-7 px-3 text-xs border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">Cancel</button>
         </div>
       </div>
     );
@@ -1636,19 +1533,25 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
                     className="h-6 px-2 text-[10px] font-bold rounded text-white disabled:opacity-50" style={{ backgroundColor: '#875A7B' }}>
                     {amtSaving ? '…' : 'Save'}
                   </button>
-                  <button onClick={() => { setAmtEditing(false); setAmtVal(b.booking_amount != null ? String(b.booking_amount) : ''); }}
+                  <button onClick={() => { setAmtEditing(false); setAmtVal(b.booking_amount != null ? String(b.booking_amount) : ''); setRowError(''); }}
                     className="h-6 px-2 text-[10px] border border-gray-200 rounded text-gray-900 hover:bg-gray-50">✕</button>
                 </div>
               ) : (
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 flex-wrap">
                   <span className="text-xs font-semibold text-[#875A7B]">{b.booking_amount != null ? fmtINR(b.booking_amount) : '—'}</span>
-                  {canEdit && <button onClick={() => { setAmtEditing(true); setAmtVal(b.booking_amount != null ? String(b.booking_amount) : ''); }}
+                  <SplitText row={b} cols={LINE_COLS} className="text-[10px] font-semibold text-gray-700" />
+                  {canEdit && <button onClick={() => { setAmtEditing(true); setAmtVal(b.booking_amount != null ? String(b.booking_amount) : ''); setAmtSplit(splitFromRow(b, LINE_COLS)); setRowError(''); }}
                     className="text-gray-900 hover:text-[#875A7B] transition">
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 012.828 2.828L11.828 15.83a4 4 0 01-1.897 1.058l-2.634.659.659-2.634A4 4 0 019 13z"/></svg>
                   </button>}
                 </div>
               )}
             </div>
+            {amtEditing && Number(amtVal) > 0 && (
+              <div className="max-w-md">
+                <SplitPicker split={amtSplit} onChange={setAmtSplit} amount={amtVal} showError={!!rowError} compact />
+              </div>
+            )}
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide">Note</span>
               {noteEditing ? (
@@ -1685,9 +1588,14 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
                       className="h-6 px-2 text-[10px] font-bold rounded text-white disabled:opacity-50" style={{ backgroundColor: '#875A7B' }}>
                       {advSaving ? '…' : 'Save'}
                     </button>
-                    <button onClick={() => setAdvEditing(false)}
+                    <button onClick={() => { setAdvEditing(false); setRowError(''); }}
                       className="h-6 px-2 text-[10px] border border-gray-200 rounded text-gray-900 hover:bg-gray-50">✕</button>
                   </div>
+                  {Number(advAmt) > 0 && (
+                    <div className="max-w-md">
+                      <SplitPicker split={advSplit} onChange={setAdvSplit} amount={advAmt} showError={!!rowError} compact />
+                    </div>
+                  )}
                   <input type="text" value={advNote} onChange={e => setAdvNote(e.target.value)} placeholder="Note…"
                     className="w-64 text-xs border border-[#875A7B]/40 rounded px-2 py-1 bg-white focus:outline-none focus:border-[#875A7B]" />
                 </div>
@@ -1696,7 +1604,9 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
                   <span className="text-xs font-semibold text-emerald-700">{saleAdvance != null ? fmtINR(saleAdvance) : '—'}</span>
                   <span className="text-[10px] text-gray-900">{saleAdvanceDate ? fmtDate(saleAdvanceDate) : '—'}</span>
                   <span className="text-[10px] text-gray-900 italic">{saleAdvanceDetails || '—'}</span>
+                  <SplitText row={saleAdvanceRow} cols={ADVANCE_COLS} className="text-[10px] font-semibold text-gray-700" />
                   {canEdit && <button onClick={() => {
+                    setAdvSplit(splitFromRow(saleAdvanceRow, ADVANCE_COLS)); setRowError('');
                     setAdvAmt(saleAdvance != null ? String(saleAdvance) : '');
                     setAdvDate(saleAdvanceDate ? saleAdvanceDate.substring(0, 10) : '');
                     setAdvNote(saleAdvanceDetails || '');
@@ -1714,6 +1624,7 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
               {b.booking_amount != null && (
                 <p className="text-xs text-gray-900"><span className="font-medium text-[#875A7B]">{fmtINR(b.booking_amount)}</span> booking amount</p>
               )}
+              <SplitText row={b} cols={LINE_COLS} className="text-[10px] font-semibold text-gray-700" />
               {b.booking_date && (
                 <span className="text-[10px] text-gray-900">· {fmtDate(b.booking_date)}</span>
               )}
@@ -1721,6 +1632,8 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
             {b.notes && <p className="text-xs text-gray-900 mt-0.5 line-clamp-2">{b.notes}</p>}
           </>
         )}
+
+        {rowError && !editing && <p className="mt-1 text-[11px] text-red-600">{rowError}</p>}
 
         {/* Refund / Income — inline below customer info */}
         {showRefund && (
@@ -1804,7 +1717,7 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
               className="h-6 px-2 text-[10px] border border-red-100 rounded text-red-400 hover:bg-red-50">
               {deleting ? '…' : 'Delete'}
             </button>
-            <button onClick={() => { setConfirming2(true); setAdvance(''); }}
+            <button onClick={() => { setConfirming2(true); setAdvance(''); setConfirmSplit(emptySplit()); setConfirmTried(false); }}
               className="h-6 px-2.5 text-[10px] font-bold rounded text-white"
               style={{ backgroundColor: '#875A7B' }}>
               Confirm Sale
@@ -1856,6 +1769,12 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
             />
           </div>
         </div>
+        {Number(advance) > 0 && (
+          <div className="max-w-xl">
+            <p className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide mb-1">Advance received in *</p>
+            <SplitPicker split={confirmSplit} onChange={setConfirmSplit} amount={advance} showError={confirmTried} />
+          </div>
+        )}
         {b.booking_amount != null && (
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input
@@ -1871,14 +1790,18 @@ function BookingRow({ booking: b, idx, canEdit, isConfirmed, onConfirm, confirmi
         )}
         <div className="flex gap-2">
           <button
-            onClick={() => { onConfirm(advance, bookingInReceived, advanceDate, advanceNote); setConfirming2(false); }}
+            onClick={async () => {
+              setConfirmTried(true);
+              if (splitError(confirmSplit, advance)) return;
+              if (await onConfirm(advance, bookingInReceived, advanceDate, advanceNote, confirmSplit)) setConfirming2(false);
+            }}
             disabled={confirming || !advanceDate}
             className="h-8 px-4 text-xs font-bold rounded-lg text-white flex items-center gap-1.5 disabled:opacity-50"
             style={{ backgroundColor: '#875A7B' }}>
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/></svg>
             {confirming ? 'Confirming…' : 'Confirm & Close Sale'}
           </button>
-          <button onClick={() => { setConfirming2(false); setAdvanceDate(''); setAdvanceNote(''); setBookingInReceived(true); }}
+          <button onClick={() => { setConfirming2(false); setAdvanceDate(''); setAdvanceNote(''); setBookingInReceived(true); setConfirmSplit(emptySplit()); setConfirmTried(false); }}
             className="h-8 px-3 text-xs border border-gray-200 rounded-lg text-gray-900 hover:bg-gray-50">
             Cancel
           </button>
@@ -2202,7 +2125,8 @@ export default function SaleDetailPage() {
   // Bank / Cash / Adjustment split of the instalments: { byN, totals }
   const [modes, setModes] = useState(null);
   const [charges, setCharges] = useState(null); // { entries, totals } of the charge payment logs
-  useEffect(() => { apiGet(`/sales/${params.id}/installments/modes`).then(setModes).catch(() => setModes(null)); }, [params.id]);
+  const loadModes = useCallback(() => apiGet(`/sales/${params.id}/installments/modes`).then(setModes).catch(() => setModes(null)), [params.id]);
+  useEffect(() => { loadModes(); }, [loadModes]);
   const [driveActive,   setDriveActive]   = useState(false);
   const [projectOpen,   setProjectOpen]   = useState(false);
   const [linkedProject, setLinkedProject] = useState(null);
@@ -2220,7 +2144,7 @@ export default function SaleDetailPage() {
     setLoading(true);
     try {
       const data = await apiGet(`/sales/${params.id}`);
-      const s = toFormState(data);
+      const s = { ...toFormState(data), _advSplit: splitFromRow(data, ADVANCE_COLS) };
       setForm(s); setOriginal(s);
       setLinkedProject(data.inventory?.project || null);
     } catch (e) { setError(e.message); }
@@ -2266,16 +2190,25 @@ export default function SaleDetailPage() {
   const handleSave    = async () => {
     if (!form.sale_date)    { setError('Sale Date is required'); return; }
     if (!form.selling_rate) { setError('Selling Rate is required'); return; }
+    // Advance: Bank / Cash / Adjustment needed when the advance changes or a box is ticked
+    const advChanged = Math.abs(Number(form.advance_payment || 0) - Number(original.advance_payment || 0)) > 0.001;
+    let advBody = {};
+    if (advChanged || hasSplit(form._advSplit)) {
+      const err = splitError(form._advSplit, form.advance_payment);
+      if (err) { setError(`Advance Payment: ${err}`); return; }
+      advBody = splitPayload(form._advSplit, form.advance_payment, ADVANCE_COLS);
+    }
     setSaving(true); setError('');
     try {
-      const { _inventory, _customer, _broker, ...payload } = form;
+      const { _inventory, _customer, _broker, _advSplit, advance_bank, advance_cash, advance_adjustment, ...rest } = form;
+      const payload = { ...rest, ...advBody };
       // If registration date changed, clear payment due date before saving
       if (payload.date_of_registration !== original.date_of_registration) {
         payload.payment_due_date = '';
       }
       await apiPut(`/sales/${params.id}`, payload);
       setEditing(false); setSaved(true);
-      await load();
+      await load(); loadModes();
     } catch (e) { setError(e.message); }
     finally     { setSaving(false); }
   };
@@ -2657,11 +2590,11 @@ export default function SaleDetailPage() {
                     </div>
                   )}
 
-                  {/* Instalments received through Bank / Cash / Adjustment (ticked amounts) */}
+                  {/* Money received through Bank / Cash / Adjustment: booking + advance + instalments */}
                   {modes && (
                     <div>
-                      <p className="text-[9px] text-gray-900 uppercase tracking-wide mb-1">Instalments received via</p>
-                      <ModeTotals totals={modes.totals} compact />
+                      <p className="text-[9px] text-gray-900 uppercase tracking-wide mb-1" title="Booking + advance + instalments">Received via</p>
+                      <ModeTotals totals={modes.totals} compact unclassified={modes.unclassified} />
                     </div>
                   )}
 
@@ -2802,13 +2735,14 @@ export default function SaleDetailPage() {
                 saleAdvance={form.advance_payment}
                 saleAdvanceDate={form.advance_payment_date}
                 saleAdvanceDetails={form.advance_payment_details}
-                onConfirmed={async () => { await load(); }}
+                saleAdvanceRow={form}
+                onConfirmed={async () => { await load(); loadModes(); }}
               />
             )}
 
             {/* Tab: Installments — always mounted so total_paid updates on page load */}
             <div className={tab === 'installments' ? 'p-5' : 'hidden'}>
-              <InstallmentPanel saleId={params.id} canEdit={canEditInstallment} onTotalPaidChange={setTotalInstPaid} partialsRef={partialsRef} modes={modes} onModesChange={setModes} />
+              <InstallmentPanel saleId={params.id} canEdit={canEditInstallment} onTotalPaidChange={setTotalInstPaid} partialsRef={partialsRef} modes={modes} onModesChange={loadModes} />
             </div>
 
             {/* Tab: Financials */}

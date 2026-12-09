@@ -6,6 +6,20 @@ const { auditLog, diff } = require('../../lib/audit');
 const SALE_TYPES        = ['PLOT', 'SHOP', 'LAND', 'FLAT', 'PLOT_WIRE', 'SHOP_WIRE', 'SCO', 'HOUSE'];
 const POSSESSION_STATES = ['PENDING', 'SYMBOLIC', 'PHYSICAL'];
 
+const { ADVANCE_COLS, readSplit, checkSplit, splitSum, sent } = require('../../lib/paymentSplit');
+
+// Bank / Cash / Adjustment split of the advance (NLL-106). Only sent fields are written, so a save
+// that doesn't send them never wipes a split. Required when the advance is new or changed;
+// an untouched advance from before stays as it is.
+function advanceSplit(body, amount, prevAmount, isNew) {
+  if (!sent(body, ADVANCE_COLS) && !isNew && Math.abs(Number(amount || 0) - Number(prevAmount || 0)) < 0.001) return {};
+  const { data, error } = readSplit(body, ADVANCE_COLS);
+  if (error) return { error };
+  const changed = isNew || Math.abs(Number(amount || 0) - Number(prevAmount || 0)) >= 0.001 || splitSum(data, ADVANCE_COLS) > 0;
+  const err = checkSplit(amount, data, ADVANCE_COLS, { required: changed, what: 'the advance amount' });
+  return err ? { error: err } : { data };
+}
+
 function computeFields(d) {
   const fa = Number(d.front_area  || 0);
   const ba = Number(d.back_area   || 0);
@@ -165,6 +179,9 @@ async function getSaleById(req, res) {
 
 async function createSale(req, res) {
   const data = sanitize(req.body);
+  const adv = advanceSplit(req.body, data.advance_payment, 0, true);
+  if (adv.error) return res.status(400).json({ message: adv.error });
+  Object.assign(data, adv.data);
   if (!data.sold_by_id) {
     data.sold_by_id   = req.user?.id   ?? null;
     data.sold_by_name = req.user?.name ?? null;
@@ -188,6 +205,9 @@ async function updateSale(req, res) {
   const id   = Number(req.params.id);
   const prev = await prisma.sale.findUnique({ where: { id } });
   const data = sanitize(req.body);
+  const adv = advanceSplit(req.body, data.advance_payment, prev?.advance_payment, false);
+  if (adv.error) return res.status(400).json({ message: adv.error });
+  Object.assign(data, adv.data);
   // Charges recorded as payment lines always come from their lines, not the form
   const lineTotals = await require('../charges/charges.controller').makeCharges('sale').chargeTotals(id);
   if (Object.keys(lineTotals).length) Object.assign(data, lineTotals, { net_amount: computeFields({ ...data, ...lineTotals }).net_amount });
@@ -232,7 +252,9 @@ async function updateAdvancePayment(req, res) {
   const advance_payment_date    = req.body.advance_payment_date ? new Date(req.body.advance_payment_date) : null;
   const advance_payment_details = req.body.advance_payment_details ? String(req.body.advance_payment_details).trim() : null;
 
-  const current = await prisma.sale.findUnique({ where: { id }, select: { actual_price: true } });
+  const current = await prisma.sale.findUnique({ where: { id }, select: { actual_price: true, advance_payment: true } });
+  const adv = advanceSplit(req.body, advance_payment, current?.advance_payment, false);
+  if (adv.error) return res.status(400).json({ message: adv.error });
   const actualPrice = current?.actual_price != null ? parseFloat(current.actual_price) : null;
   const balance_amount = actualPrice != null && advance_payment != null
     ? parseFloat((actualPrice - advance_payment).toFixed(2))
@@ -243,6 +265,7 @@ async function updateAdvancePayment(req, res) {
     advance_payment_date,
     advance_payment_details,
     ...(balance_amount != null ? { balance_amount } : {}),
+    ...adv.data,
   };
 
   const s = await prisma.sale.update({ where: { id }, data });

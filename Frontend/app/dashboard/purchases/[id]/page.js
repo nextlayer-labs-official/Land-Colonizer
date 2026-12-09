@@ -8,7 +8,11 @@ import usePermissions from '@/lib/usePermissions';
 import { apiGet, apiPut, apiDelete, apiPost, apiPatch } from '@/lib/api';
 import { EMPTY, computed, getStageIndex, StatusPipeline, TYPE_RING, fmtINR, fmtNum, BrokerPicker } from '../_components/shared';
 import DocumentsPanel from '../../_components/DocumentsPanel';
-import { ModeSummary, ModeTotals, ModeSplitEditor } from '../../_components/PaymentModes';
+import {
+  ModeSummary, ModeTotals, SplitPicker, SplitText, instSplitTotals,
+  splitFromRow, splitFromModes, splitValues, splitPayload, splitError, hasSplit,
+  LINE_COLS, ADVANCE_COLS,
+} from '../../_components/PaymentModes';
 import { ChargeField } from '../../_components/ChargeLedger';
 import { PartialModal, HistoryCanvas } from '../../_components/PartialPayments';
 import optionLabel from '@/lib/optionLabel';
@@ -101,7 +105,7 @@ function instFromApi(inst) {
   return d;
 }
 
-function InstCard({ n, label, form, editing, setF, partialData, onAddPartial, onViewHistory, onViewDetail, modeValue }) {
+function InstCard({ n, label, form, editing, setF, partialData, onAddPartial, onViewHistory, onViewDetail, modeValue, paidSplit, onPaidSplit, splitRequired, showSplitError }) {
   const amt = form[`inst_${n}_amount`];
   const dt  = form[`inst_${n}_date`];
   const pd  = form[`inst_${n}_paid`];
@@ -130,8 +134,14 @@ function InstCard({ n, label, form, editing, setF, partialData, onAddPartial, on
         <input type="date" value={dt} onChange={e => setF(`inst_${n}_date`, e.target.value)}
           className="w-full text-[11px] border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20" />
         <input type="text" value={pay} onChange={e => setF(`inst_${n}_payment_details`, e.target.value)}
-          placeholder="Payment mode / details"
+          placeholder="Payment details / notes"
           className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#875A7B] focus:ring-1 focus:ring-[#875A7B]/20 placeholder:text-gray-300" />
+        {pd && !hasPartials && Number(amt) > 0 && onPaidSplit && (
+          <div>
+            <p className="text-[9px] font-semibold text-gray-900 uppercase tracking-wide mb-1">Paid through{splitRequired ? ' *' : ''}</p>
+            <SplitPicker split={paidSplit} onChange={onPaidSplit} amount={amt} showError={showSplitError} required={splitRequired} compact />
+          </div>
+        )}
       </div>
     );
   }
@@ -168,7 +178,7 @@ function InstCard({ n, label, form, editing, setF, partialData, onAddPartial, on
       </p>
       {dt && <p className={`text-[10px] mt-0.5 ${pd ? 'text-emerald-500' : 'text-gray-900'}`}>{fmtDate(dt)}</p>}
       {pay && !hasPartials && <p className="text-[10px] mt-0.5 text-gray-900 truncate" title={pay}>{pay}</p>}
-      <ModeSummary value={modeValue} />
+      <ModeSummary totals={instSplitTotals(partialData?.list, modeValue)} />
 
       {/* Balance row */}
       {hasPartials && !pd && (
@@ -289,6 +299,7 @@ function InstDetailModal({ n, label, form, partialData, onClose, purchaseId, can
                     <div key={p.id || idx} className="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2">
                       <div>
                         <p className="text-xs font-semibold text-gray-800">₹{Number(p.amount).toLocaleString('en-IN')}</p>
+                        <SplitText row={p} cols={LINE_COLS} className="text-[10px] font-semibold text-[#714B67]" />
                         {p.payment_mode && <p className="text-[10px] text-gray-900">{p.payment_mode}</p>}
                         {p.details && <p className="text-[10px] text-gray-900">{p.details}</p>}
                       </div>
@@ -300,11 +311,18 @@ function InstDetailModal({ n, label, form, partialData, onClose, purchaseId, can
             </>
           )}
 
-          {/* Bank / Cash / Adjustment split */}
-          {amt && (
-            <ModeSplitEditor endpoint={`/purchases/${purchaseId}/installments/modes`} n={n} instAmount={amt}
-              value={modeValue} canEdit={canEdit} onSaved={onModesSaved} />
-          )}
+          {/* Bank / Cash / Adjustment of the money paid (view only) */}
+          {(pd || hasPartials) && Number(amt) > 0 && (() => {
+            const t = instSplitTotals(list, modeValue);
+            const got = pd ? Number(amt) : Number(partialTotal);
+            const unclassified = Math.max(0, Math.round((got - t.BANK - t.CASH - t.ADJUSTMENT) * 100) / 100);
+            return (
+              <div className="border-t border-gray-100 pt-3">
+                <p className="text-[10px] font-semibold text-gray-900 uppercase tracking-wide mb-2">Paid via</p>
+                <ModeTotals totals={t} compact unclassified={unclassified} />
+              </div>
+            );
+          })()}
 
           {/* Fully paid — no partials */}
           {pd && !hasPartials && (
@@ -340,12 +358,15 @@ function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange, mode
   const [historyCanvas, setHistoryCanvas] = useState(null); // { n }
   const [deleting,      setDeleting]      = useState(null); // partial id
   const [partialError,  setPartialError]  = useState('');
+  const [orig,          setOrig]          = useState(emptyInst()); // as saved, to know which instalments are newly ticked Paid
+  const [paidSplits,    setPaidSplits]    = useState({});          // { n: split } for instalments ticked Paid
+  const [splitTried,    setSplitTried]    = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const d = await apiGet(`/purchases/${purchaseId}/installments`);
-      setInstForm(instFromApi(d.installment));
+      setInstForm(instFromApi(d.installment)); setOrig(instFromApi(d.installment));
       setPartials(d.partials || {});
       setTotalPaid(d.total_paid || 0);
       setBalance(d.balance_amount || 0);
@@ -368,17 +389,39 @@ function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange, mode
         return;
       }
     }
+    // Bank / Cash / Adjustment for instalments ticked Paid (those with part payments carry their own split)
+    const paid_splits = {};
+    for (let n = 1; n <= 24; n++) {
+      const a = Number(form[`inst_${n}_amount`] || 0);
+      if (!form[`inst_${n}_paid`] || partials[n]?.list?.length || a <= 0) continue;
+      const sp = paidSplits[n];
+      if (hasSplit(sp)) {
+        const err = splitError(sp, a);
+        if (err) { setSplitTried(true); setSaveError(`${ORDINALS[n - 1]} instalment: ${err}`); return; }
+        paid_splits[n] = splitValues(sp, a);
+      } else if (!orig[`inst_${n}_paid`]) {
+        setSplitTried(true); setSaveError(`Tick Bank, Cash or Adjustment for the ${ORDINALS[n - 1]} instalment`); return;
+      }
+    }
     setSaving(true); setSaved(false);
     try {
-      const d = await apiPut(`/purchases/${purchaseId}/installments`, form);
-      setInstForm(instFromApi(d.installment));
+      const d = await apiPut(`/purchases/${purchaseId}/installments`, { ...form, paid_splits });
+      setInstForm(instFromApi(d.installment)); setOrig(instFromApi(d.installment));
       setPartials(d.partials || {});
       setTotalPaid(d.total_paid || 0);
       setBalance(d.balance_amount || 0);
       onTotalPaidChange?.(d.total_paid || 0);
       setEditing(false); setSaved(true);
-    } catch { /**/ }
+      onModesChange?.();
+    } catch (e) { setSaveError(e.message || 'Could not save'); }
     finally { setSaving(false); }
+  };
+
+  const startEdit = () => {
+    const sp = {};
+    for (let n = 1; n <= 24; n++) sp[n] = splitFromModes(modes?.byN?.[n]);
+    setPaidSplits(sp); setSplitTried(false);
+    setEditing(true); setSaved(false); setSaveError('');
   };
 
   // After a part payment changes: refresh that instalment, its Paid flag and the totals
@@ -390,6 +433,7 @@ function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange, mode
       setTotalPaid(all.total_paid || 0);
       onTotalPaidChange?.(all.total_paid || 0);
     } catch { /* totals refresh on next load */ }
+    onModesChange?.();
   };
   const handleAddPartial = async (data) => {
     const n = partialModal.n;
@@ -398,8 +442,7 @@ function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange, mode
       const d = await apiPost(`/purchases/${purchaseId}/installments/${n}/partial`, data);
       await afterPartial(n, d);
       setPartialModal(null);
-    } catch (e) { setPartialError(e.message || 'Could not save the part payment'); }
-    finally { setPartialSaving(false); }
+    } finally { setPartialSaving(false); }
   };
   const handleDeletePartial = async (partialId) => {
     const n = historyCanvas.n;
@@ -441,7 +484,7 @@ function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange, mode
           ) : (
             <div className="flex items-center gap-3">
               {saved && <span className="text-xs text-emerald-600 flex items-center gap-1"><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/></svg>Saved</span>}
-              <button onClick={() => { setEditing(true); setSaved(false); }} className="h-8 px-4 text-sm border border-[#875A7B] rounded-lg text-[#875A7B] hover:bg-[#875A7B]/5 font-medium flex items-center gap-2 transition">
+              <button onClick={startEdit} className="h-8 px-4 text-sm border border-[#875A7B] rounded-lg text-[#875A7B] hover:bg-[#875A7B]/5 font-medium flex items-center gap-2 transition">
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>Edit
               </button>
             </div>
@@ -484,7 +527,11 @@ function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange, mode
               partialData={partials[i + 1]}
               onAddPartial={canEdit ? (n) => { setPartialError(''); setPartialModal({ n }); } : null}
               onViewHistory={(n) => setHistoryCanvas({ n })}
-              onViewDetail={editing ? null : (n) => setDetailModal({ n })} modeValue={modes?.byN?.[i + 1]} />
+              onViewDetail={editing ? null : (n) => setDetailModal({ n })} modeValue={modes?.byN?.[i + 1]}
+              paidSplit={paidSplits[i + 1]}
+              onPaidSplit={(sp) => setPaidSplits(p => ({ ...p, [i + 1]: sp }))}
+              splitRequired={!orig[`inst_${i + 1}_paid`]}
+              showSplitError={splitTried} />
           ))}
         </div>
       </div>
@@ -492,7 +539,7 @@ function PurchaseInstallmentPanel({ purchaseId, canEdit, onTotalPaidChange, mode
       {detailModal && (
         <InstDetailModal n={detailModal.n} label={ORDINALS[detailModal.n - 1]} form={form} onClose={closeDetail}
           partialData={partials[detailModal.n]}
-          purchaseId={purchaseId} canEdit={canEdit} modeValue={modes?.byN?.[detailModal.n]} onModesSaved={onModesChange} />
+          purchaseId={purchaseId} canEdit={canEdit} modeValue={modes?.byN?.[detailModal.n]} />
       )}
       {partialModal && (
         <PartialModal n={partialModal.n} label={ORDINALS[partialModal.n - 1]} instAmount={form[`inst_${partialModal.n}_amount`]}
@@ -1135,7 +1182,8 @@ export default function PurchaseRecordPage() {
   const [totalInstPaid, setTotalInstPaid] = useState(0);
   // Bank / Cash / Adjustment split of the instalments: { byN, totals }
   const [modes, setModes] = useState(null);
-  useEffect(() => { apiGet(`/purchases/${params.id}/installments/modes`).then(setModes).catch(() => setModes(null)); }, [params.id]);
+  const loadModes = useCallback(() => apiGet(`/purchases/${params.id}/installments/modes`).then(setModes).catch(() => setModes(null)), [params.id]);
+  useEffect(() => { loadModes(); }, [loadModes]);
   const [driveActive,   setDriveActive]   = useState(false);
   const [showPdfModal,  setShowPdfModal]  = useState(false);
   const [pdfOpts,       setPdfOpts]       = useState({ costBreakdown: true });
@@ -1167,6 +1215,7 @@ export default function PurchaseRecordPage() {
         extra_expenses:       data.extra_expenses       != null ? String(data.extra_expenses)       : '',
         registration_charges:                data.registration_charges                != null ? String(data.registration_charges)                : '',
         extra_income:                        data.extra_income                        != null ? String(data.extra_income)                        : '',
+        _advSplit: splitFromRow(data, ADVANCE_COLS),
       };
       setForm(flat);
       setOriginal(flat);
@@ -1212,11 +1261,20 @@ export default function PurchaseRecordPage() {
   const handleEdit    = () => { setEditing(true); setSaved(false); setError(''); };
   const handleDiscard = () => { setForm(original); setEditing(false); setError(''); };
   const handleSave    = async () => {
+    // Advance: Bank / Cash / Adjustment needed when the advance changes or a box is ticked
+    const advChanged = Math.abs(Number(form.advance_paid || 0) - Number(original.advance_paid || 0)) > 0.001;
+    let advBody = {};
+    if (advChanged || hasSplit(form._advSplit)) {
+      const err = splitError(form._advSplit, form.advance_paid);
+      if (err) { setError(`Advance Paid: ${err}`); return; }
+      advBody = splitPayload(form._advSplit, form.advance_paid, ADVANCE_COLS);
+    }
     setSaving(true); setError('');
     try {
-      await apiPut(`/purchases/${params.id}`, form);
+      const { _advSplit, advance_bank, advance_cash, advance_adjustment, ...rest } = form;
+      await apiPut(`/purchases/${params.id}`, { ...rest, ...advBody });
       setOriginal(form); setEditing(false); setSaved(true);
-      await load();
+      await load(); loadModes();
     } catch (e) { setError(e.message || 'Failed to save'); }
     finally     { setSaving(false); }
   };
@@ -1403,14 +1461,14 @@ export default function PurchaseRecordPage() {
         <div className="max-w-7xl mx-auto space-y-4">
 
           {/* ── Identity header ── */}
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm px-4 sm:px-6 py-4 flex flex-wrap sm:flex-nowrap items-center gap-4">
+          <div className="bg-white rounded-xl border border-gray-200 shadow-sm px-4 sm:px-6 py-4 flex flex-wrap lg:flex-nowrap items-center gap-4">
             {/* Icon */}
             <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: '#875A7B' }}>
               <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
               </svg>
             </div>
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-w-[200px]">
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-xl font-bold text-gray-900">{title}</h1>
                 {form.location && <span className="text-sm text-gray-900 flex items-center gap-1"><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>{form.location}</span>}
@@ -1438,6 +1496,13 @@ export default function PurchaseRecordPage() {
                 })()}
               </div>
             </div>
+            {/* Bank / Cash / Adjustment: advance + instalments */}
+            {modes && (
+              <div className="w-full lg:w-auto lg:min-w-[340px] shrink-0">
+                <p className="text-[10px] font-bold text-gray-900 uppercase tracking-widest mb-1" title="Advance + instalments">Paid via</p>
+                <ModeTotals totals={modes.totals} compact unclassified={modes.unclassified} />
+              </div>
+            )}
             {/* Mobile pipeline */}
             <div className="flex lg:hidden w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0"><StatusPipeline current={stageIdx} /></div>
           </div>
@@ -1488,7 +1553,7 @@ export default function PurchaseRecordPage() {
 
             {/* ── Row 1: Property Info | Area & Rate | Payment ── */}
 
-            {/* Left column: Property Information, then the Bank / Cash / Adjustment totals */}
+            {/* Left column: Property Information */}
             <div className="space-y-4">
             {/* Property Information */}
             <Card title="Property Information">
@@ -1526,12 +1591,6 @@ export default function PurchaseRecordPage() {
                 </div>
               </div>
             </Card>
-            {modes && (
-              <Card title="Instalments Paid Via">
-                <ModeTotals totals={modes.totals} />
-                <p className="mt-2 text-[11px] text-gray-900">Totals of the ticked Bank / Cash / Adjustment amounts across all instalments. Open an instalment to record them.</p>
-              </Card>
-            )}
             </div>
 
             {/* Area & Rate */}
@@ -1571,7 +1630,16 @@ export default function PurchaseRecordPage() {
             {/* Payment */}
             <Card title="Payment">
               <div className="space-y-4">
-                <FInput label="Advance Paid (₹)" value={form.advance_paid} onChange={set('advance_paid')} type="number" placeholder="0" readOnly={!editing} />
+                <div>
+                  <FInput label="Advance Paid (₹)" value={form.advance_paid} onChange={set('advance_paid')} type="number" placeholder="0" readOnly={!editing} />
+                  {!editing
+                    ? <SplitText row={form} cols={ADVANCE_COLS} className="mt-1 text-[11px] font-semibold text-gray-700" />
+                    : Number(form.advance_paid) > 0 && (
+                      <div className="mt-1.5">
+                        <SplitPicker split={form._advSplit} onChange={sp => setForm(p => ({ ...p, _advSplit: sp }))} amount={form.advance_paid} />
+                      </div>
+                    )}
+                </div>
                 <FTextarea label="Advance Payment Details" value={form.advance_payment_details} onChange={set('advance_payment_details')} placeholder="Date, mode, cheque no..." rows={2} readOnly={!editing} />
                 <div className="space-y-2 py-1">
                   <label className={`flex items-center gap-2.5 select-none ${!editing ? 'pointer-events-none' : 'cursor-pointer'}`}>
@@ -1711,7 +1779,7 @@ export default function PurchaseRecordPage() {
             {/* ── Row 3: Installment Schedule (full width, conditional) ── */}
             {form.remaining_paid && (
               <div className="lg:col-span-3">
-                <PurchaseInstallmentPanel purchaseId={params.id} canEdit={canEdit} onTotalPaidChange={setTotalInstPaid} modes={modes} onModesChange={setModes} />
+                <PurchaseInstallmentPanel purchaseId={params.id} canEdit={canEdit} onTotalPaidChange={setTotalInstPaid} modes={modes} onModesChange={loadModes} />
               </div>
             )}
 

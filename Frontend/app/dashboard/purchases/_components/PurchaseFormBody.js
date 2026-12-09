@@ -6,6 +6,7 @@ import {
   BrokerPicker,
   fmtINR, fmtPct,
 } from './shared';
+import { SplitPicker, SplitText, ADVANCE_COLS } from '../../_components/PaymentModes';
 
 export default function PurchaseFormBody({ form, set, setForm, c, readOnly = false }) {
   return (
@@ -175,6 +176,13 @@ export default function PurchaseFormBody({ form, set, setForm, c, readOnly = fal
       <div>
         <FieldLabel>Advance Paid (₹)</FieldLabel>
         <FInput type="number" value={form.advance_paid} onChange={set('advance_paid')} placeholder="0" readOnly={readOnly} />
+        {readOnly
+          ? <SplitText row={form} cols={ADVANCE_COLS} className="mt-1 text-[11px] font-semibold text-gray-700" />
+          : Number(form.advance_paid) > 0 && (
+            <div className="mt-1.5">
+              <SplitPicker split={form._advSplit} onChange={sp => setForm(p => ({ ...p, _advSplit: sp }))} amount={form.advance_paid} />
+            </div>
+          )}
       </div>
 
       <div>

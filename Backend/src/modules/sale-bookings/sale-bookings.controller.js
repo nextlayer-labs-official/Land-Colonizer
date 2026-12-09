@@ -1,4 +1,13 @@
 const prisma = require('../../lib/prisma');
+const { LINE_COLS, ADVANCE_COLS, readSplit, checkSplit, sent } = require('../../lib/paymentSplit');
+
+// Bank / Cash / Adjustment split (NLL-106): required whenever an amount is entered, must add up to it
+function splitFor(body, cols, amount, what) {
+  const { data, error } = readSplit(body, cols);
+  if (error) return { error };
+  const err = checkSplit(amount, data, cols, { required: true, what });
+  return err ? { error: err } : { data };
+}
 
 const CUSTOMER_SELECT = { id: true, customer_code: true, name: true, phone: true };
 
@@ -15,8 +24,12 @@ async function getBookings(req, res) {
 async function createBooking(req, res) {
   const sale_id = Number(req.params.sale_id);
   const { customer_id, booking_amount, booking_date, notes } = req.body;
+  const amount = booking_amount != null && booking_amount !== '' ? parseFloat(booking_amount) : 0;
+  const split = splitFor(req.body, LINE_COLS, amount, 'the booking amount');
+  if (split.error) return res.status(400).json({ message: split.error });
   const booking = await prisma.saleBooking.create({
     data: {
+      ...split.data,
       sale_id,
       customer_id:    customer_id ? Number(customer_id) : null,
       booking_amount: booking_amount != null && booking_amount !== '' ? parseFloat(booking_amount) : null,
@@ -45,7 +58,16 @@ async function updateBooking(req, res) {
     ...(status && ALLOWED_STATUS.includes(status) ? { status } : {}),
   };
 
-  const existing = await prisma.saleBooking.findUnique({ where: { id }, select: { status: true } });
+  const existing = await prisma.saleBooking.findUnique({ where: { id } });
+  if (!existing) return res.status(404).json({ message: 'Booking not found' });
+  // Split needed when it is sent, or when the amount changes (an untouched old booking can stay as it is)
+  const newAmt = booking_amount !== undefined ? (num(booking_amount) || 0) : Number(existing.booking_amount || 0);
+  const amtChanged = booking_amount !== undefined && Math.abs(newAmt - Number(existing.booking_amount || 0)) > 0.001;
+  if (sent(req.body, LINE_COLS) || amtChanged) {
+    const split = splitFor(req.body, LINE_COLS, newAmt, 'the booking amount');
+    if (split.error) return res.status(400).json({ message: split.error });
+    Object.assign(data, split.data);
+  }
   const booking  = await prisma.saleBooking.update({
     where: { id },
     data,
@@ -82,6 +104,8 @@ async function confirmBooking(req, res) {
   const booking = await prisma.saleBooking.findUnique({ where: { id } });
   if (!booking || booking.sale_id !== sale_id)
     return res.status(404).json({ message: 'Booking not found' });
+  const advSplit = splitFor(req.body, ADVANCE_COLS, advance_payment || 0, 'the advance amount');
+  if (advSplit.error) return res.status(400).json({ message: advSplit.error });
 
   const currentSale    = await prisma.sale.findUnique({ where: { id: sale_id }, select: { actual_price: true } });
   const actualPrice    = currentSale?.actual_price != null ? parseFloat(currentSale.actual_price) : null;
@@ -96,6 +120,7 @@ async function confirmBooking(req, res) {
     ...(computedBalance    != null ? { balance_amount: computedBalance }        : {}),
     ...(advance_payment_date      ? { advance_payment_date }                    : {}),
     ...(advance_payment_details   ? { advance_payment_details }                 : {}),
+    ...advSplit.data,
   };
 
   // Find other pending bookings so we can default them to refund=0 (full income)

@@ -212,6 +212,10 @@ model Sale {
   advance_payment           Decimal?         @db.Decimal(10, 2)
   advance_payment_date      DateTime?
   advance_payment_details   String?          @db.Text
+  // Bank / Cash / Adjustment split of the advance (they add up to the advance; 0 = not classified)
+  advance_bank       Decimal @default(0) @db.Decimal(12, 2)
+  advance_cash       Decimal @default(0) @db.Decimal(12, 2)
+  advance_adjustment Decimal @default(0) @db.Decimal(12, 2)
   balance_amount            Decimal?         @db.Decimal(10, 2)
   balance_amount_details    String?
   registration_charges      Decimal?         @db.Decimal(10, 2)
@@ -302,6 +306,10 @@ model SaleBooking {
   booking_amount Decimal?      @db.Decimal(10, 2)
   booking_date   DateTime?
   notes          String?       @db.Text
+  // Bank / Cash / Adjustment split of this amount (they add up to it; 0 = not classified)
+  bank_amount       Decimal @default(0) @db.Decimal(12, 2)
+  cash_amount       Decimal @default(0) @db.Decimal(12, 2)
+  adjustment_amount Decimal @default(0) @db.Decimal(12, 2)
   refund_amount  Decimal?      @db.Decimal(10, 2)
   income_amount  Decimal?      @db.Decimal(10, 2)
   status         BookingStatus @default(PENDING)
@@ -428,6 +436,10 @@ model InstallmentPartial {
   date           DateTime
   payment_mode   String?
   details        String?  @db.Text
+  // Bank / Cash / Adjustment split of this amount (they add up to it; 0 = not classified)
+  bank_amount       Decimal @default(0) @db.Decimal(12, 2)
+  cash_amount       Decimal @default(0) @db.Decimal(12, 2)
+  adjustment_amount Decimal @default(0) @db.Decimal(12, 2)
   created_at     DateTime @default(now())
   sale           Sale     @relation(fields: [sale_id], references: [id], onDelete: Cascade)
 
@@ -565,6 +577,10 @@ model Purchase {
   total_amount_details         String?
   advance_paid                 Decimal?         @db.Decimal(10, 2)
   advance_payment_details      String?          @db.Text
+  // Bank / Cash / Adjustment split of the advance (they add up to the advance; 0 = not classified)
+  advance_bank       Decimal @default(0) @db.Decimal(12, 2)
+  advance_cash       Decimal @default(0) @db.Decimal(12, 2)
+  advance_adjustment Decimal @default(0) @db.Decimal(12, 2)
   instalment_details           String?          @db.Text
   remaining_paid               Boolean          @default(false)
   registration_date            DateTime?
@@ -809,6 +825,10 @@ model PurchaseInstallmentPartial {
   date           DateTime
   payment_mode   String?
   details        String?  @db.Text
+  // Bank / Cash / Adjustment split of this amount (they add up to it; 0 = not classified)
+  bank_amount       Decimal @default(0) @db.Decimal(12, 2)
+  cash_amount       Decimal @default(0) @db.Decimal(12, 2)
+  adjustment_amount Decimal @default(0) @db.Decimal(12, 2)
   created_at     DateTime @default(now())
   purchase       Purchase @relation(fields: [purchase_id], references: [id], onDelete: Cascade)
 

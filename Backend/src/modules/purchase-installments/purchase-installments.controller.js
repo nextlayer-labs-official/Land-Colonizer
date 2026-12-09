@@ -1,5 +1,6 @@
 const prisma = require('../../lib/prisma');
 const { purchaseInstPaid } = require('../../lib/purchasePaid');
+const { paidSplitOps } = require('../installments/modes.controller');
 
 // { n: { list, total, balance } } for every instalment, like the sale instalments
 async function partialsFor(purchase_id, inst) {
@@ -69,11 +70,17 @@ async function updateInstallment(req, res) {
   const purchase_id = Number(req.params.purchase_id);
   const data        = sanitize(req.body);
 
+  // Instalments ticked "Paid" need their Bank / Cash / Adjustment split (NLL-106)
+  const prev = await prisma.purchaseInstallment.findUnique({ where: { purchase_id } });
+  const { error, ops } = await paidSplitOps('purchase', purchase_id, prev, data, req.body);
+  if (error) return res.status(400).json({ message: error });
+
   const inst = await prisma.purchaseInstallment.upsert({
     where:  { purchase_id },
     update: data,
     create: { purchase_id, ...data },
   });
+  if (ops.length) await prisma.$transaction(ops);
 
   await respond(res, purchase_id, inst);
 }

@@ -1,4 +1,5 @@
 const prisma = require('../../lib/prisma');
+const { paidSplitOps } = require('./modes.controller');
 
 function computeTotalPaid(inst, partialsByN = {}) {
   let sum = 0;
@@ -84,11 +85,17 @@ async function updateInstallment(req, res) {
   const sale_id = Number(req.params.sale_id);
   const data    = sanitize(req.body);
 
+  // Instalments ticked "Paid" need their Bank / Cash / Adjustment split (NLL-106)
+  const prev = await prisma.installment.findUnique({ where: { sale_id } });
+  const { error, ops } = await paidSplitOps('sale', sale_id, prev, data, req.body);
+  if (error) return res.status(400).json({ message: error });
+
   const inst = await prisma.installment.upsert({
     where:  { sale_id },
     update: data,
     create: { sale_id, ...data },
   });
+  if (ops.length) await prisma.$transaction(ops);
 
   const [sale, updPartials] = await Promise.all([
     prisma.sale.findUnique({

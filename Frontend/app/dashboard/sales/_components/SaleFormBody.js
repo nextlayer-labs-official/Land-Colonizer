@@ -9,6 +9,7 @@ import {
   computed, fmtINR, fmtNum,
 } from './shared';
 import { ChargeField } from '../../_components/ChargeLedger';
+import { SplitPicker, SplitText, ADVANCE_COLS } from '../../_components/PaymentModes';
 
 const AREA_UNITS = ['gaj', 'acres', 'bigha'];
 
@@ -234,6 +235,13 @@ export default function SaleFormBody({ form, set, setForm, readOnly = false, sho
         <div>
           <FieldLabel>Advance Payment (₹)</FieldLabel>
           <FInput type="number" value={form.advance_payment} onChange={set('advance_payment')} placeholder="0" readOnly={readOnly} />
+          {readOnly
+            ? <SplitText row={form} cols={ADVANCE_COLS} className="mt-1 text-[11px] font-semibold text-gray-700" />
+            : Number(form.advance_payment) > 0 && (
+              <div className="mt-1.5">
+                <SplitPicker split={form._advSplit} onChange={sp => setForm(p => ({ ...p, _advSplit: sp }))} amount={form.advance_payment} />
+              </div>
+            )}
         </div>
 
         <div>

@@ -1,5 +1,14 @@
 const prisma = require('../../lib/prisma');
 const { auditLog } = require('../../lib/audit');
+const { LINE_COLS, readSplit, checkSplit } = require('../../lib/paymentSplit');
+
+// Bank / Cash / Adjustment split of a part payment: required and must add up to the amount (NLL-106)
+function splitFor(body, amount) {
+  const { data, error } = readSplit(body, LINE_COLS);
+  if (error) return { error };
+  const err = checkSplit(amount, data, LINE_COLS, { required: true, what: 'the part payment' });
+  return err ? { error: err } : { data };
+}
 
 async function recomputePaid(sale_id, n) {
   const inst = await prisma.installment.findUnique({ where: { sale_id } });
@@ -16,7 +25,9 @@ async function addPartial(req, res) {
   const n = Number(req.params.n);
   const { amount, date, payment_mode, details } = req.body;
 
-  if (!amount || !date) return res.status(400).json({ error: 'amount and date are required' });
+  if (!amount || !date) return res.status(400).json({ message: 'Amount and date are required' });
+  const split = splitFor(req.body, parseFloat(amount));
+  if (split.error) return res.status(400).json({ message: split.error });
 
   const created = await prisma.installmentPartial.create({
     data: {
@@ -26,6 +37,7 @@ async function addPartial(req, res) {
       date: new Date(date),
       payment_mode: payment_mode || null,
       details: details || null,
+      ...split.data,
     },
   });
 
@@ -64,15 +76,19 @@ async function updatePartial(req, res) {
   const id = Number(req.params.id);
   const { amount, date, payment_mode, details } = req.body;
 
-  if (!amount || !date) return res.status(400).json({ error: 'amount and date are required' });
+  if (!amount || !date) return res.status(400).json({ message: 'Amount and date are required' });
+  const split = splitFor(req.body, parseFloat(amount));
+  if (split.error) return res.status(400).json({ message: split.error });
 
   await prisma.installmentPartial.update({
     where: { id },
     data: {
       amount: parseFloat(amount),
       date: new Date(date),
-      payment_mode: payment_mode || null,
+      // Payment Mode is no longer asked; text typed on older payments is kept
+      ...(payment_mode !== undefined ? { payment_mode: payment_mode || null } : {}),
       details: details || null,
+      ...split.data,
     },
   });
 

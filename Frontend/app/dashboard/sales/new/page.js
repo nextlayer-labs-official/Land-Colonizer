@@ -7,6 +7,7 @@ import useAuth from '@/lib/useAuth';
 import { apiPost } from '@/lib/api';
 import { EMPTY } from '../_components/shared';
 import SaleFormBody from '../_components/SaleFormBody';
+import { splitError, splitPayload, ADVANCE_COLS } from '../../_components/PaymentModes';
 
 export default function NewSalePage() {
   useAuth();
@@ -21,9 +22,12 @@ export default function NewSalePage() {
     if (!form.inventory_id)  { setError('Inventory unit is required'); return; }
     if (!form.sale_date)     { setError('Sale Date is required'); return; }
     if (!form.selling_rate)  { setError('Selling Rate is required'); return; }
+    const advErr = splitError(form._advSplit, form.advance_payment);
+    if (advErr) { setError(`Advance Payment: ${advErr}`); return; }
     setSaving(true); setError('');
     try {
-      const { _inventory, _customer, _broker, ...payload } = form;
+      const { _inventory, _customer, _broker, _advSplit, ...rest } = form;
+      const payload = { ...rest, ...splitPayload(_advSplit, form.advance_payment, ADVANCE_COLS) };
       const s = await apiPost('/sales', payload);
       router.push(`/dashboard/sales/${s.id}`);
     } catch (e) { setError(e.message); }

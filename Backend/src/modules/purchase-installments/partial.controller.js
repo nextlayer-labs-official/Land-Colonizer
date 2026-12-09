@@ -1,5 +1,6 @@
 const prisma = require('../../lib/prisma');
 const { auditLog } = require('../../lib/audit');
+const { LINE_COLS, readSplit, checkSplit, describe } = require('../../lib/paymentSplit');
 
 // Part payments of a purchase instalment — mirrors the sale instalment partials.
 // Once the parts add up to the instalment amount, the instalment is marked paid.
@@ -26,10 +27,17 @@ function parse(body) {
   if (!Number.isFinite(amount) || amount <= 0) return { error: 'Amount must be more than 0' };
   const date = body?.date ? new Date(body.date) : null;
   if (!date || isNaN(date)) return { error: 'Date is required' };
+  // Bank / Cash / Adjustment split: required and must add up to the amount (NLL-106)
+  const split = readSplit(body, LINE_COLS);
+  if (split.error) return { error: split.error };
+  const err = checkSplit(amount, split.data, LINE_COLS, { required: true, what: 'the part payment' });
+  if (err) return { error: err };
   return { data: {
     amount: parseFloat(amount.toFixed(2)), date,
-    payment_mode: body.payment_mode ? String(body.payment_mode).trim() : null,
+    // Payment Mode is no longer asked; text typed on older payments is kept
+    ...(body.payment_mode !== undefined ? { payment_mode: body.payment_mode ? String(body.payment_mode).trim() : null } : {}),
     details: body.details ? String(body.details).trim() : null,
+    ...split.data,
   } };
 }
 
@@ -56,7 +64,7 @@ async function addPartial(req, res) {
   const result = await recomputePaid(purchase_id, n);
   auditLog({ req, action: 'CREATE', entity: 'purchase_installment_partial', entityId: created.id,
     entityCode: `${(await code(purchase_id)) || purchase_id}#inst${n}`,
-    changes: { [`Instalment ${n} part payment`]: [null, `${inr(data.amount)} on ${data.date.toLocaleDateString('en-IN')}${data.details ? ` — ${data.details}` : ''}`] } });
+    changes: { [`Instalment ${n} part payment`]: [null, `${inr(data.amount)} on ${data.date.toLocaleDateString('en-IN')}${data.details ? ` — ${data.details}` : ''} (${describe(data, LINE_COLS)})`] } });
   res.json(result);
 }
 
